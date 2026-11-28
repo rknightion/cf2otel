@@ -16,12 +16,38 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  # Classifies the pull request (rknightion/.github docs/changes/README.md). The application suites
+  # (build-test, groma-check, goreleaser-snapshot, docker-build) skip on a Renovate pull request that
+  # only moves hub reusable workflow pins, a release-please pull request and a vend-sync pull
+  # request; lint, govulncheck, privacy-sweep, backlog-freeze, zizmor and ci-success always run. On a
+  # push it answers app: 'true', so main always runs everything.
+  changes:
+    permissions:
+      contents: read
+    uses: rknightion/.github/.github/workflows/changes.yml@c2c3d98e29e9f340620d8ef396a8e6dcb45bda68 # v1.37.0
+    with:
+      version-files: |
+        charts/cf2otel/Chart.yaml:$.version
+        charts/cf2otel/Chart.yaml:$.appVersion
+        charts/cf2otel/README.md
+      vended-paths: |
+        .agents/skills/**
+        .claude/skills/**
+        CONTRIBUTING.md
+        AGENTS.md
+        .github/pull_request_template.md
+        .github/privacy/sweep
+        .github/privacy/identifier-patterns.txt
+        .grafana/Dockerfile
+        .vended.json
+
   build-test:
     name: build / vet / test
-    needs: backlog-freeze
+    needs: [changes, backlog-freeze]
+    # backlog-freeze is skipped on a push, so !cancelled() keeps this job from being skipped with it.
     if: >-
       ${{
-        !cancelled() && (github.event_name != 'pull_request' ||
+        !cancelled() && needs.changes.outputs.app == 'true' && (github.event_name != 'pull_request' ||
           needs.backlog-freeze.result != 'success' ||
           needs.backlog-freeze.outputs.build-test != 'readme-only')
       }}
@@ -51,6 +77,8 @@ jobs:
 
   groma-check:
     name: architecture map is current
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -102,6 +130,8 @@ jobs:
 
   goreleaser-snapshot:
     name: goreleaser build (snapshot)
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -136,6 +166,8 @@ jobs:
 
   docker-build:
     name: docker image build
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -271,10 +303,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: always()
-    needs: [build-test, groma-check, lint, govulncheck, goreleaser-snapshot, docker-build, privacy-sweep, backlog-freeze, zizmor]
+    needs: [changes, build-test, groma-check, lint, govulncheck, goreleaser-snapshot, docker-build, privacy-sweep, backlog-freeze, zizmor]
     steps:
+      # Each job must end exactly as expected. The application suites are skipped, and that counts
+      # as a pass, only when changes succeeded and answered app: 'false'; when it answered 'true'
+      # they must succeed (build-test may still skip on a README-only change). Anything else from
+      # changes, its failure included, fails here.
       - name: Require each gate or its explicit skip
         env:
+          CHANGES: ${{ needs.changes.result }}
+          APP: ${{ needs.changes.outputs.app }}
           BUILD_TEST: ${{ needs.build-test.result }}
           BUILD_TEST_PATHS: ${{ needs.backlog-freeze.outputs.build-test }}
           GROMA_CHECK: ${{ needs.groma-check.result }}
@@ -292,7 +330,15 @@ jobs:
               exit 1
             fi
           }
-          build_expected=success
+          if [[ "$CHANGES" != success || ( "$APP" != true && "$APP" != false ) ]]; then
+            echo "::error::changes gave no verdict (result $CHANGES, app '$APP')"
+            exit 1
+          fi
+          suite_expected=success
+          if [[ "$APP" == false ]]; then
+            suite_expected=skipped
+          fi
+          build_expected=$suite_expected
           pr_expected=skipped
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             pr_expected=success
@@ -304,11 +350,11 @@ jobs:
             esac
           fi
           require_result build-test "$BUILD_TEST" "$build_expected"
-          require_result groma-check "$GROMA_CHECK" success
+          require_result groma-check "$GROMA_CHECK" "$suite_expected"
           require_result lint "$LINT" success
           require_result govulncheck "$GOVULNCHECK" success
-          require_result goreleaser-snapshot "$GORELEASER_SNAPSHOT" success
-          require_result docker-build "$DOCKER_BUILD" success
+          require_result goreleaser-snapshot "$GORELEASER_SNAPSHOT" "$suite_expected"
+          require_result docker-build "$DOCKER_BUILD" "$suite_expected"
           require_result privacy-sweep "$PRIVACY_SWEEP" "$pr_expected"
           require_result backlog-freeze "$BACKLOG_FREEZE" "$pr_expected"
           require_result zizmor "$ZIZMOR" success
