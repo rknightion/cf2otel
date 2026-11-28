@@ -15,7 +15,6 @@ groma:
     - scanner: go
       file: internal/collectors/r2/metrics.go
   technology: Go
-  group: Collector domains
 description: R2 storage and operations metrics
 ---
 

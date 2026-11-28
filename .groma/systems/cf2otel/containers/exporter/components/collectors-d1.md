@@ -19,7 +19,6 @@ groma:
     - scanner: go
       file: internal/collectors/d1/names.go
   technology: Go
-  group: Collector domains
 description: D1 database metrics
 ---
 

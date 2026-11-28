@@ -51,7 +51,6 @@ groma:
     - scanner: go
       file: internal/semconv/workersai.go
   technology: Go
-  group: Collection core
 description: Every signal and attribute name, and their cardinality rules
 ---
 

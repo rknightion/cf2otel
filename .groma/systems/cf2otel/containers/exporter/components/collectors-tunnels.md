@@ -12,7 +12,6 @@ groma:
     - scanner: go
       file: internal/collectors/tunnels/status.go
   technology: Go
-  group: Collector domains
 description: Cloudflare Tunnel status
 ---
 

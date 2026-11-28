@@ -12,7 +12,6 @@ groma:
       file: internal/cli/owner_unix.go
       symbol: ownedByRuntime
   technology: Go
-  group: Process and endpoints
 description: Command-line flag parsing and operator modes
 ---
 

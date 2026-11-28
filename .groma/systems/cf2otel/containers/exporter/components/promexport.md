@@ -9,7 +9,6 @@ groma:
     - scanner: go
       file: internal/promexport/promexport.go
   technology: Go, Prometheus client
-  group: Process and endpoints
 description: Opt-in Prometheus pull endpoint
 ---
 

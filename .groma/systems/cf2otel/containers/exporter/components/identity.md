@@ -11,7 +11,6 @@ groma:
     - scanner: go
       file: internal/identity/types.go
   technology: Go
-  group: Collection core
 description: Correlates Access logins with HTTP requests
 ---
 

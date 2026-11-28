@@ -12,7 +12,6 @@ groma:
     - scanner: go
       file: internal/collectors/workersai/metrics.go
   technology: Go
-  group: Collector domains
 description: Workers AI aggregate metrics
 ---
 

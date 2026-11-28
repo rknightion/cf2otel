@@ -12,7 +12,6 @@ groma:
     - scanner: go
       file: internal/collectors/audit/audit.go
   technology: Go
-  group: Collector domains
 description: Account audit log events
 ---
 

@@ -9,7 +9,6 @@ groma:
     - scanner: go
       file: internal/health/health.go
   technology: Go, HTTP
-  group: Process and endpoints
 description: Loopback health endpoint and probe
 ---
 

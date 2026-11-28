@@ -12,7 +12,6 @@ groma:
     - scanner: go
       file: internal/collectors/healthchecks/events.go
   technology: Go
-  group: Collector domains
 description: Zone health-check analytics
 ---
 

@@ -20,7 +20,6 @@ groma:
     - scanner: go
       file: internal/collectors/httpreq/latency.go
   technology: Go
-  group: Collector domains
 description: Sampled HTTP request events and Groups-based HTTP metrics
 ---
 

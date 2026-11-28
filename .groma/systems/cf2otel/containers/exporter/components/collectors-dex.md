@@ -12,7 +12,6 @@ groma:
     - scanner: go
       file: internal/collectors/dex/tests.go
   technology: Go
-  group: Collector domains
 description: DEX test result averages
 ---
 

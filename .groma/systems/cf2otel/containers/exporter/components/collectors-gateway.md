@@ -12,7 +12,6 @@ groma:
     - scanner: go
       file: internal/collectors/gateway/dns.go
   technology: Go
-  group: Collector domains
 description: Gateway DNS metrics
 ---
 

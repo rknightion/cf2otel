@@ -18,7 +18,6 @@ groma:
     - scanner: go
       file: internal/collectors/access/seats.go
   technology: Go
-  group: Collector domains
 description: Access logins, SCIM updates, login metrics and seat counts
 ---
 

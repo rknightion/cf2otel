@@ -14,7 +14,6 @@ groma:
     - scanner: go
       file: internal/collectors/loadbalancers/requests.go
   technology: Go
-  group: Collector domains
 description: Load balancer pool health and requests
 ---
 
