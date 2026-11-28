@@ -62,8 +62,10 @@ func regionalFixture(t *testing.T) *trafficFixture {
 		lbRow(10, map[string]any{"selectedPoolName": "alpha", "region": "WEU", "selectedPoolHealthy": 1, "selectedPoolHealthChecksEnabled": 1, "selectedPoolAvgRttMs": 40}),
 		lbRow(30, map[string]any{"selectedPoolName": "alpha", "region": "WEU", "selectedPoolHealthy": 1, "selectedPoolHealthChecksEnabled": 1, "selectedPoolAvgRttMs": 80}),
 		lbRow(5, map[string]any{"selectedPoolName": "alpha", "region": "ENAM", "selectedPoolHealthy": 0, "selectedPoolHealthChecksEnabled": 1, "selectedPoolAvgRttMs": 120}),
-		// Health checks disabled: healthy=0 must read as unknown, not unhealthy. RTT is missing.
-		lbRow(7, map[string]any{"selectedPoolName": "beta", "region": "WEU", "selectedPoolHealthy": 0, "selectedPoolHealthChecksEnabled": 0}),
+		// Health checks disabled: healthy=0 must read as unknown, not unhealthy, and the
+		// monitor-measured RTT is 0 because nothing was measured: it must not count either.
+		lbRow(7, map[string]any{"selectedPoolName": "beta", "region": "WEU", "selectedPoolHealthy": 0, "selectedPoolHealthChecksEnabled": 0, "selectedPoolAvgRttMs": 0}),
+		lbRow(100, map[string]any{"selectedPoolName": "alpha", "region": "WEU", "selectedPoolHealthy": 0, "selectedPoolHealthChecksEnabled": 0, "selectedPoolAvgRttMs": 0}),
 	}
 	return f
 }
@@ -92,7 +94,7 @@ func TestRegionHealthAndRTTFromGroups(t *testing.T) {
 		t.Fatalf("rtt wrong: %v", rtt)
 	}
 	// Requests stay one series per pool, summed across the extra dimensions.
-	if got := requestPoints(t, r); got["alpha"] != 45 || got["beta"] != 7 || len(got) != 2 {
+	if got := requestPoints(t, r); got["alpha"] != 145 || got["beta"] != 7 || len(got) != 2 {
 		t.Fatalf("requests must stay per pool: %v", got)
 	}
 }
@@ -127,7 +129,9 @@ func TestPartialFieldSetDegrades(t *testing.T) {
 	}{
 		{"no-health-checks-field", []string{"count", "dimensions_selectedPoolName", "dimensions_region", "dimensions_selectedPoolHealthy", "dimensions_selectedPoolAvgRttMs"}, 7, []string{"region", "selectedPoolAvgRttMs"}, []string{"selectedPoolHealthy", "selectedPoolHealthChecksEnabled"}, false, true},
 		{"no-rtt", []string{"count", "dimensions_selectedPoolName", "dimensions_region", "dimensions_selectedPoolHealthy", "dimensions_selectedPoolHealthChecksEnabled"}, 7, []string{"region", "selectedPoolHealthy", "selectedPoolHealthChecksEnabled"}, []string{"selectedPoolAvgRttMs"}, true, false},
-		{"field-budget", allLBFields, 3, []string{"region"}, []string{"selectedPoolHealthy", "selectedPoolAvgRttMs"}, false, false},
+		// Region alone adds nothing: it is skipped, and the RTT group takes the slot.
+		{"field-budget", allLBFields, 3, []string{"selectedPoolAvgRttMs"}, []string{"region", "selectedPoolHealthy"}, false, true},
+		{"region-alone", []string{"count", "dimensions_selectedPoolName", "dimensions_region"}, 7, nil, []string{"region"}, false, false},
 		{"base-only", []string{"count", "dimensions_selectedPoolName"}, 2, nil, []string{"region", "selectedPoolHealthy", "selectedPoolAvgRttMs"}, false, false},
 	}
 	for _, tc := range cases {
@@ -156,7 +160,7 @@ func TestPartialFieldSetDegrades(t *testing.T) {
 			if got := len(series(t, r, rttMetric)) > 0; got != tc.wantRTT {
 				t.Errorf("rtt present=%v want %v", got, tc.wantRTT)
 			}
-			if got := requestPoints(t, r); got["alpha"] != 45 || got["beta"] != 7 {
+			if got := requestPoints(t, r); got["alpha"] != 145 || got["beta"] != 7 {
 				t.Errorf("requests broken by partial field set: %v", got)
 			}
 		})
@@ -264,5 +268,77 @@ func TestOriginNameIsOptInCappedWithOther(t *testing.T) {
 		if strings.Count(k, "|") > 1 {
 			t.Fatalf("origin leaked into rtt: %q", k)
 		}
+	}
+}
+
+func TestRTTWithoutHealthPairTreatsZeroAsUnknown(t *testing.T) {
+	f := regionalFixture(t)
+	f.fields = []string{"count", "dimensions_selectedPoolName", "dimensions_region", "dimensions_selectedPoolAvgRttMs"}
+	c, e, r := setupAPI(t, f.serve, time.Minute, 500)
+	if err := run(c, e); err != nil {
+		t.Fatal(err)
+	}
+	rtt := series(t, r, rttMetric)
+	if len(rtt) != 2 || rtt["alpha|WEU"] != 70 || rtt["alpha|ENAM"] != 120 {
+		t.Fatalf("zero RTT without the health pair must be unknown: %v", rtt)
+	}
+}
+
+func TestUnresolvedPoolAndOverflowShareOneOtherSeries(t *testing.T) {
+	f := newTrafficFixture(t)
+	f.poolNames = []string{"alpha", "beta", "pool1", "pool2"}
+	f.fields = []string{"count", "dimensions_selectedPoolName", "dimensions_selectedPoolHealthy", "dimensions_selectedPoolHealthChecksEnabled", "dimensions_selectedPoolAvgRttMs"}
+	f.settings = map[string]any{"maxNumberOfFields": 7}
+	f.data = nil
+	for name, v := range map[string][2]float64{"alpha": {1, 10}, "beta": {1, 10}, "pool1": {1, 10}, "pool2": {1, 10}, "ghost": {0, 100}} {
+		f.data = append(f.data, lbRow(1, map[string]any{"selectedPoolName": name, "selectedPoolHealthy": v[0], "selectedPoolHealthChecksEnabled": 1, "selectedPoolAvgRttMs": v[1]}))
+	}
+	// 4 REST flags + 5 request series leave 8 slots: 4 each. The unresolved pool owns the
+	// other slot, so pool2 overflows into it and pool1 stays named.
+	c, e, r := setupAPI(t, f.serve, time.Minute, 17)
+	if err := run(c, e); err != nil {
+		t.Fatal(err)
+	}
+	health, rtt := series(t, r, regionHealthMetric), series(t, r, rttMetric)
+	if len(health) != 4 || health["other"] != 0 {
+		t.Fatalf("unresolved pool and overflow must merge, minimum wins: %v", health)
+	}
+	if len(rtt) != 4 || rtt["other"] != 55 {
+		t.Fatalf("unresolved pool and overflow must merge as a weighted mean: %v", rtt)
+	}
+}
+
+func TestExtendedQueryDeniedFallsBackToBase(t *testing.T) {
+	f := regionalFixture(t)
+	f.deniedExtended = true
+	f.dataFn = func(q string) []any {
+		return []any{lbRow(4, map[string]any{"selectedPoolName": "alpha"})}
+	}
+	c, e, r := setupAPI(t, f.serve, time.Minute, 500)
+	if err := run(c, e); err != nil {
+		t.Fatal(err)
+	}
+	if f.queries != 2 {
+		t.Fatalf("expected extended then base query, got %d", f.queries)
+	}
+	if got := requestPoints(t, r); len(got) != 1 || got["alpha"] != 4 {
+		t.Fatalf("base counts regressed when the extended selection was denied: %v", got)
+	}
+	if len(series(t, r, regionHealthMetric))+len(series(t, r, rttMetric)) != 0 {
+		t.Fatal("regional values from a denied selection")
+	}
+}
+
+func TestRequestRemainderBeyondExactRangeFails(t *testing.T) {
+	f := newTrafficFixture(t)
+	f.poolNames = []string{"alpha", "beta"}
+	f.data = []any{
+		lbRow(1<<53, map[string]any{"selectedPoolName": "beta"}),
+		lbRow(1<<53, map[string]any{"selectedPoolName": "ghost"}),
+	}
+	// Two health slots leave two request slots: alpha absent, so beta and ghost share other.
+	c, e, _ := setupAPI(t, f.serve, time.Minute, 3)
+	if err := run(c, e); err == nil {
+		t.Fatal("an inexact remainder must fail the poll")
 	}
 }

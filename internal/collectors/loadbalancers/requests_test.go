@@ -59,13 +59,21 @@ type trafficFixture struct {
 	settings                         map[string]any
 	dataFn                           func(query string) []any
 	dataQueries                      []string
+	poolNames                        []string
+	deniedExtended                   bool
 }
 
 func (f *trafficFixture) serve(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case r.Method == "GET" && strings.HasSuffix(r.URL.Path, "/pools"):
 		f.lists++
-		if f.pools {
+		if f.pools && f.poolNames != nil {
+			var rows []any
+			for _, n := range f.poolNames {
+				rows = append(rows, row("opaque-"+n, n))
+			}
+			respond(w, rows)
+		} else if f.pools {
 			respond(w, []any{row("opaque-a", "alpha"), row("opaque-b", "beta")})
 		} else {
 			respond(w, []any{})
@@ -118,6 +126,10 @@ func (f *trafficFixture) serve(w http.ResponseWriter, r *http.Request) {
 			}
 			// The strict singleton batch uses an alias without changing the source shape.
 			f.dataQueries = append(f.dataQueries, payload.Query)
+			if f.deniedExtended && strings.Contains(payload.Query, "region") {
+				_ = json.NewEncoder(w).Encode(map[string]any{"errors": []any{map[string]any{"message": "not entitled to field 'region'"}}})
+				return
+			}
 			node["pool_requests"] = f.data
 			if f.dataFn != nil {
 				node["pool_requests"] = f.dataFn(payload.Query)

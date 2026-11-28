@@ -1529,7 +1529,7 @@ def platform_tab(d: Dashboard) -> dict:
 
     d.table(2695, "Load balancer pool RTT by region (Groups)",
         "Dynamic-latency RTT to the origin pool in milliseconds (selectedPoolAvgRttMs), by Cloudflare region. "
-        "Each series is the request-count-weighted mean of the Groups rows in the trailing polling window, not a "
+        "Each series is the request-count-weighted mean (checks-enabled rows only when health is selected) of the Groups rows in the trailing polling window, not a "
         "per-request or per-origin measurement; do not average series again. Missing RTT is omitted, never 0. "
         "other is the weighted mean across overflow series under the shared series cap. "
         "Disabled by default with loadbalancers.health; fixture-only, no live proof.",

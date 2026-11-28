@@ -166,18 +166,33 @@ func (c *healthCollector) requests(ctx context.Context, pools []pool, budget int
 			return none, fmt.Errorf("load balancer requests window exceeds duration or retention")
 		}
 		base := append([]string(nil), fields...)
-		groups := [][]string{regionGroup, healthGroup, rttGroup}
+		// Region is only a label for the value groups; it is selected only when at least
+		// one of them (or the origin opt-in) also fits, else it would split rows for nothing.
+		values := [][]string{healthGroup, rttGroup}
 		if c.originNames {
-			groups = append(groups, originGroup)
+			values = append(values, originGroup)
 		}
-		for _, group := range groups {
-			all := true
-			for _, f := range group {
-				all = all && advertised(s, f)
+		pick := func(withRegion bool) (picked []string, anyValue bool) {
+			picked = append([]string(nil), base...)
+			groups := values
+			if withRegion {
+				groups = append([][]string{regionGroup}, values...)
 			}
-			if all && len(fields)+len(group) <= s.MaxNumberOfFields {
-				fields = append(fields, group...)
+			for _, group := range groups {
+				all := true
+				for _, f := range group {
+					all = all && advertised(s, f)
+				}
+				if all && len(picked)+len(group) <= s.MaxNumberOfFields {
+					picked = append(picked, group...)
+					anyValue = anyValue || &group[0] != &regionGroup[0]
+				}
 			}
+			return picked, anyValue
+		}
+		fields, anyValue := pick(true)
+		if !anyValue {
+			fields, _ = pick(false)
 		}
 		limit := min(s.MaxPageSize, 10000)
 		fetch := func(selection []string) (rows []requestRow, skip, saturated bool, err error) {
@@ -204,7 +219,8 @@ func (c *healthCollector) requests(ctx context.Context, pools []pool, budget int
 		}
 		// Extra dimensions split rows. A saturated extended page is not complete, so
 		// requests degrade to the base selection and this zone adds no regional signals.
-		if saturated && len(fields) > len(base) {
+		// A denied extended selection degrades the same way, so base counts never regress.
+		if (saturated || skip) && len(fields) > len(base) {
 			fields = base
 			rows, skip, saturated, err = fetch(fields)
 			if err != nil {
@@ -257,7 +273,16 @@ func (c *healthCollector) requests(ctx context.Context, pools []pool, budget int
 			if useHealth && d.Checks != nil && *d.Checks == 1 && d.Healthy != nil && (*d.Healthy == 0 || *d.Healthy == 1) {
 				reg.addHealth(rk, *d.Healthy)
 			}
-			if useRTT && d.RTT != nil && !math.IsNaN(*d.RTT) && !math.IsInf(*d.RTT, 0) && *d.RTT >= 0 && *d.RTT <= 1<<53 && *row.Count > 0 {
+			// The monitors measure RTT, so a pool with checks disabled reports 0 for "not
+			// measured". With the health pair selected, only checks-enabled rows count; without
+			// it the flag is unavailable, so a 0 is treated as unknown rather than a latency.
+			rttKnown := d.RTT != nil && !math.IsNaN(*d.RTT) && !math.IsInf(*d.RTT, 0) && *d.RTT >= 0 && *d.RTT <= 1<<53 && *row.Count > 0
+			if useHealth {
+				rttKnown = rttKnown && d.Checks != nil && *d.Checks == 1
+			} else {
+				rttKnown = rttKnown && *d.RTT > 0
+			}
+			if useRTT && rttKnown {
 				reg.addRTT(rk, *d.RTT, *row.Count)
 			}
 		}
@@ -269,7 +294,11 @@ func (c *healthCollector) requests(ctx context.Context, pools []pool, budget int
 		return none, nil
 	}
 	foldOrigins(sums, c.maxOrigins)
-	res := requestResult{requests: c.requestPoints(sums, budget)}
+	requests, err := c.requestPoints(sums, budget)
+	if err != nil {
+		return none, err
+	}
+	res := requestResult{requests: requests}
 	res.health, res.rtt = regionalPoints(reg, budget-len(res.requests))
 	return res, nil
 }
@@ -308,7 +337,7 @@ func foldOrigins(sums map[reqKey]float64, limit int) {
 	}
 }
 
-func (c *healthCollector) requestPoints(sums map[reqKey]float64, budget int) []telemetry.GaugePoint {
+func (c *healthCollector) requestPoints(sums map[reqKey]float64, budget int) ([]telemetry.GaugePoint, error) {
 	overflow := reqKey{pool: otherName}
 	if c.originNames {
 		overflow.origin = otherName
@@ -342,6 +371,9 @@ func (c *healthCollector) requestPoints(sums map[reqKey]float64, budget int) []t
 		other += sums[k]
 		hasOther = true
 	}
+	if other > 1<<53 {
+		return nil, fmt.Errorf("load balancer requests remainder exceeds exact numeric range")
+	}
 	if hasOther {
 		attrs := []telemetry.Attr{{Key: semconv.AttrLBPoolName, Value: overflow.pool}}
 		if c.originNames {
@@ -349,7 +381,7 @@ func (c *healthCollector) requestPoints(sums map[reqKey]float64, budget int) []t
 		}
 		points = append(points, telemetry.GaugePoint{Value: other, Attrs: attrs})
 	}
-	return points
+	return points, nil
 }
 
 // regionalPoints splits the series budget between health and RTT and folds the
@@ -411,26 +443,47 @@ func regionalPoint(k regionKey, v float64) telemetry.GaugePoint {
 	return telemetry.GaugePoint{Value: v, Attrs: attrs}
 }
 
+// foldRegional keeps up to budget-1 named series and folds the rest, together with
+// any series already keyed as the overflow bucket (an unresolved pool), into one other.
 func foldRegional(keys []regionKey, vals []float64, budget int, join func(a, b float64) float64) []telemetry.GaugePoint {
 	if budget < 1 {
 		return nil
 	}
+	overflow := otherKey(keys)
+	named := 0
+	for _, k := range keys {
+		if k != overflow {
+			named++
+		}
+	}
+	hasBucket := named < len(keys)
 	var points []telemetry.GaugePoint
 	var other float64
 	hasOther := false
+	add := func(v float64) {
+		if hasOther {
+			other = join(other, v)
+		} else {
+			other, hasOther = v, true
+		}
+	}
 	for i, k := range keys {
-		if len(keys) <= budget || len(points) < budget-1 {
+		if k == overflow {
+			add(vals[i])
+			continue
+		}
+		room := budget
+		if hasBucket || named > budget {
+			room = budget - 1
+		}
+		if len(points) < room {
 			points = append(points, regionalPoint(k, vals[i]))
 			continue
 		}
-		if hasOther {
-			other = join(other, vals[i])
-		} else {
-			other, hasOther = vals[i], true
-		}
+		add(vals[i])
 	}
 	if hasOther {
-		points = append(points, regionalPoint(otherKey(keys), other))
+		points = append(points, regionalPoint(overflow, other))
 	}
 	return points
 }
@@ -450,12 +503,30 @@ func foldRTT(keys []regionKey, sums map[regionKey]rttSum, budget int) []telemetr
 	if budget < 1 {
 		return nil
 	}
+	overflow := otherKey(keys)
+	named := 0
+	for _, k := range keys {
+		if k != overflow {
+			named++
+		}
+	}
+	hasBucket := named < len(keys)
 	var points []telemetry.GaugePoint
 	var rest rttSum
 	hasOther := false
 	for _, k := range keys {
 		s := sums[k]
-		if len(keys) <= budget || len(points) < budget-1 {
+		if k == overflow {
+			rest.sum += s.sum
+			rest.weight += s.weight
+			hasOther = true
+			continue
+		}
+		room := budget
+		if hasBucket || named > budget {
+			room = budget - 1
+		}
+		if len(points) < room {
 			points = append(points, regionalPoint(k, s.sum/s.weight))
 			continue
 		}
@@ -464,7 +535,7 @@ func foldRTT(keys []regionKey, sums map[regionKey]rttSum, budget int) []telemetr
 		hasOther = true
 	}
 	if hasOther {
-		points = append(points, regionalPoint(otherKey(keys), rest.sum/rest.weight))
+		points = append(points, regionalPoint(overflow, rest.sum/rest.weight))
 	}
 	return points
 }

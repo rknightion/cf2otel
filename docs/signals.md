@@ -884,8 +884,9 @@ unresolved in the current catalog, never the health flag's minimum. If health ex
 the cap, traffic points are omitted. Counts from eligible zones are summed by pool;
 unentitled zones provide no contribution, so these are not necessarily complete
 account totals. Empty/denied valid traffic clears prior request counts. Both snapshots
-expire after three configured polling intervals. Regional/origin health and origin RTT
-remain explicitly unimplemented.
+expire after three configured polling intervals. Regional health and pool RTT are
+implemented from the same Groups rows (see below); per-origin RTT remains out of scope,
+as no documented source has it.
 
 ### Origin name (opt-in)
 
@@ -914,15 +915,22 @@ region, health pair, RTT. Degradation is per group:
 - Health needs **both** health fields; `selectedPoolHealthy` is never selected alone,
   because without the checks-enabled flag a disabled pool looks unhealthy.
 - A missing group omits only its signal. With no optional field advertised the
-  existing request counts are unchanged. Without `region`, the series carry the pool
-  name only.
-- Extra dimensions multiply rows. If the extended page saturates, that zone is
-  queried again with the base selection: request counts survive, and the zone adds no
-  health or RTT.
+  existing request counts are unchanged.
+- `region` is selected only when a value group (health pair, RTT or the origin opt-in)
+  also fits, since alone it would split rows for no signal.
+- Without `region` for a zone, that zone's series carry the pool name only, so one gauge
+  can mix series with and without `cloudflare.loadbalancers.region` when zones differ in
+  what they advertise. Filter on the attribute's presence where that matters.
+- Extra dimensions multiply rows. If the extended page saturates, or the extended
+  selection is denied as unentitled, that zone is queried again with the base selection:
+  request counts survive, and the zone adds no health or RTT.
 
 Unknown is omitted, never fabricated. A row with health checks disabled (or missing),
 a missing or non-0/1 health value, a missing RTT or a missing region contributes
-nothing to the signal it cannot support; an account or zone without load balancing
+nothing to the signal it cannot support. The monitors measure RTT, so a pool with
+health checks disabled reports 0 for "not measured": with the health pair selected, RTT
+counts only from rows with checks enabled; without the pair a reported 0 is treated as
+unknown. A disabled-checks pool never contributes an RTT of 0; an account or zone without load balancing
 emits no series and no error.
 
 Aggregation within one pool and region and the trailing window: health is the
@@ -933,7 +941,9 @@ averages. Rows are not summed across regions, and RTT is never summed.
 
 Series share the platform cap (`platform.max_metric_series_per_window`) after pool
 health and request counts, split between the two gauges. Overflow folds into
-`pool.name=other,region=other`: minimum for health, weighted mean for RTT. `coloCode`
+`pool.name=other,region=other` (just `other` without region): minimum for health,
+weighted mean for RTT. Rows for pools missing from the catalog join the same bucket, so
+there is exactly one `other` series per gauge. `coloCode`
 and `lbName` (a hostname) are never attributes. Snapshots expire after three poll
 intervals and are replaced atomically; a failed poll keeps the original expiry. All
 of this is fixture-tested only; no populated live rows are claimed. The drift canary
