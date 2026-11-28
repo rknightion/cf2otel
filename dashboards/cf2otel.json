@@ -19267,12 +19267,14 @@
                         "service_name": true
                       },
                       "indexByName": {
-                        "Value": 2,
+                        "Value": 3,
+                        "cloudflare_loadbalancers_origin_name": 2,
                         "cloudflare_loadbalancers_pool_name": 1,
                         "instance": 0
                       },
                       "renameByName": {
                         "Value": "Uncached resolutions in trailing window",
+                        "cloudflare_loadbalancers_origin_name": "Origin (opt-in)",
                         "cloudflare_loadbalancers_pool_name": "Pool name",
                         "instance": "Exporter instance"
                       }
@@ -19282,7 +19284,7 @@
               ]
             }
           },
-          "description": "Direct trailing-window count of uncached load-balancer resolutions, not all HTTP requests. A replaceable snapshot over the configured polling interval rounded out to source seconds; do not apply rate/increase or sum successive snapshots. Polling gaps and late data are not backfilled. Disabled by default with loadbalancers.health; fixture-only, no live traffic proof. Eligible zones in the configured account contribute counts; unentitled zones do not. Zone/host dropdowns do not apply. Exporter instances remain separate. Health has priority within the shared series cap; other sums overflow and unresolved pool-name counts, not health flags. Empty or unentitled traffic removes prior counts; failed polls retain original expiry. Snapshots expire after three configured intervals. No data is unknown/disabled/expired, not an observed zero. Regional/origin health and RTT remain unimplemented.",
+          "description": "Direct trailing-window count of uncached load-balancer resolutions, not all HTTP requests. A replaceable snapshot over the configured polling interval rounded out to source seconds; do not apply rate/increase or sum successive snapshots. Polling gaps and late data are not backfilled. Disabled by default with loadbalancers.health; fixture-only, no live traffic proof. Eligible zones in the configured account contribute counts; unentitled zones do not. Zone/host dropdowns do not apply. Exporter instances remain separate. Health has priority within the shared series cap; other sums overflow and unresolved pool-name counts, not health flags. Empty or unentitled traffic removes prior counts; failed polls retain original expiry. Snapshots expire after three configured intervals. No data is unknown/disabled/expired, not an observed zero. With the opt-in loadbalancers.origin_names an origin-name column is present (capped, other bucket). Regional health and RTT are in the Groups panels below.",
           "id": 2691,
           "links": [],
           "title": "Load balancer uncached resolutions by pool (snapshot)",
@@ -19562,6 +19564,206 @@
                 "showTime": true,
                 "sortOrder": "Descending",
                 "wrapLogMessage": true
+              }
+            },
+            "version": "12.1.0"
+          }
+        }
+      },
+      "panel-2694": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${ds_prometheus}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "cloudflare_loadbalancers_pool_region_health_ratio{service_name=\"cf2otel\"}",
+                        "format": "table",
+                        "instant": true,
+                        "legendFormat": "",
+                        "range": false,
+                        "refId": "A"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": [
+                {
+                  "kind": "organize",
+                  "spec": {
+                    "id": "organize",
+                    "options": {
+                      "excludeByName": {
+                        "Time": true,
+                        "__name__": true,
+                        "service_name": true
+                      },
+                      "indexByName": {
+                        "Value": 3,
+                        "cloudflare_loadbalancers_pool_name": 1,
+                        "cloudflare_loadbalancers_region": 2,
+                        "instance": 0
+                      },
+                      "renameByName": {
+                        "Value": "Health (1/0)",
+                        "cloudflare_loadbalancers_pool_name": "Pool name",
+                        "cloudflare_loadbalancers_region": "Region",
+                        "instance": "Exporter instance"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "description": "Pool health by Cloudflare region from the load-balancer requests Groups dataset (selectedPoolHealthy): 1 healthy, 0 unhealthy, the minimum across rows in the trailing window. A pool with health checks disabled or missing health is omitted (unknown), never shown as 0. Selected only when the zone advertises both selectedPoolHealthy and selectedPoolHealthChecksEnabled. Separate from the REST provider flag above. other is the minimum across overflow pool/region series under the shared series cap. Disabled by default with loadbalancers.health; fixture-only, no live proof. No data is unknown, disabled, unentitled or expired, not unhealthy.",
+          "id": 2694,
+          "links": [],
+          "title": "Load balancer pool health by region (Groups)",
+          "vizConfig": {
+            "group": "table",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {
+                    "align": "auto",
+                    "cellOptions": {
+                      "type": "auto"
+                    },
+                    "filterable": false
+                  },
+                  "decimals": 0,
+                  "unit": "short"
+                },
+                "overrides": []
+              },
+              "options": {
+                "cellHeight": "sm",
+                "footer": {
+                  "countRows": false,
+                  "reducer": [
+                    "sum"
+                  ],
+                  "show": false
+                },
+                "showHeader": true
+              }
+            },
+            "version": "12.1.0"
+          }
+        }
+      },
+      "panel-2695": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "datasource": {
+                        "name": "${ds_prometheus}"
+                      },
+                      "group": "prometheus",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "editorMode": "code",
+                        "expr": "cloudflare_loadbalancers_pool_rtt_milliseconds{service_name=\"cf2otel\"}",
+                        "format": "table",
+                        "instant": true,
+                        "legendFormat": "",
+                        "range": false,
+                        "refId": "A"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": [
+                {
+                  "kind": "organize",
+                  "spec": {
+                    "id": "organize",
+                    "options": {
+                      "excludeByName": {
+                        "Time": true,
+                        "__name__": true,
+                        "service_name": true
+                      },
+                      "indexByName": {
+                        "Value": 3,
+                        "cloudflare_loadbalancers_pool_name": 1,
+                        "cloudflare_loadbalancers_region": 2,
+                        "instance": 0
+                      },
+                      "renameByName": {
+                        "Value": "RTT (ms)",
+                        "cloudflare_loadbalancers_pool_name": "Pool name",
+                        "cloudflare_loadbalancers_region": "Region",
+                        "instance": "Exporter instance"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "description": "Dynamic-latency RTT to the origin pool in milliseconds (selectedPoolAvgRttMs), by Cloudflare region. Each series is the request-count-weighted mean of the Groups rows in the trailing polling window, not a per-request or per-origin measurement; do not average series again. Missing RTT is omitted, never 0. other is the weighted mean across overflow series under the shared series cap. Disabled by default with loadbalancers.health; fixture-only, no live proof.",
+          "id": 2695,
+          "links": [],
+          "title": "Load balancer pool RTT by region (Groups)",
+          "vizConfig": {
+            "group": "table",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {
+                    "align": "auto",
+                    "cellOptions": {
+                      "type": "auto"
+                    },
+                    "filterable": false
+                  },
+                  "decimals": 1,
+                  "unit": "short"
+                },
+                "overrides": []
+              },
+              "options": {
+                "cellHeight": "sm",
+                "footer": {
+                  "countRows": false,
+                  "reducer": [
+                    "sum"
+                  ],
+                  "show": false
+                },
+                "showHeader": true
               }
             },
             "version": "12.1.0"
@@ -31219,6 +31421,32 @@
                                   "width": 12,
                                   "x": 12,
                                   "y": 0
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-2694"
+                                  },
+                                  "height": 8,
+                                  "width": 12,
+                                  "x": 0,
+                                  "y": 8
+                                }
+                              },
+                              {
+                                "kind": "GridLayoutItem",
+                                "spec": {
+                                  "element": {
+                                    "kind": "ElementReference",
+                                    "name": "panel-2695"
+                                  },
+                                  "height": 8,
+                                  "width": 12,
+                                  "x": 12,
+                                  "y": 8
                                 }
                               }
                             ]

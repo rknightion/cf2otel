@@ -1,0 +1,268 @@
+package loadbalancers_test
+
+import (
+	"context"
+	"fmt"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/rknightion/cf2otel/internal/config"
+	"go.opentelemetry.io/otel/attribute"
+	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
+	"go.opentelemetry.io/otel/sdk/metric/metricdata"
+)
+
+const (
+	regionHealthMetric = "cloudflare.loadbalancers.pool.region.health"
+	rttMetric          = "cloudflare.loadbalancers.pool.rtt"
+)
+
+var allLBFields = []string{"count", "dimensions_selectedPoolName", "dimensions_region", "dimensions_selectedPoolHealthy", "dimensions_selectedPoolHealthChecksEnabled", "dimensions_selectedPoolAvgRttMs", "dimensions_selectedOriginName"}
+
+// series returns one metric's gauge points keyed "pool|region|origin" (empty parts when absent).
+func series(t *testing.T, r *sdkmetric.ManualReader, name string) map[string]float64 {
+	t.Helper()
+	var rm metricdata.ResourceMetrics
+	if err := r.Collect(context.Background(), &rm); err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]float64{}
+	for _, scope := range rm.ScopeMetrics {
+		for _, m := range scope.Metrics {
+			if m.Name != name {
+				continue
+			}
+			g, ok := m.Data.(metricdata.Gauge[float64])
+			if !ok {
+				t.Fatalf("%s must be a snapshot gauge", name)
+			}
+			for _, p := range g.DataPoints {
+				key := ""
+				for _, a := range []string{"cloudflare.loadbalancers.pool.name", "cloudflare.loadbalancers.region", "cloudflare.loadbalancers.origin.name"} {
+					v, _ := p.Attributes.Value(attribute.Key(a))
+					key += v.AsString() + "|"
+				}
+				got[strings.TrimRight(key, "|")] = p.Value
+			}
+		}
+	}
+	return got
+}
+
+func lbRow(count float64, dims map[string]any) map[string]any {
+	return map[string]any{"count": count, "dimensions": dims}
+}
+
+func regionalFixture(t *testing.T) *trafficFixture {
+	f := newTrafficFixture(t)
+	f.fields = allLBFields
+	f.settings = map[string]any{"maxNumberOfFields": 7}
+	f.data = []any{
+		lbRow(10, map[string]any{"selectedPoolName": "alpha", "region": "WEU", "selectedPoolHealthy": 1, "selectedPoolHealthChecksEnabled": 1, "selectedPoolAvgRttMs": 40}),
+		lbRow(30, map[string]any{"selectedPoolName": "alpha", "region": "WEU", "selectedPoolHealthy": 1, "selectedPoolHealthChecksEnabled": 1, "selectedPoolAvgRttMs": 80}),
+		lbRow(5, map[string]any{"selectedPoolName": "alpha", "region": "ENAM", "selectedPoolHealthy": 0, "selectedPoolHealthChecksEnabled": 1, "selectedPoolAvgRttMs": 120}),
+		// Health checks disabled: healthy=0 must read as unknown, not unhealthy. RTT is missing.
+		lbRow(7, map[string]any{"selectedPoolName": "beta", "region": "WEU", "selectedPoolHealthy": 0, "selectedPoolHealthChecksEnabled": 0}),
+	}
+	return f
+}
+
+func TestRegionHealthAndRTTFromGroups(t *testing.T) {
+	f := regionalFixture(t)
+	c, e, r := setupAPI(t, f.serve, time.Minute, 500)
+	if err := run(c, e); err != nil {
+		t.Fatal(err)
+	}
+	for _, field := range []string{"region", "selectedPoolHealthy", "selectedPoolHealthChecksEnabled", "selectedPoolAvgRttMs"} {
+		if !strings.Contains(f.dataQueries[0], field) {
+			t.Errorf("advertised field %s not selected: %s", field, f.dataQueries[0])
+		}
+	}
+	if strings.Contains(f.dataQueries[0], "selectedOriginName") {
+		t.Error("origin name selected without opt-in")
+	}
+	health := series(t, r, regionHealthMetric)
+	if len(health) != 2 || health["alpha|WEU"] != 1 || health["alpha|ENAM"] != 0 {
+		t.Fatalf("region health wrong (disabled checks must be omitted): %v", health)
+	}
+	rtt := series(t, r, rttMetric)
+	// Request-weighted mean: (10*40+30*80)/40 = 70. beta has no RTT: omitted.
+	if len(rtt) != 2 || rtt["alpha|WEU"] != 70 || rtt["alpha|ENAM"] != 120 {
+		t.Fatalf("rtt wrong: %v", rtt)
+	}
+	// Requests stay one series per pool, summed across the extra dimensions.
+	if got := requestPoints(t, r); got["alpha"] != 45 || got["beta"] != 7 || len(got) != 2 {
+		t.Fatalf("requests must stay per pool: %v", got)
+	}
+}
+
+func TestRegionHealthMinimumAcrossRows(t *testing.T) {
+	f := regionalFixture(t)
+	f.data = []any{
+		lbRow(10, map[string]any{"selectedPoolName": "alpha", "region": "WEU", "selectedPoolHealthy": 1, "selectedPoolHealthChecksEnabled": 1}),
+		lbRow(1, map[string]any{"selectedPoolName": "alpha", "region": "WEU", "selectedPoolHealthy": 0, "selectedPoolHealthChecksEnabled": 1}),
+	}
+	c, e, r := setupAPI(t, f.serve, time.Minute, 500)
+	if err := run(c, e); err != nil {
+		t.Fatal(err)
+	}
+	if h := series(t, r, regionHealthMetric); len(h) != 1 || h["alpha|WEU"] != 0 {
+		t.Fatalf("any unhealthy row in the window must win: %v", h)
+	}
+	if len(series(t, r, rttMetric)) != 0 {
+		t.Fatal("missing RTT fabricated")
+	}
+}
+
+func TestPartialFieldSetDegrades(t *testing.T) {
+	cases := []struct {
+		name       string
+		fields     []string
+		maxFields  int
+		wantQuery  []string
+		denyQuery  []string
+		wantHealth bool
+		wantRTT    bool
+	}{
+		{"no-health-checks-field", []string{"count", "dimensions_selectedPoolName", "dimensions_region", "dimensions_selectedPoolHealthy", "dimensions_selectedPoolAvgRttMs"}, 7, []string{"region", "selectedPoolAvgRttMs"}, []string{"selectedPoolHealthy", "selectedPoolHealthChecksEnabled"}, false, true},
+		{"no-rtt", []string{"count", "dimensions_selectedPoolName", "dimensions_region", "dimensions_selectedPoolHealthy", "dimensions_selectedPoolHealthChecksEnabled"}, 7, []string{"region", "selectedPoolHealthy", "selectedPoolHealthChecksEnabled"}, []string{"selectedPoolAvgRttMs"}, true, false},
+		{"field-budget", allLBFields, 3, []string{"region"}, []string{"selectedPoolHealthy", "selectedPoolAvgRttMs"}, false, false},
+		{"base-only", []string{"count", "dimensions_selectedPoolName"}, 2, nil, []string{"region", "selectedPoolHealthy", "selectedPoolAvgRttMs"}, false, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			f := regionalFixture(t)
+			f.fields = tc.fields
+			f.settings = map[string]any{"maxNumberOfFields": tc.maxFields}
+			c, e, r := setupAPI(t, f.serve, time.Minute, 500)
+			if err := run(c, e); err != nil {
+				t.Fatal(err)
+			}
+			q := f.dataQueries[0]
+			for _, w := range tc.wantQuery {
+				if !strings.Contains(q, w) {
+					t.Errorf("%s missing from %s", w, q)
+				}
+			}
+			for _, d := range tc.denyQuery {
+				if strings.Contains(q, d) {
+					t.Errorf("unadvertised or over-budget %s selected: %s", d, q)
+				}
+			}
+			if got := len(series(t, r, regionHealthMetric)) > 0; got != tc.wantHealth {
+				t.Errorf("health present=%v want %v", got, tc.wantHealth)
+			}
+			if got := len(series(t, r, rttMetric)) > 0; got != tc.wantRTT {
+				t.Errorf("rtt present=%v want %v", got, tc.wantRTT)
+			}
+			if got := requestPoints(t, r); got["alpha"] != 45 || got["beta"] != 7 {
+				t.Errorf("requests broken by partial field set: %v", got)
+			}
+		})
+	}
+}
+
+func TestRegionalFallsBackWhenExtendedQuerySaturates(t *testing.T) {
+	f := regionalFixture(t)
+	f.dataFn = func(q string) []any {
+		if strings.Contains(q, "region") {
+			var rows []any
+			for i := 0; i < 100; i++ {
+				rows = append(rows, lbRow(1, map[string]any{"selectedPoolName": "alpha", "region": "WEU", "selectedPoolHealthy": 1, "selectedPoolHealthChecksEnabled": 1, "selectedPoolAvgRttMs": i}))
+			}
+			return rows
+		}
+		return []any{lbRow(4, map[string]any{"selectedPoolName": "alpha"})}
+	}
+	c, e, r := setupAPI(t, f.serve, time.Minute, 500)
+	if err := run(c, e); err != nil {
+		t.Fatalf("requests must keep working: %v", err)
+	}
+	if f.queries != 2 {
+		t.Fatalf("expected extended then base query, got %d", f.queries)
+	}
+	if got := requestPoints(t, r); len(got) != 1 || got["alpha"] != 4 {
+		t.Fatalf("base fallback requests wrong: %v", got)
+	}
+	if len(series(t, r, regionHealthMetric))+len(series(t, r, rttMetric)) != 0 {
+		t.Fatal("saturated extended rows exported partial regional values")
+	}
+}
+
+func TestRegionalSeriesShareCapWithOtherBucket(t *testing.T) {
+	f := regionalFixture(t)
+	f.data = nil
+	for i := 0; i < 6; i++ {
+		f.data = append(f.data, lbRow(1, map[string]any{"selectedPoolName": "alpha", "region": fmt.Sprintf("R%d", i), "selectedPoolHealthy": i % 2, "selectedPoolHealthChecksEnabled": 1, "selectedPoolAvgRttMs": 10 * (i + 1)}))
+	}
+	// Two pool-health slots are used (alpha, beta flags); 4 left for requests (1) and regional.
+	c, e, r := setupAPI(t, f.serve, time.Minute, 7)
+	if err := run(c, e); err != nil {
+		t.Fatal(err)
+	}
+	health, rtt := series(t, r, regionHealthMetric), series(t, r, rttMetric)
+	if len(health) > 3 || len(rtt) > 3 || len(health) == 0 || len(rtt) == 0 {
+		t.Fatalf("regional series ignored the shared cap: health=%v rtt=%v", health, rtt)
+	}
+	if h, ok := health["other|other"]; !ok || h != 0 {
+		t.Fatalf("overflow health must be the minimum in other: %v", health)
+	}
+	if _, ok := rtt["other|other"]; !ok {
+		t.Fatalf("overflow rtt missing other: %v", rtt)
+	}
+}
+
+func originFixture(t *testing.T) *trafficFixture {
+	f := regionalFixture(t)
+	f.data = []any{
+		lbRow(50, map[string]any{"selectedPoolName": "alpha", "selectedOriginName": "o-big"}),
+		lbRow(20, map[string]any{"selectedPoolName": "alpha", "selectedOriginName": "o-mid"}),
+		lbRow(3, map[string]any{"selectedPoolName": "alpha", "selectedOriginName": "o-small"}),
+		lbRow(2, map[string]any{"selectedPoolName": "beta", "selectedOriginName": "o-tiny"}),
+		lbRow(1, map[string]any{"selectedPoolName": "beta"}),
+	}
+	return f
+}
+
+func TestOriginNameIsOptInCappedWithOther(t *testing.T) {
+	// Off by default: no selection, one attribute only.
+	f := originFixture(t)
+	c, e, r := setupAPI(t, f.serve, time.Minute, 500)
+	if err := run(c, e); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(f.dataQueries[0], "selectedOriginName") {
+		t.Fatal("origin name selected while the opt-in is off")
+	}
+	if got := series(t, r, requestMetric); len(got) != 2 || got["alpha"] != 73 || got["beta"] != 3 {
+		t.Fatalf("default-off requests must stay per pool: %v", got)
+	}
+	// On with a cap of 3: two named origins plus other (small, tiny and the missing name).
+	f = originFixture(t)
+	c, e, r = setupAPIWith(t, f.serve, time.Minute, 500, func(cfg *config.Config) {
+		cfg.LoadBalancers = config.LoadBalancersConfig{OriginNames: true, MaxOriginSeries: 3}
+	})
+	if err := run(c, e); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(f.dataQueries[0], "selectedOriginName") {
+		t.Fatal("opt-in did not select the origin name")
+	}
+	got := series(t, r, requestMetric)
+	want := map[string]float64{"alpha||o-big": 50, "alpha||o-mid": 20, "alpha||other": 3, "beta||other": 3}
+	if len(got) != len(want) {
+		t.Fatalf("origin series = %v, want %v", got, want)
+	}
+	for k, v := range want {
+		if got[k] != v {
+			t.Fatalf("origin series = %v, want %v", got, want)
+		}
+	}
+	// Origin never labels the regional health or RTT gauges.
+	for k := range series(t, r, rttMetric) {
+		if strings.Count(k, "|") > 1 {
+			t.Fatalf("origin leaked into rtt: %q", k)
+		}
+	}
+}

@@ -10,6 +10,8 @@ Configuration loads defaults, then YAML, then `CF2OTEL_` environment overrides. 
 | `dex.max_metric_series` | `CF2OTEL_DEX__MAX_METRIC_SERIES` |
 | `warp.last_seen_window` | `CF2OTEL_WARP__LAST_SEEN_WINDOW` |
 | `warp.max_metric_series` | `CF2OTEL_WARP__MAX_METRIC_SERIES` |
+| `loadbalancers.origin_names` | `CF2OTEL_LOADBALANCERS__ORIGIN_NAMES` |
+| `loadbalancers.max_origin_series` | `CF2OTEL_LOADBALANCERS__MAX_ORIGIN_SERIES` |
 | `prometheus.enabled` | `CF2OTEL_PROMETHEUS__ENABLED` |
 | `prometheus.listen` | `CF2OTEL_PROMETHEUS__LISTEN` |
 | `statuspage.base_url` | `CF2OTEL_STATUSPAGE__BASE_URL` |

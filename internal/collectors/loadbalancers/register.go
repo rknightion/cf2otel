@@ -18,5 +18,5 @@ func Register(deps collector.Deps) {
 	if interval <= 0 {
 		interval = 5 * time.Minute
 	}
-	deps.Registry.RegisterSnapshot(&healthCollector{api: deps.API, account: deps.Config.Cloudflare.AccountID, zones: append([]string(nil), deps.Config.Cloudflare.Zones...), interval: interval, limit: deps.Config.Platform.MaxMetricSeriesPerWindow, admitted: map[string]bool{}}, interval)
+	deps.Registry.RegisterSnapshot(&healthCollector{api: deps.API, account: deps.Config.Cloudflare.AccountID, zones: append([]string(nil), deps.Config.Cloudflare.Zones...), interval: interval, limit: deps.Config.Platform.MaxMetricSeriesPerWindow, admitted: map[string]bool{}, originNames: deps.Config.LoadBalancers.OriginNames, maxOrigins: deps.Config.LoadBalancers.MaxOriginSeries}, interval)
 }

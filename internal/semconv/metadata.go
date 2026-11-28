@@ -18,6 +18,8 @@ var scrapeDurationBuckets = append(append([]float64(nil), pollerDurationBuckets.
 
 var metricSpecs = map[string]MetricSpec{
 	MetricLBPoolRequests:                   {Unit: "{request}", Description: "Uncached load-balancer resolutions per pool in the trailing configured polling interval (rounded out to source seconds); replaceable snapshot, not all HTTP requests or a cumulative counter. Other sums overflow and unresolved pool names."},
+	MetricLBPoolRegionHealth:               {Unit: "1", Description: "Pool health by Cloudflare region from the load-balancer requests Groups dataset: 1 healthy, 0 unhealthy; pools with health checks disabled or missing health are omitted (unknown), never 0. Minimum across rows in the window; other is the minimum across overflow series."},
+	MetricLBPoolRTT:                        {Unit: "ms", Description: "Pool dynamic-latency RTT to the origin pool in milliseconds by optional Cloudflare region, request-count-weighted mean of the selectedPoolAvgRttMs rows in the trailing window; missing RTT is omitted, never 0. Not origin-specific; other is the weighted mean across overflow series."},
 	MetricLBPoolHealth:                     {Unit: "1", Description: "Unattributed provider-reported health flag: true=1, false=0, unknown omitted; not regional aggregate pool availability. Other is the minimum of known flags, not complete fleet coverage."},
 	MetricDEXHTTPFetchTime:                 {Unit: "ms", Description: "Provider requested-interval average HTTP resource fetch time; other is the arithmetic mean of per-test averages."},
 	MetricDEXTracerouteRTT:                 {Unit: "ms", Description: "Provider requested-interval average traceroute round-trip time; other is the arithmetic mean of per-test averages."},

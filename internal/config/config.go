@@ -53,23 +53,24 @@ type PrometheusConfig struct {
 }
 
 type Config struct {
-	DEX        DEXConfig                  `yaml:"dex" json:"dex"`
-	WARP       WARPConfig                 `yaml:"warp" json:"warp"`
-	Prometheus PrometheusConfig           `yaml:"prometheus" json:"prometheus"`
-	Statuspage StatuspageConfig           `yaml:"statuspage" json:"statuspage"`
-	Firewall   FirewallConfig             `yaml:"firewall" json:"firewall"`
-	Cloudflare CloudflareConfig           `yaml:"cloudflare" json:"cloudflare"`
-	Collectors map[string]CollectorConfig `yaml:"collectors" json:"collectors"`
-	Access     AccessConfig               `yaml:"access" json:"access"`
-	HTTP       HTTPConfig                 `yaml:"http" json:"http"`
-	Platform   PlatformConfig             `yaml:"platform" json:"platform"`
-	Identity   IdentityConfig             `yaml:"identity" json:"identity"`
-	AIGateway  AIGatewayConfig            `yaml:"ai_gateway" json:"ai_gateway"`
-	OTLP       OTLPConfig                 `yaml:"otlp" json:"otlp"`
-	State      StateConfig                `yaml:"state" json:"state"`
-	Health     HealthConfig               `yaml:"health" json:"health"`
-	Log        LogConfig                  `yaml:"log" json:"log"`
-	Zones      ZonesConfig                `yaml:"zones" json:"zones"`
+	DEX           DEXConfig                  `yaml:"dex" json:"dex"`
+	WARP          WARPConfig                 `yaml:"warp" json:"warp"`
+	LoadBalancers LoadBalancersConfig        `yaml:"loadbalancers" json:"loadbalancers"`
+	Prometheus    PrometheusConfig           `yaml:"prometheus" json:"prometheus"`
+	Statuspage    StatuspageConfig           `yaml:"statuspage" json:"statuspage"`
+	Firewall      FirewallConfig             `yaml:"firewall" json:"firewall"`
+	Cloudflare    CloudflareConfig           `yaml:"cloudflare" json:"cloudflare"`
+	Collectors    map[string]CollectorConfig `yaml:"collectors" json:"collectors"`
+	Access        AccessConfig               `yaml:"access" json:"access"`
+	HTTP          HTTPConfig                 `yaml:"http" json:"http"`
+	Platform      PlatformConfig             `yaml:"platform" json:"platform"`
+	Identity      IdentityConfig             `yaml:"identity" json:"identity"`
+	AIGateway     AIGatewayConfig            `yaml:"ai_gateway" json:"ai_gateway"`
+	OTLP          OTLPConfig                 `yaml:"otlp" json:"otlp"`
+	State         StateConfig                `yaml:"state" json:"state"`
+	Health        HealthConfig               `yaml:"health" json:"health"`
+	Log           LogConfig                  `yaml:"log" json:"log"`
+	Zones         ZonesConfig                `yaml:"zones" json:"zones"`
 }
 type RateLimitConfig struct {
 	// Legacy fields remain available to package users; explicit values apply to both classes.
@@ -211,6 +212,12 @@ type WARPConfig struct {
 	MaxMetricSeries int           `yaml:"max_metric_series" json:"max_metric_series"`
 }
 
+// LoadBalancersConfig holds the opt-in origin-name attribute for the pool request gauge.
+type LoadBalancersConfig struct {
+	OriginNames     bool `yaml:"origin_names" json:"origin_names"`
+	MaxOriginSeries int  `yaml:"max_origin_series" json:"max_origin_series"`
+}
+
 type PlatformConfig struct {
 	MaxMetricSeriesPerWindow int `yaml:"max_metric_series_per_window" json:"max_metric_series_per_window"`
 }
@@ -284,6 +291,7 @@ func Default() Config {
 	c.DEX = DEXConfig{ResultWindow: time.Hour, MaxTests: 1000, MaxMetricSeries: 500}
 	c.Collectors[semconv.CollectorNameDEXTests] = CollectorConfig{Interval: 5 * time.Minute}
 	c.Collectors[semconv.CollectorNameLBHealth] = CollectorConfig{Interval: 5 * time.Minute}
+	c.LoadBalancers = LoadBalancersConfig{MaxOriginSeries: 100}
 	c.WARP = WARPConfig{LastSeenWindow: 15 * time.Minute, MaxMetricSeries: 500}
 	c.OTLP.MetricDenylist = []string{}
 	c.OTLP.AttributeDenylist = []string{}
@@ -749,6 +757,7 @@ func (c Config) Validate() error {
 	add(c.DEX.MaxMetricSeries >= 6 && c.DEX.MaxMetricSeries <= 5000, "dex.max_metric_series must be between 6 and 5000 (six remainder slots)")
 	add(c.WARP.LastSeenWindow > 0 && c.WARP.LastSeenWindow <= time.Hour, "warp.last_seen_window must be positive and at most 60m")
 	add(c.WARP.MaxMetricSeries >= 1 && c.WARP.MaxMetricSeries <= 5000, "warp.max_metric_series must be between 1 and 5000")
+	add(c.LoadBalancers.MaxOriginSeries >= 1 && c.LoadBalancers.MaxOriginSeries <= 5000, "loadbalancers.max_origin_series must be between 1 and 5000")
 	add(c.Identity.MatchWindow > 0, "identity.match_window must be positive")
 	add(c.Identity.MaxCandidates > 0, "identity.max_candidates must be positive")
 	add(c.AIGateway.MaxBodyBytes > 0, "ai_gateway.max_body_bytes must be positive")

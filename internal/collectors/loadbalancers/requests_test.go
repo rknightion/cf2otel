@@ -57,6 +57,8 @@ type trafficFixture struct {
 	queries, discovery, lists, other int
 	data                             []any
 	settings                         map[string]any
+	dataFn                           func(query string) []any
+	dataQueries                      []string
 }
 
 func (f *trafficFixture) serve(w http.ResponseWriter, r *http.Request) {
@@ -115,7 +117,11 @@ func (f *trafficFixture) serve(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			// The strict singleton batch uses an alias without changing the source shape.
+			f.dataQueries = append(f.dataQueries, payload.Query)
 			node["pool_requests"] = f.data
+			if f.dataFn != nil {
+				node["pool_requests"] = f.dataFn(payload.Query)
+			}
 		}
 		_ = json.NewEncoder(w).Encode(map[string]any{"data": map[string]any{"viewer": map[string]any{"zones": []any{node}}}})
 	default:

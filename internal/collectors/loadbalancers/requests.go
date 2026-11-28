@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/rknightion/cf2otel/internal/cfapi"
+	"github.com/rknightion/cf2otel/internal/semconv"
 	"github.com/rknightion/cf2otel/internal/telemetry"
 )
 
@@ -18,31 +19,104 @@ const requestsDataset = "loadBalancingRequestsAdaptiveGroups"
 
 var requestsFields = []string{"count", "dimensions.selectedPoolName"}
 
+// Optional groups join the base selection only when every field of the group is
+// advertised and maxNumberOfFields has room, in this priority order. Health needs
+// both fields: without the checks-enabled flag a disabled pool cannot be told from
+// an unhealthy one, so selectedPoolHealthy is never selected alone.
+var (
+	regionGroup = []string{"dimensions.region"}
+	healthGroup = []string{"dimensions.selectedPoolHealthy", "dimensions.selectedPoolHealthChecksEnabled"}
+	rttGroup    = []string{"dimensions.selectedPoolAvgRttMs"}
+	originGroup = []string{"dimensions.selectedOriginName"}
+)
+
+const otherName = "other"
+
 type settingsReader interface {
 	DatasetSettings(context.Context, cfapi.Scope, string, string) (cfapi.DatasetSettings, error)
+}
+
+type reqKey struct{ pool, origin string }
+type regionKey struct{ pool, region string }
+type rttSum struct{ sum, weight float64 }
+
+// regional accumulates Groups-derived health and RTT per pool and region.
+type regional struct {
+	health map[regionKey]float64
+	rtt    map[regionKey]rttSum
+}
+
+func (g *regional) addHealth(k regionKey, v float64) {
+	if old, ok := g.health[k]; !ok || v < old {
+		g.health[k] = v
+	}
+}
+func (g *regional) addRTT(k regionKey, rtt, weight float64) {
+	s := g.rtt[k]
+	s.sum += rtt * weight
+	s.weight += weight
+	g.rtt[k] = s
+}
+
+type requestResult struct {
+	requests, health, rtt []telemetry.GaugePoint
+}
+
+type requestRow struct {
+	Count      *float64 `json:"count"`
+	Dimensions struct {
+		PoolName *string  `json:"selectedPoolName"`
+		Region   *string  `json:"region"`
+		Healthy  *float64 `json:"selectedPoolHealthy"`
+		Checks   *float64 `json:"selectedPoolHealthChecksEnabled"`
+		RTT      *float64 `json:"selectedPoolAvgRttMs"`
+		Origin   *string  `json:"selectedOriginName"`
+	} `json:"dimensions"`
+}
+
+func advertised(s cfapi.DatasetSettings, wanted string) bool {
+	for _, available := range s.AvailableFields {
+		a := strings.TrimSpace(available)
+		if strings.EqualFold(a, wanted) || strings.EqualFold(a, strings.ReplaceAll(wanted, ".", "_")) {
+			return true
+		}
+	}
+	return false
+}
+
+func contains(fields []string, want string) bool {
+	for _, f := range fields {
+		if f == want {
+			return true
+		}
+	}
+	return false
 }
 
 // requests returns a replaceable, trailing-window count, not a cumulative
 // counter: snapshot polls may overlap and have no delivery checkpoint. Never
 // infer request volume by counting raw Adaptive rows or multiplying sample rates.
-func (c *healthCollector) requests(ctx context.Context, pools []pool, budget int) ([]telemetry.GaugePoint, error) {
+// The same Groups rows carry optional region, pool health and pool RTT; those add
+// grouping dimensions only, so per-pool request counts are still summed across rows.
+func (c *healthCollector) requests(ctx context.Context, pools []pool, budget int) (requestResult, error) {
+	var none requestResult
 	if len(pools) == 0 {
-		return nil, nil
+		return none, nil
 	}
 	reader, ok := c.api.(settingsReader)
 	if !ok {
-		return nil, fmt.Errorf("load balancer requests require dataset settings")
+		return none, fmt.Errorf("load balancer requests require dataset settings")
 	}
 	query, ok := c.api.(cfapi.GraphQLBatchQuerier)
 	if !ok {
-		return nil, fmt.Errorf("load balancer requests require strict selection client")
+		return none, fmt.Errorf("load balancer requests require strict selection client")
 	}
 	zones, err := c.api.Zones(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("load balancer zone discovery failed")
+		return none, fmt.Errorf("load balancer zone discovery failed")
 	}
 	if len(zones) > 1000 {
-		return nil, fmt.Errorf("load balancer zone discovery bound exhausted")
+		return none, fmt.Errorf("load balancer zone discovery bound exhausted")
 	}
 	allowed := map[string]bool{}
 	for _, id := range c.zones {
@@ -52,7 +126,8 @@ func (c *healthCollector) requests(ctx context.Context, pools []pool, budget int
 	for _, p := range pools {
 		known[p.Name] = true
 	}
-	sums := map[string]float64{}
+	sums := map[reqKey]float64{}
+	reg := &regional{health: map[regionKey]float64{}, rtt: map[regionKey]rttSum{}}
 	to := time.Now().UTC().Truncate(time.Second)
 	from := to.Add(-c.interval).Truncate(time.Second)
 	seen := map[string]bool{}
@@ -61,7 +136,7 @@ func (c *healthCollector) requests(ctx context.Context, pools []pool, budget int
 			continue
 		}
 		if zone.ID == "" || seen[zone.ID] {
-			return nil, fmt.Errorf("load balancer zone discovery invalid identity")
+			return none, fmt.Errorf("load balancer zone discovery invalid identity")
 		}
 		seen[zone.ID] = true
 		s, err := reader.DatasetSettings(ctx, cfapi.ZoneScope, zone.ID, requestsDataset)
@@ -69,18 +144,15 @@ func (c *healthCollector) requests(ctx context.Context, pools []pool, budget int
 			continue
 		}
 		if err != nil {
-			return nil, fmt.Errorf("load balancer requests settings read failed")
+			return none, fmt.Errorf("load balancer requests settings read failed")
 		}
 		if !s.Enabled {
 			continue
 		}
-		fields := make([]string, 0, len(requestsFields))
+		fields := make([]string, 0, len(requestsFields)+5)
 		for _, wanted := range requestsFields {
-			for _, available := range s.AvailableFields {
-				if strings.EqualFold(strings.TrimSpace(available), wanted) || strings.EqualFold(strings.TrimSpace(available), strings.ReplaceAll(wanted, ".", "_")) {
-					fields = append(fields, wanted)
-					break
-				}
+			if advertised(s, wanted) {
+				fields = append(fields, wanted)
 			}
 		}
 		// Partial grouping is not traffic attribution. Missing entitlement is a no-op.
@@ -88,79 +160,315 @@ func (c *healthCollector) requests(ctx context.Context, pools []pool, budget int
 			continue
 		}
 		if s.MaxNumberOfFields < len(fields) || s.MaxPageSize < 1 || s.MaxDuration < 1 || s.NotOlderThan < 1 {
-			return nil, fmt.Errorf("load balancer requests settings have unusable limits")
+			return none, fmt.Errorf("load balancer requests settings have unusable limits")
 		}
 		if to.Sub(from) > time.Duration(s.MaxDuration)*time.Second || time.Since(from) >= time.Duration(s.NotOlderThan)*time.Second {
-			return nil, fmt.Errorf("load balancer requests window exceeds duration or retention")
+			return none, fmt.Errorf("load balancer requests window exceeds duration or retention")
+		}
+		base := append([]string(nil), fields...)
+		groups := [][]string{regionGroup, healthGroup, rttGroup}
+		if c.originNames {
+			groups = append(groups, originGroup)
+		}
+		for _, group := range groups {
+			all := true
+			for _, f := range group {
+				all = all && advertised(s, f)
+			}
+			if all && len(fields)+len(group) <= s.MaxNumberOfFields {
+				fields = append(fields, group...)
+			}
 		}
 		limit := min(s.MaxPageSize, 10000)
-		result, err := query.QueryBatch(ctx, []cfapi.GraphQLBatchSelection{{Alias: "pool_requests", Request: cfapi.GraphQLRequest{
-			Scope: cfapi.ZoneScope, ScopeID: zone.ID, Dataset: requestsDataset, WantedFields: fields, From: from, To: to, Limit: limit,
-		}}})
-		if denied(err) {
+		fetch := func(selection []string) (rows []requestRow, skip, saturated bool, err error) {
+			result, err := query.QueryBatch(ctx, []cfapi.GraphQLBatchSelection{{Alias: "pool_requests", Request: cfapi.GraphQLRequest{
+				Scope: cfapi.ZoneScope, ScopeID: zone.ID, Dataset: requestsDataset, WantedFields: selection, From: from, To: to, Limit: limit,
+			}}})
+			if denied(err) {
+				return nil, true, false, nil
+			}
+			if _, ok := cfapi.AsSaturation(err); ok {
+				return nil, false, true, nil
+			}
+			if err != nil {
+				return nil, false, false, fmt.Errorf("load balancer requests query failed")
+			}
+			if err := json.Unmarshal(result["pool_requests"], &rows); err != nil || rows == nil || len(rows) >= limit {
+				return nil, false, false, fmt.Errorf("load balancer requests invalid or saturated row array")
+			}
+			return rows, false, false, nil
+		}
+		rows, skip, saturated, err := fetch(fields)
+		if err != nil {
+			return none, err
+		}
+		// Extra dimensions split rows. A saturated extended page is not complete, so
+		// requests degrade to the base selection and this zone adds no regional signals.
+		if saturated && len(fields) > len(base) {
+			fields = base
+			rows, skip, saturated, err = fetch(fields)
+			if err != nil {
+				return none, err
+			}
+		}
+		if saturated {
+			return none, fmt.Errorf("load balancer requests invalid or saturated row array")
+		}
+		if skip {
 			continue
 		}
-		if err != nil {
-			return nil, fmt.Errorf("load balancer requests query failed")
-		}
-		var rows []struct {
-			Count      *float64 `json:"count"`
-			Dimensions struct {
-				PoolName *string `json:"selectedPoolName"`
-			} `json:"dimensions"`
-		}
-		if err := json.Unmarshal(result["pool_requests"], &rows); err != nil || rows == nil || len(rows) >= limit {
-			return nil, fmt.Errorf("load balancer requests invalid or saturated row array")
-		}
+		useRegion, useHealth := contains(fields, regionGroup[0]), contains(fields, healthGroup[0])
+		useRTT, useOrigin := contains(fields, rttGroup[0]), contains(fields, originGroup[0])
 		for _, row := range rows {
 			if row.Count == nil || math.IsNaN(*row.Count) || math.IsInf(*row.Count, 0) || *row.Count < 0 || math.Trunc(*row.Count) != *row.Count || *row.Count > 1<<53 {
-				return nil, fmt.Errorf("load balancer requests invalid count")
+				return none, fmt.Errorf("load balancer requests invalid count")
 			}
-			if row.Dimensions.PoolName == nil || !validName(*row.Dimensions.PoolName) {
-				return nil, fmt.Errorf("load balancer requests missing or invalid pool name")
+			d := row.Dimensions
+			if d.PoolName == nil || !validName(*d.PoolName) {
+				return none, fmt.Errorf("load balancer requests missing or invalid pool name")
 			}
-			name := *row.Dimensions.PoolName
+			name := *d.PoolName
 			// Historical/unresolved names never become new public labels.
 			if !known[name] {
-				name = "other"
+				name = otherName
 			}
-			sums[name] += *row.Count
-			if sums[name] > 1<<53 {
-				return nil, fmt.Errorf("load balancer requests count exceeds exact numeric range")
+			key := reqKey{pool: name}
+			if c.originNames {
+				// Rows without a usable origin name, and unresolved pools, are not attributed.
+				key.origin = otherName
+				if useOrigin && name != otherName && d.Origin != nil && validName(*d.Origin) && *d.Origin != otherName {
+					key.origin = *d.Origin
+				}
+			}
+			sums[key] += *row.Count
+			if sums[key] > 1<<53 {
+				return none, fmt.Errorf("load balancer requests count exceeds exact numeric range")
+			}
+			// Region is a required attribute of the regional signals: without a usable
+			// region the row is unknown for them, never merged into another series.
+			rk := regionKey{pool: name}
+			if useRegion {
+				if d.Region == nil || !validName(*d.Region) || *d.Region == otherName {
+					continue
+				}
+				rk.region = *d.Region
+			}
+			// Unknown is omitted: disabled or missing checks, or a value outside 0/1.
+			if useHealth && d.Checks != nil && *d.Checks == 1 && d.Healthy != nil && (*d.Healthy == 0 || *d.Healthy == 1) {
+				reg.addHealth(rk, *d.Healthy)
+			}
+			if useRTT && d.RTT != nil && !math.IsNaN(*d.RTT) && !math.IsInf(*d.RTT, 0) && *d.RTT >= 0 && *d.RTT <= 1<<53 && *row.Count > 0 {
+				reg.addRTT(rk, *d.RTT, *row.Count)
 			}
 		}
 	}
 	if err := ctx.Err(); err != nil {
-		return nil, err
+		return none, err
 	}
 	if budget < 1 {
-		return nil, nil
+		return none, nil
 	}
-	names := make([]string, 0, len(sums))
-	for name := range sums {
-		if name != "other" {
-			names = append(names, name)
+	foldOrigins(sums, c.maxOrigins)
+	res := requestResult{requests: c.requestPoints(sums, budget)}
+	res.health, res.rtt = regionalPoints(reg, budget-len(res.requests))
+	return res, nil
+}
+
+// foldOrigins keeps the origins with the most requests and moves the rest into
+// other, so at most limit distinct origin names (other included) are exported.
+func foldOrigins(sums map[reqKey]float64, limit int) {
+	totals := map[string]float64{}
+	for k, v := range sums {
+		if k.origin != "" && k.origin != otherName {
+			totals[k.origin] += v
 		}
 	}
-	sort.Strings(names)
+	if len(totals) < limit {
+		return
+	}
+	names := make([]string, 0, len(totals))
+	for n := range totals {
+		names = append(names, n)
+	}
+	sort.Slice(names, func(i, j int) bool {
+		if totals[names[i]] != totals[names[j]] {
+			return totals[names[i]] > totals[names[j]]
+		}
+		return names[i] < names[j]
+	})
+	keep := map[string]bool{}
+	for _, n := range names[:max(limit-1, 0)] {
+		keep[n] = true
+	}
+	for k, v := range sums {
+		if k.origin != "" && k.origin != otherName && !keep[k.origin] {
+			delete(sums, k)
+			sums[reqKey{pool: k.pool, origin: otherName}] += v
+		}
+	}
+}
+
+func (c *healthCollector) requestPoints(sums map[reqKey]float64, budget int) []telemetry.GaugePoint {
+	overflow := reqKey{pool: otherName}
+	if c.originNames {
+		overflow.origin = otherName
+	}
+	keys := make([]reqKey, 0, len(sums))
+	for k := range sums {
+		if k.pool != otherName {
+			keys = append(keys, k)
+		}
+	}
+	sort.Slice(keys, func(i, j int) bool {
+		if keys[i].pool != keys[j].pool {
+			return keys[i].pool < keys[j].pool
+		}
+		return keys[i].origin < keys[j].origin
+	})
 	var points []telemetry.GaugePoint
-	other, hasOther := sums["other"]
-	for _, name := range names {
+	other, hasOther := sums[overflow], false
+	if _, ok := sums[overflow]; ok {
+		hasOther = true
+	}
+	for _, k := range keys {
 		if len(points) < budget-1 {
-			points = append(points, point(name, sums[name]))
+			attrs := []telemetry.Attr{{Key: semconv.AttrLBPoolName, Value: k.pool}}
+			if c.originNames {
+				attrs = append(attrs, telemetry.Attr{Key: semconv.AttrLBOriginName, Value: k.origin})
+			}
+			points = append(points, telemetry.GaugePoint{Value: sums[k], Attrs: attrs})
 			continue
 		}
-		other += sums[name]
+		other += sums[k]
 		hasOther = true
 	}
 	if hasOther {
-		if other > 1<<53 {
-			return nil, fmt.Errorf("load balancer requests remainder exceeds exact numeric range")
+		attrs := []telemetry.Attr{{Key: semconv.AttrLBPoolName, Value: overflow.pool}}
+		if c.originNames {
+			attrs = append(attrs, telemetry.Attr{Key: semconv.AttrLBOriginName, Value: overflow.origin})
 		}
-		points = append(points, point("other", other))
+		points = append(points, telemetry.GaugePoint{Value: other, Attrs: attrs})
 	}
-	return points, nil
+	return points
 }
+
+// regionalPoints splits the series budget between health and RTT and folds the
+// overflow of each into pool=other, region=other: health keeps the minimum, RTT
+// the request-weighted mean, so a fold never invents a value.
+func regionalPoints(g *regional, budget int) (health, rtt []telemetry.GaugePoint) {
+	if budget < 1 {
+		return nil, nil
+	}
+	hb := budget / 2
+	rb := budget - hb
+	switch {
+	case len(g.health) < hb:
+		rb += hb - len(g.health)
+		hb = len(g.health)
+	case len(g.rtt) < rb:
+		hb += rb - len(g.rtt)
+		rb = len(g.rtt)
+	}
+	hk := sortedKeys(g.health)
+	hv := make([]float64, len(hk))
+	for i, k := range hk {
+		hv[i] = g.health[k]
+	}
+	health = foldRegional(hk, hv, hb, func(a, b float64) float64 { return min(a, b) })
+	rk := make([]regionKey, 0, len(g.rtt))
+	for k := range g.rtt {
+		rk = append(rk, k)
+	}
+	sortRegionKeys(rk)
+	// RTT folds on (sum, weight) so the remainder is a true weighted mean.
+	rtt = foldRTT(rk, g.rtt, rb)
+	return health, rtt
+}
+
+func sortRegionKeys(keys []regionKey) {
+	sort.Slice(keys, func(i, j int) bool {
+		if keys[i].pool != keys[j].pool {
+			return keys[i].pool < keys[j].pool
+		}
+		return keys[i].region < keys[j].region
+	})
+}
+
+func sortedKeys(m map[regionKey]float64) []regionKey {
+	keys := make([]regionKey, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sortRegionKeys(keys)
+	return keys
+}
+
+func regionalPoint(k regionKey, v float64) telemetry.GaugePoint {
+	attrs := []telemetry.Attr{{Key: semconv.AttrLBPoolName, Value: k.pool}}
+	if k.region != "" {
+		attrs = append(attrs, telemetry.Attr{Key: semconv.AttrLBRegion, Value: k.region})
+	}
+	return telemetry.GaugePoint{Value: v, Attrs: attrs}
+}
+
+func foldRegional(keys []regionKey, vals []float64, budget int, join func(a, b float64) float64) []telemetry.GaugePoint {
+	if budget < 1 {
+		return nil
+	}
+	var points []telemetry.GaugePoint
+	var other float64
+	hasOther := false
+	for i, k := range keys {
+		if len(keys) <= budget || len(points) < budget-1 {
+			points = append(points, regionalPoint(k, vals[i]))
+			continue
+		}
+		if hasOther {
+			other = join(other, vals[i])
+		} else {
+			other, hasOther = vals[i], true
+		}
+	}
+	if hasOther {
+		points = append(points, regionalPoint(otherKey(keys), other))
+	}
+	return points
+}
+
+// otherKey carries a region attribute only when the series do.
+func otherKey(keys []regionKey) regionKey {
+	k := regionKey{pool: otherName}
+	for _, x := range keys {
+		if x.region != "" {
+			k.region = otherName
+		}
+	}
+	return k
+}
+
+func foldRTT(keys []regionKey, sums map[regionKey]rttSum, budget int) []telemetry.GaugePoint {
+	if budget < 1 {
+		return nil
+	}
+	var points []telemetry.GaugePoint
+	var rest rttSum
+	hasOther := false
+	for _, k := range keys {
+		s := sums[k]
+		if len(keys) <= budget || len(points) < budget-1 {
+			points = append(points, regionalPoint(k, s.sum/s.weight))
+			continue
+		}
+		rest.sum += s.sum
+		rest.weight += s.weight
+		hasOther = true
+	}
+	if hasOther {
+		points = append(points, regionalPoint(otherKey(keys), rest.sum/rest.weight))
+	}
+	return points
+}
+
 func denied(err error) bool {
 	var denial *cfapi.UnentitledError
 	return errors.As(err, &denial)

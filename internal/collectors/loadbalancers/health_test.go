@@ -46,6 +46,10 @@ func setup(t *testing.T, h http.HandlerFunc, interval time.Duration, cap int) (c
 
 func setupAPI(t *testing.T, h http.HandlerFunc, interval time.Duration, cap int) (collector.SnapshotCollector, telemetry.Emitter, *sdkmetric.ManualReader) {
 	t.Helper()
+	return setupAPIWith(t, h, interval, cap, nil)
+}
+func setupAPIWith(t *testing.T, h http.HandlerFunc, interval time.Duration, cap int, mutate func(*config.Config)) (collector.SnapshotCollector, telemetry.Emitter, *sdkmetric.ManualReader) {
+	t.Helper()
 	s := httptest.NewServer(h)
 	t.Cleanup(s.Close)
 	cfg := config.Default()
@@ -53,6 +57,9 @@ func setupAPI(t *testing.T, h http.HandlerFunc, interval time.Duration, cap int)
 	cfg.Cloudflare.APIBase = s.URL
 	cfg.Collectors["loadbalancers.health"] = config.CollectorConfig{Enabled: true, Interval: interval}
 	cfg.Platform.MaxMetricSeriesPerWindow = cap
+	if mutate != nil {
+		mutate(&cfg)
+	}
 	r := collector.NewRegistry()
 	loadbalancers.Register(collector.Deps{Config: &cfg, API: cfapi.New(cfg.Cloudflare), Registry: r})
 	if len(r.Entries()) != 1 {

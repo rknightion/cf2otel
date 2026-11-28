@@ -31,6 +31,10 @@ type graphContract struct {
 	MinimumDuration  int64       `json:"minimum_max_duration_seconds"`
 	MinimumRetention int64       `json:"minimum_not_older_than_seconds"`
 	AllowDisabled    bool        `json:"allow_disabled,omitempty"`
+	// OptionalFieldGroups are selected by the collector only when every field of
+	// a group is advertised. Wholly absent is plan or entitlement, not drift; a
+	// partly advertised group disables the signal it feeds, so it is reported.
+	OptionalFieldGroups [][]string `json:"optional_field_groups,omitempty"`
 }
 
 type restContract struct {
@@ -153,7 +157,7 @@ func validateContract(c contract) error {
 	seen := map[string]bool{}
 	for _, g := range c.GraphQL {
 		key := string(g.Scope) + "/" + g.Dataset
-		if (g.Scope != cfapi.AccountScope && g.Scope != cfapi.ZoneScope) || !datasetName.MatchString(g.Dataset) || seen[key] || g.MinimumDuration <= 0 || g.MinimumRetention <= 0 || !validFields(g.RequiredFields) || (g.AllowDisabled && (g.Scope != cfapi.ZoneScope || g.Dataset != "firewallEventsAdaptiveGroups" && g.Dataset != "healthCheckEventsAdaptiveGroups" && g.Dataset != "loadBalancingRequestsAdaptiveGroups")) {
+		if (g.Scope != cfapi.AccountScope && g.Scope != cfapi.ZoneScope) || !datasetName.MatchString(g.Dataset) || seen[key] || g.MinimumDuration <= 0 || g.MinimumRetention <= 0 || !validFields(g.RequiredFields) || !validOptionalGroups(g) || (g.AllowDisabled && (g.Scope != cfapi.ZoneScope || g.Dataset != "firewallEventsAdaptiveGroups" && g.Dataset != "healthCheckEventsAdaptiveGroups" && g.Dataset != "loadBalancingRequestsAdaptiveGroups")) {
 			return errors.New("invalid GraphQL contract")
 		}
 		seen[key] = true
@@ -259,6 +263,28 @@ func validRESTOptionalRules(r restContract) bool {
 			if strings.TrimSpace(destinationType) == "" {
 				return false
 			}
+		}
+	}
+	return true
+}
+
+func validOptionalGroups(g graphContract) bool {
+	if len(g.OptionalFieldGroups) > 16 {
+		return false
+	}
+	seen := map[string]bool{}
+	for _, f := range g.RequiredFields {
+		seen[f] = true
+	}
+	for _, group := range g.OptionalFieldGroups {
+		if !validFields(group) {
+			return false
+		}
+		for _, f := range group {
+			if seen[f] {
+				return false
+			}
+			seen[f] = true
 		}
 	}
 	return true
@@ -409,6 +435,17 @@ func probeWithBudget(ctx context.Context, api probeAPI, c contract, rates *confi
 			for _, field := range g.RequiredFields {
 				if !hasAvailableField(s.AvailableFields, field) {
 					diffs = append(diffs, label+": missing field "+field)
+				}
+			}
+			for _, group := range g.OptionalFieldGroups {
+				n := 0
+				for _, field := range group {
+					if hasAvailableField(s.AvailableFields, field) {
+						n++
+					}
+				}
+				if n > 0 && n < len(group) {
+					diffs = append(diffs, fmt.Sprintf("%s: partial optional field group %s", label, strings.Join(group, "+")))
 				}
 			}
 			if s.MaxDuration < g.MinimumDuration {

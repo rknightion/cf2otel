@@ -56,6 +56,9 @@ dex:
 warp:
   last_seen_window: 15m
   max_metric_series: 500
+loadbalancers:
+  origin_names: false # Opt in to a capped origin-name attribute on the pool request gauge.
+  max_origin_series: 100 # Distinct origin names kept before the rest fold into other.
 platform:
   max_metric_series_per_window: 500
 identity:
