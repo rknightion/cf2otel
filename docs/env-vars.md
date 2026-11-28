@@ -5,6 +5,32 @@ Configuration loads defaults, then YAML, then `CF2OTEL_` environment overrides. 
 
 | YAML key | Environment variable |
 | --- | --- |
+| `dex.result_window` | `CF2OTEL_DEX__RESULT_WINDOW` |
+| `dex.max_tests` | `CF2OTEL_DEX__MAX_TESTS` |
+| `dex.max_metric_series` | `CF2OTEL_DEX__MAX_METRIC_SERIES` |
+| `warp.last_seen_window` | `CF2OTEL_WARP__LAST_SEEN_WINDOW` |
+| `warp.max_metric_series` | `CF2OTEL_WARP__MAX_METRIC_SERIES` |
+| `prometheus.enabled` | `CF2OTEL_PROMETHEUS__ENABLED` |
+| `prometheus.listen` | `CF2OTEL_PROMETHEUS__LISTEN` |
+| `statuspage.base_url` | `CF2OTEL_STATUSPAGE__BASE_URL` |
+| `statuspage.timeout` | `CF2OTEL_STATUSPAGE__TIMEOUT` |
+| `statuspage.max_response_bytes` | `CF2OTEL_STATUSPAGE__MAX_RESPONSE_BYTES` |
+| `statuspage.component_cap` | `CF2OTEL_STATUSPAGE__COMPONENT_CAP` |
+| `firewall.rule_dimensions` | `CF2OTEL_FIREWALL__RULE_DIMENSIONS` |
+| `firewall.max_metric_series_per_window` | `CF2OTEL_FIREWALL__MAX_METRIC_SERIES_PER_WINDOW` |
+| `cloudflare.entitlement_backoff` | `CF2OTEL_CLOUDFLARE__ENTITLEMENT_BACKOFF` |
+| `cloudflare.rate_limit.requests_per_second` | `CF2OTEL_CLOUDFLARE__RATE_LIMIT__REQUESTS_PER_SECOND` |
+| `cloudflare.rate_limit.burst` | `CF2OTEL_CLOUDFLARE__RATE_LIMIT__BURST` |
+| `cloudflare.rate_limit.total.requests_per_second` | `CF2OTEL_CLOUDFLARE__RATE_LIMIT__TOTAL__REQUESTS_PER_SECOND` |
+| `cloudflare.rate_limit.total.burst` | `CF2OTEL_CLOUDFLARE__RATE_LIMIT__TOTAL__BURST` |
+| `cloudflare.rate_limit.rest.requests_per_second` | `CF2OTEL_CLOUDFLARE__RATE_LIMIT__REST__REQUESTS_PER_SECOND` |
+| `cloudflare.rate_limit.rest.burst` | `CF2OTEL_CLOUDFLARE__RATE_LIMIT__REST__BURST` |
+| `cloudflare.rate_limit.graphql.requests_per_second` | `CF2OTEL_CLOUDFLARE__RATE_LIMIT__GRAPHQL__REQUESTS_PER_SECOND` |
+| `cloudflare.rate_limit.graphql.burst` | `CF2OTEL_CLOUDFLARE__RATE_LIMIT__GRAPHQL__BURST` |
+| `cloudflare.rate_limit.max_pause` | `CF2OTEL_CLOUDFLARE__RATE_LIMIT__MAX_PAUSE` |
+| `cloudflare.rate_limit.account_based` | `CF2OTEL_CLOUDFLARE__RATE_LIMIT__ACCOUNT_BASED` |
+| `cloudflare.rate_limit.graphql_scope.requests_per_second` | `CF2OTEL_CLOUDFLARE__RATE_LIMIT__GRAPHQL_SCOPE__REQUESTS_PER_SECOND` |
+| `cloudflare.rate_limit.graphql_scope.burst` | `CF2OTEL_CLOUDFLARE__RATE_LIMIT__GRAPHQL_SCOPE__BURST` |
 | `cloudflare.api_token` | `CF2OTEL_CLOUDFLARE__API_TOKEN` |
 | `cloudflare.account_id` | `CF2OTEL_CLOUDFLARE__ACCOUNT_ID` |
 | `cloudflare.zones` | `CF2OTEL_CLOUDFLARE__ZONES` |
@@ -12,15 +38,17 @@ Configuration loads defaults, then YAML, then `CF2OTEL_` environment overrides. 
 | `cloudflare.timeout` | `CF2OTEL_CLOUDFLARE__TIMEOUT` |
 | `cloudflare.max_response_bytes` | `CF2OTEL_CLOUDFLARE__MAX_RESPONSE_BYTES` |
 | `access.include_service_tokens` | `CF2OTEL_ACCESS__INCLUDE_SERVICE_TOKENS` |
+| `http.request_source` | `CF2OTEL_HTTP__REQUEST_SOURCE` |
+| `http.breakdowns` | `CF2OTEL_HTTP__BREAKDOWNS` |
 | `http.scope` | `CF2OTEL_HTTP__SCOPE` |
 | `http.metrics_scope` | `CF2OTEL_HTTP__METRICS_SCOPE` |
 | `http.hosts` | `CF2OTEL_HTTP__HOSTS` |
 | `http.zones` | `CF2OTEL_HTTP__ZONES` |
 | `http.max_metric_hosts_per_zone` | `CF2OTEL_HTTP__MAX_METRIC_HOSTS_PER_ZONE` |
 | `http.max_metric_series_per_window` | `CF2OTEL_HTTP__MAX_METRIC_SERIES_PER_WINDOW` |
+| `http.high_cardinality_limit` | `CF2OTEL_HTTP__HIGH_CARDINALITY_LIMIT` |
+| `http.high_cardinality_hosts` | `CF2OTEL_HTTP__HIGH_CARDINALITY_HOSTS` |
 | `platform.max_metric_series_per_window` | `CF2OTEL_PLATFORM__MAX_METRIC_SERIES_PER_WINDOW` |
-| `firewall.rule_dimensions` | `CF2OTEL_FIREWALL__RULE_DIMENSIONS` |
-| `firewall.max_metric_series_per_window` | `CF2OTEL_FIREWALL__MAX_METRIC_SERIES_PER_WINDOW` |
 | `identity.enabled` | `CF2OTEL_IDENTITY__ENABLED` |
 | `identity.match_window` | `CF2OTEL_IDENTITY__MATCH_WINDOW` |
 | `identity.max_candidates` | `CF2OTEL_IDENTITY__MAX_CANDIDATES` |
@@ -30,6 +58,7 @@ Configuration loads defaults, then YAML, then `CF2OTEL_` environment overrides. 
 | `ai_gateway.link_caller_traces` | `CF2OTEL_AI_GATEWAY__LINK_CALLER_TRACES` |
 | `otlp.metric_denylist` | `CF2OTEL_OTLP__METRIC_DENYLIST` |
 | `otlp.attribute_denylist` | `CF2OTEL_OTLP__ATTRIBUTE_DENYLIST` |
+| `otlp.metric_cardinality_limit` | `CF2OTEL_OTLP__METRIC_CARDINALITY_LIMIT` |
 | `otlp.endpoint` | `CF2OTEL_OTLP__ENDPOINT` |
 | `otlp.protocol` | `CF2OTEL_OTLP__PROTOCOL` |
 | `otlp.grafana_cloud.instance_id` | `CF2OTEL_OTLP__GRAFANA_CLOUD__INSTANCE_ID` |
@@ -39,6 +68,8 @@ Configuration loads defaults, then YAML, then `CF2OTEL_` environment overrides. 
 | `log.level` | `CF2OTEL_LOG__LEVEL` |
 | `log.format` | `CF2OTEL_LOG__FORMAT` |
 | `zones.exclude` | `CF2OTEL_ZONES__EXCLUDE` |
+
+A list setting, such as `http.hosts` or `cloudflare.zones`, takes a comma-separated value: `CF2OTEL_HTTP__HOSTS=a.example.com,b.example.com`. An empty value sets an empty list.
 
 For a collector setting, use `CF2OTEL_COLLECTORS__<NAME>__<SETTING>`. Form `<NAME>` by uppercasing the collector name and replacing dots with underscores, while retaining existing underscores: `aigateway.coverage` becomes `AIGATEWAY_COVERAGE` and `r2.catalog_data` becomes `R2_CATALOG_DATA`. `<SETTING>` is `ENABLED`, `INTERVAL`, `INITIAL_LOOKBACK` or `MAX_WINDOW`. For example, `CF2OTEL_COLLECTORS__AIGATEWAY_COVERAGE__ENABLED=true` overrides YAML. The `otlp.headers` map contains secret values, so set each header through an environment variable, for example `CF2OTEL_OTLP__HEADERS__AUTHORIZATION`.
 
