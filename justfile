@@ -135,6 +135,11 @@ gen-check:
     python3 grafana/build_dashboard.py --check
     python3 grafana/build_rules.py --check
 
+# Regenerate the environment-variable reference
+[group('gen')]
+env-docs:
+    go run ./internal/configdoc > docs/env-vars.md
+
 # Run govulncheck
 [group('check')]
 [no-exit-message]

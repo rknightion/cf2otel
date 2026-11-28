@@ -320,6 +320,32 @@ func (c Config) Collector(name string) CollectorConfig { return c.Collectors[nam
 
 var secretKeys = []string{"cloudflare.api_token", "otlp.grafana_cloud.token"}
 
+// listKeys holds every list setting's dotted key, so an environment value for
+// any of them is split on commas.
+var listKeys = func() map[string]bool {
+	keys := map[string]bool{}
+	var walk func(t reflect.Type, prefix string)
+	walk = func(t reflect.Type, prefix string) {
+		for i := 0; i < t.NumField(); i++ {
+			field := t.Field(i)
+			key := strings.Split(field.Tag.Get("yaml"), ",")[0]
+			if key == "" || key == "-" {
+				continue
+			}
+			switch field.Type.Kind() {
+			case reflect.Struct:
+				walk(field.Type, prefix+key+".")
+			case reflect.Slice:
+				if field.Type.Elem().Kind() == reflect.String {
+					keys[prefix+key] = true
+				}
+			}
+		}
+	}
+	walk(reflect.TypeOf(Config{}), "")
+	return keys
+}()
+
 func Load(path string) (*Config, error) {
 	k := koanf.New(".")
 	if err := k.Load(structs.Provider(Default(), "yaml"), nil); err != nil {
@@ -359,7 +385,7 @@ func Load(path string) (*Config, error) {
 			return "", nil
 		}
 		name := strings.ReplaceAll(strings.ToLower(strings.TrimPrefix(key, EnvPrefix)), "__", ".")
-		if name == "http.breakdowns" || name == "http.high_cardinality_hosts" || name == "zones.exclude" || name == "otlp.metric_denylist" || name == "otlp.attribute_denylist" {
+		if listKeys[name] {
 			if value == "" {
 				return name, []string{}
 			}
