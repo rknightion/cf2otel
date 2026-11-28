@@ -18,7 +18,6 @@ groma:
     - scanner: go
       file: internal/collectors/firewall/metrics.go
   technology: Go
-  group: Collector domains
 description: Firewall security events and metrics
 ---
 

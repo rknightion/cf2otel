@@ -16,7 +16,6 @@ groma:
     - scanner: go
       file: internal/collectors/queues/names.go
   technology: Go
-  group: Collector domains
 description: Queues backlog and message metrics
 ---
 

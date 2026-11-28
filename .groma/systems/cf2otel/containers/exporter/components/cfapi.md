@@ -26,7 +26,6 @@ groma:
     - scanner: go
       file: internal/cfapi/poll_requests.go
   technology: Go, HTTPS, GraphQL
-  group: Collection core
 description: The only package that talks to Cloudflare, read-only by construction
 ---
 

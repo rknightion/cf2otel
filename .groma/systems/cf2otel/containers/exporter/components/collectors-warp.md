@@ -9,7 +9,6 @@ groma:
     - scanner: go
       file: internal/collectors/warp/fleet.go
   technology: Go
-  group: Collector domains
 description: Recently seen WARP fleet counts
 ---
 

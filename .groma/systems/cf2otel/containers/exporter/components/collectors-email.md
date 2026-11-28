@@ -12,7 +12,6 @@ groma:
     - scanner: go
       file: internal/collectors/email/metrics.go
   technology: Go
-  group: Collector domains
 description: Email Routing and Email Sending metrics
 ---
 

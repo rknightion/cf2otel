@@ -12,7 +12,6 @@ groma:
     - scanner: go
       file: internal/collectors/turnstile/events.go
   technology: Go
-  group: Collector domains
 description: Turnstile analytics
 ---
 

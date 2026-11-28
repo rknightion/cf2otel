@@ -12,7 +12,6 @@ groma:
     - scanner: go
       file: internal/collectors/dns/dns.go
   technology: Go
-  group: Collector domains
 description: DNS query events and metrics
 ---
 

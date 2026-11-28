@@ -17,7 +17,6 @@ groma:
     - scanner: go
       file: internal/collectors/kv/names.go
   technology: Go
-  group: Collector domains
 description: Workers KV metrics
 ---
 

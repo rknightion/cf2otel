@@ -9,7 +9,6 @@ groma:
     - scanner: go
       file: internal/config/config.go
   technology: Go, koanf
-  group: Collection core
 description: The koanf configuration surface
 ---
 

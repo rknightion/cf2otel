@@ -12,7 +12,6 @@ groma:
       file: cmd/cf2otel/collectors_import.go
       symbol: registerCollectors
   technology: Go
-  group: Process and endpoints
 description: Process wiring and the frozen collector domain list
 ---
 

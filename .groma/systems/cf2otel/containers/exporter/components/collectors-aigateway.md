@@ -23,7 +23,6 @@ groma:
     - scanner: go
       file: internal/collectors/aigateway/logs_cache.go
   technology: Go
-  group: Collector domains
 description: AI Gateway requests as GenAI spans, logs and metrics
 ---
 

@@ -12,7 +12,6 @@ groma:
     - scanner: go
       file: internal/collectors/rum/rum.go
   technology: Go
-  group: Collector domains
 description: Web Analytics page-load and Web Vitals metrics
 ---
 

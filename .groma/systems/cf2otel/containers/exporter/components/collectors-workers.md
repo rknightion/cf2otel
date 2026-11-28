@@ -14,7 +14,6 @@ groma:
     - scanner: go
       file: internal/collectors/workers/overview.go
   technology: Go
-  group: Collector domains
 description: Workers overview and invocation metrics
 ---
 

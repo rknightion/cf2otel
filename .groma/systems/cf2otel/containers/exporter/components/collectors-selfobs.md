@@ -17,7 +17,6 @@ groma:
     - scanner: go
       file: internal/collectors/selfobs/selfobs.go
   technology: Go
-  group: Collector domains
 description: cf2otel's own polling health
 ---
 

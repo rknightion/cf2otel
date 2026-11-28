@@ -16,7 +16,6 @@ groma:
     - scanner: go
       file: internal/collectors/statuspage/source.go
   technology: Go
-  group: Collector domains
 description: Public Cloudflare status components and incidents
 ---
 

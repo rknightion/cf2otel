@@ -12,7 +12,6 @@ groma:
     - scanner: go
       file: internal/collectors/inventory/inventory.go
   technology: Go
-  group: Collector domains
 description: Access application and user inventory
 ---
 

@@ -12,7 +12,6 @@ groma:
     - scanner: go
       file: internal/collectors/certs/packs.go
   technology: Go
-  group: Collector domains
 description: Certificate-pack snapshot
 ---
 

@@ -19,7 +19,6 @@ groma:
     - scanner: go
       file: internal/collectors/durableobjects/names.go
   technology: Go
-  group: Collector domains
 description: Durable Objects metrics
 ---
 

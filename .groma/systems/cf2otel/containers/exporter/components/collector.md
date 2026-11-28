@@ -17,7 +17,6 @@ groma:
     - scanner: go
       file: internal/collector/zones.go
   technology: Go
-  group: Collection core
 description: Collector registration, scheduling, windows and checkpoints
 ---
 
