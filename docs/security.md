@@ -139,6 +139,9 @@ local source validation.
 
 `loadbalancers.health` emits only bounded configured pool names. Pool/account IDs
 are internal GET path inputs, never labels, errors or fallback names; origin addresses
-and RTT strings are not emitted. Ambiguous names fail safely. `other` reports the
+and REST RTT strings are not emitted. Region codes are bounded attributes; origin names
+(configured by the account, so treat them as potentially sensitive) are exported only
+behind the opt-in `loadbalancers.origin_names`, capped with an `other` bucket;
+`coloCode` and `lbName` are never exported. Ambiguous names fail safely. `other` reports the
 minimum of known excluded flags, not complete fleet availability. No resource is
 created and health detail is explicitly fixture-only/unprobed in the canary.

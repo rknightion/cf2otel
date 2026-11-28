@@ -19,6 +19,8 @@ var denyAttributes = map[string]struct{}{
 	AttrStatusUpdateStatus:               {},
 	AttrStatusUpdateTruncated:            {},
 	AttrLBPoolName:                       {},
+	AttrLBRegion:                         {},
+	AttrLBOriginName:                     {},
 	AttrDEXTestName:                      {},
 	AttrDEXTestKind:                      {},
 	AttrStatistic:                        {},

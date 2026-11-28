@@ -92,6 +92,9 @@ config:
   warp:
     last_seen_window: 15m
     max_metric_series: 500
+  loadbalancers:
+    origin_names: false
+    max_origin_series: 100
   platform:
     max_metric_series_per_window: 500
   # Escape the dot in a collector key when overriding it with Helm --set, e.g.

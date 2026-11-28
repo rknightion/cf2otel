@@ -6,6 +6,12 @@
       "dataset": "loadBalancingRequestsAdaptiveGroups",
       "allow_disabled": true,
       "required_fields": ["count", "dimensions_selectedPoolName"],
+      "optional_field_groups": [
+        ["dimensions_region"],
+        ["dimensions_selectedPoolHealthy", "dimensions_selectedPoolHealthChecksEnabled"],
+        ["dimensions_selectedPoolAvgRttMs"],
+        ["dimensions_selectedOriginName"]
+      ],
       "minimum_max_duration_seconds": 300,
       "minimum_not_older_than_seconds": 600
     },

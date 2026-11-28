@@ -1505,11 +1505,39 @@ def platform_tab(d: Dashboard) -> dict:
         "shared series cap; other sums overflow and unresolved pool-name counts, not health flags. "
         "Empty or unentitled traffic removes prior counts; failed polls retain original expiry. "
         "Snapshots expire after three configured intervals. No data is unknown/disabled/expired, "
-        "not an observed zero. Regional/origin health and RTT remain unimplemented.",
+        "not an observed zero. With the opt-in loadbalancers.origin_names an origin-name column is present (capped, other bucket). "
+        "Regional health and RTT are in the Groups panels below.",
         [table_q(f'cloudflare_loadbalancers_pool_requests{{{S}}}')],
-        columns={"instance": "Exporter instance", "cloudflare_loadbalancers_pool_name": "Pool name", "Value": "Uncached resolutions in trailing window"},
-        order=["instance", "cloudflare_loadbalancers_pool_name", "Value"],
+        columns={"instance": "Exporter instance", "cloudflare_loadbalancers_pool_name": "Pool name",
+                 "cloudflare_loadbalancers_origin_name": "Origin (opt-in)", "Value": "Uncached resolutions in trailing window"},
+        order=["instance", "cloudflare_loadbalancers_pool_name", "cloudflare_loadbalancers_origin_name", "Value"],
         hide=["__name__", "service_name"], decimals=0)
+
+    d.table(2694, "Load balancer pool health by region (Groups)",
+        "Pool health by Cloudflare region from the load-balancer requests Groups dataset (selectedPoolHealthy): "
+        "1 healthy, 0 unhealthy, the minimum across rows in the trailing window. A pool with health checks disabled "
+        "or missing health is omitted (unknown), never shown as 0. Selected only when the zone advertises both "
+        "selectedPoolHealthy and selectedPoolHealthChecksEnabled. Separate from the REST provider flag above. "
+        "other is the minimum across overflow pool/region series under the shared series cap. "
+        "Disabled by default with loadbalancers.health; fixture-only, no live proof. No data is unknown, "
+        "disabled, unentitled or expired, not unhealthy.",
+        [table_q(f'cloudflare_loadbalancers_pool_region_health_ratio{{{S}}}')],
+        columns={"instance": "Exporter instance", "cloudflare_loadbalancers_pool_name": "Pool name",
+                 "cloudflare_loadbalancers_region": "Region", "Value": "Health (1/0)"},
+        order=["instance", "cloudflare_loadbalancers_pool_name", "cloudflare_loadbalancers_region", "Value"],
+        hide=["__name__", "service_name"], decimals=0)
+
+    d.table(2695, "Load balancer pool RTT by region (Groups)",
+        "Dynamic-latency RTT to the origin pool in milliseconds (selectedPoolAvgRttMs), by Cloudflare region. "
+        "Each series is the request-count-weighted mean (checks-enabled rows only when health is selected) of the Groups rows in the trailing polling window, not a "
+        "per-request or per-origin measurement; do not average series again. Missing RTT is omitted, never 0. "
+        "other is the weighted mean across overflow series under the shared series cap. "
+        "Disabled by default with loadbalancers.health; fixture-only, no live proof.",
+        [table_q(f'cloudflare_loadbalancers_pool_rtt_milliseconds{{{S}}}')],
+        columns={"instance": "Exporter instance", "cloudflare_loadbalancers_pool_name": "Pool name",
+                 "cloudflare_loadbalancers_region": "Region", "Value": "RTT (ms)"},
+        order=["instance", "cloudflare_loadbalancers_pool_name", "cloudflare_loadbalancers_region", "Value"],
+        hide=["__name__", "service_name"], decimals=1)
 
     d.table(2692, "Cloudflare public component status",
         "Disabled by default: statuspage.components reads the public Status API without tenant credentials. "
@@ -1562,7 +1590,7 @@ def platform_tab(d: Dashboard) -> dict:
                                                      (2668, 8, 8), (2669, 8, 8), (2670, 8, 8)]),
         row("Resolved platform resources and R2 actions", [(pid, 12, 8) for pid, *_ in resource_panels] + [(2683, 24, 8)]),
         row("DEX test results (opt-in provider averages)", [(pid, 12, 8) for pid, *_ in dex_panels]),
-        row("Load balancer flags and traffic (partial opt-in)", [(2690, 12, 8), (2691, 12, 8)]),
+        row("Load balancer flags and traffic (partial opt-in)", [(2690, 12, 8), (2691, 12, 8), (2694, 12, 8), (2695, 12, 8)]),
         row("Cloudflare public status (opt-in best effort)", [(2692, 24, 9), (2693, 24, 10)]),
     ])
 

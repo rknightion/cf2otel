@@ -437,6 +437,16 @@ The unexported catalog bound is 1000: reaching it fails closed, never silently
 truncates. The documented pool-list GET has no pagination query; the collector
 adds none. See [health semantics](signals.md#load-balancer-provider-health-flag).
 
+The same collector also exports pool health and RTT by region from the Groups
+dataset; see [regional semantics](signals.md#load-balancer-pool-health-and-rtt-by-region).
+Those series share the same cap. Two keys control the opt-in origin-name attribute on
+`cloudflare.loadbalancers.pool.requests`:
+
+| Key | Default | Notes |
+|---|---|---|
+| `loadbalancers.origin_names` | `false` | Adds `cloudflare.loadbalancers.origin.name` to the request gauge. Environment: `CF2OTEL_LOADBALANCERS__ORIGIN_NAMES`. |
+| `loadbalancers.max_origin_series` | `100` | `1..5000` distinct origin names, `other` included; the rest fold into `other`. Environment: `CF2OTEL_LOADBALANCERS__MAX_ORIGIN_SERIES`. |
+
 Snapshots expire after three configured intervals. Successful valid subsets
 replace prior values atomically; failed-only fetches retain the original expiry.
 An all-unknown valid detail response publishes no measurements and returns an

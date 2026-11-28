@@ -827,9 +827,9 @@ The opt-in `loadbalancers.health` snapshot reads only the documented direct opti
 `result.pop_health.healthy` property of the [pool health method](https://developers.cloudflare.com/api/resources/load_balancers/subresources/pools/subresources/health/methods/get/).
 This is an **unattributed provider-reported health flag**, not regional aggregate
 pool availability: true maps to 1, false to 0, absent/null is unknown and omitted.
-No region, origin health, origin RTT, weights or rule totals are inferred.
-The current documented RTT example has an explicit `ms` suffix, but stable regional
-and origin attribution is still undocumented and remains unimplemented.
+The REST route carries no stable region or origin key, so none is inferred from it;
+regional health and RTT come from the Groups dataset in
+[the regional section](#load-balancer-pool-health-and-rtt-by-region) instead.
 
 Configured pool names are the only labels, bounded to 128 UTF-8 bytes with no
 controls. Internal pool IDs are request-only; no identifier/address fallback.
@@ -844,15 +844,13 @@ known values and returns an unknown-coverage error, never a healthy classificati
 
 The pool catalog is live-probed by the drift canary and allows empty accounts.
 Health detail is explicitly `documented_only`, fixture-only and **unprobed** because
-root preparation observed no live pools. Populated runtime health and regional/origin
-joins remain unverified. The original regional/origin health and RTT acceptance
-criterion remains incomplete; the request-count addition below does not waive it.
+root preparation observed no live pools. Populated runtime health remains unverified.
 
 ## Load balancer pool request counts
 
 | Signal | Type | Unit | Attributes |
 |---|---|---|---|
-| `cloudflare.loadbalancers.pool.requests` | Expiring snapshot gauge | `{request}` | `cloudflare.loadbalancers.pool.name` |
+| `cloudflare.loadbalancers.pool.requests` | Expiring snapshot gauge | `{request}` | `cloudflare.loadbalancers.pool.name`; `cloudflare.loadbalancers.origin.name` only with `loadbalancers.origin_names` |
 
 The existing disabled-by-default `loadbalancers.health` toggle also collects documented
 `count` grouped by `dimensions.selectedPoolName` from zone-scoped
@@ -886,8 +884,70 @@ unresolved in the current catalog, never the health flag's minimum. If health ex
 the cap, traffic points are omitted. Counts from eligible zones are summed by pool;
 unentitled zones provide no contribution, so these are not necessarily complete
 account totals. Empty/denied valid traffic clears prior request counts. Both snapshots
-expire after three configured polling intervals. Regional/origin health and origin RTT
-remain explicitly unimplemented.
+expire after three configured polling intervals. Regional health and pool RTT are
+implemented from the same Groups rows (see below); per-origin RTT remains out of scope,
+as no documented source has it.
+
+### Origin name (opt-in)
+
+With `loadbalancers.origin_names: true` (default `false`) the request gauge also carries
+`cloudflare.loadbalancers.origin.name`, from the `selectedOriginName` dimension when the
+zone advertises it. At most `loadbalancers.max_origin_series` (default `100`) distinct
+origin names are kept, the ones with the most requests in the window; the rest, rows
+with no usable name and unresolved pools fold into `other`, so totals are preserved.
+Origin names are never attributes of the health or RTT gauges, and there is no
+per-origin RTT: no documented source has it.
+
+## Load balancer pool health and RTT by region
+
+| Signal | Type | Unit | Attributes |
+|---|---|---|---|
+| `cloudflare.loadbalancers.pool.region.health` | Expiring snapshot gauge | `1` | `cloudflare.loadbalancers.pool.name`, `cloudflare.loadbalancers.region` |
+| `cloudflare.loadbalancers.pool.rtt` | Expiring snapshot gauge | `ms` | `cloudflare.loadbalancers.pool.name`, `cloudflare.loadbalancers.region` |
+
+Both come from the same zone-scoped `loadBalancingRequestsAdaptiveGroups` query as the
+request counts, as extra grouping dimensions: `region`, `selectedPoolHealthy` with
+`selectedPoolHealthChecksEnabled`, and `selectedPoolAvgRttMs` (uint64 milliseconds,
+dynamic-latency RTT to the origin pool; not origin-specific). Each is selected only when
+`settings.availableFields` advertises it and `maxNumberOfFields` has room, in the order
+region, health pair, RTT. Degradation is per group:
+
+- Health needs **both** health fields; `selectedPoolHealthy` is never selected alone,
+  because without the checks-enabled flag a disabled pool looks unhealthy.
+- A missing group omits only its signal. With no optional field advertised the
+  existing request counts are unchanged.
+- `region` is selected only when a value group (health pair, RTT or the origin opt-in)
+  also fits, since alone it would split rows for no signal.
+- Without `region` for a zone, that zone's series carry the pool name only, so one gauge
+  can mix series with and without `cloudflare.loadbalancers.region` when zones differ in
+  what they advertise. Filter on the attribute's presence where that matters.
+- Extra dimensions multiply rows. If the extended page saturates, or the extended
+  selection is denied as unentitled, that zone is queried again with the base selection:
+  request counts survive, and the zone adds no health or RTT.
+
+Unknown is omitted, never fabricated. A row with health checks disabled (or missing),
+a missing or non-0/1 health value, a missing RTT or a missing region contributes
+nothing to the signal it cannot support. The monitors measure RTT, so a pool with
+health checks disabled reports 0 for "not measured": with the health pair selected, RTT
+counts only from rows with checks enabled; without the pair a reported 0 is treated as
+unknown. A disabled-checks pool never contributes an RTT of 0; an account or zone without load balancing
+emits no series and no error.
+
+Aggregation within one pool and region and the trailing window: health is the
+**minimum** over rows (any unhealthy row reads 0); RTT is the **request-count-weighted
+mean** of the rows. The query selects no time dimension, so a true latest value is not
+available; weighting by `count` is the request-weighted average of the per-row
+averages. Rows are not summed across regions, and RTT is never summed.
+
+Series share the platform cap (`platform.max_metric_series_per_window`) after pool
+health and request counts, split between the two gauges. Overflow folds into
+`pool.name=other,region=other` (just `other` without region): minimum for health,
+weighted mean for RTT. Rows for pools missing from the catalog join the same bucket, so
+there is exactly one `other` series per gauge. `coloCode`
+and `lbName` (a hostname) are never attributes. Snapshots expire after three poll
+intervals and are replaced atomically; a failed poll keeps the original expiry. All
+of this is fixture-tested only; no populated live rows are claimed. The drift canary
+reports a partly advertised optional group (for example health without the checks flag).
 
 ## Completed poll diagnostics
 

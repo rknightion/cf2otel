@@ -25,8 +25,11 @@ type healthCollector struct {
 	zones    []string
 	interval time.Duration
 	limit    int
-	mu       sync.Mutex
-	admitted map[string]bool
+	// originNames and maxOrigins carry the opt-in origin-name attribute and its cap.
+	originNames bool
+	maxOrigins  int
+	mu          sync.Mutex
+	admitted    map[string]bool
 }
 
 func (*healthCollector) Name() string                   { return semconv.CollectorNameLBHealth }
@@ -160,13 +163,15 @@ func (c *healthCollector) Collect(ctx context.Context, e telemetry.Emitter) erro
 	}
 	// A valid empty catalog or all-unknown valid detail clears prior known flags.
 	// Failed fetches alone never refresh prior expiry; a valid subset replaces it.
-	requests, err := c.requests(ctx, rows, c.limit-len(points))
+	traffic, err := c.requests(ctx, rows, c.limit-len(points))
 	if err != nil {
 		return err
 	}
 	if err := batch.GaugeSnapshots(ctx, 3*c.interval, map[string][]telemetry.GaugePoint{
-		semconv.MetricLBPoolHealth:   points,
-		semconv.MetricLBPoolRequests: requests,
+		semconv.MetricLBPoolHealth:       points,
+		semconv.MetricLBPoolRequests:     traffic.requests,
+		semconv.MetricLBPoolRegionHealth: traffic.health,
+		semconv.MetricLBPoolRTT:          traffic.rtt,
 	}); err != nil {
 		return err
 	}
