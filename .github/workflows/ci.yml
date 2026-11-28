@@ -26,6 +26,7 @@ jobs:
           needs.backlog-freeze.outputs.build-test != 'readme-only')
       }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -37,11 +38,21 @@ jobs:
       - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
         with:
           just-version: "1.59.0"
-      - run: just check </dev/null
+      # The same recipes as `just check` minus the ones other jobs of this workflow already run on
+      # every pull request and push: `lint` (golangci-lint job, whose standard set includes govet, so
+      # `vet` is covered too), `vuln` (govulncheck job) and `build` (`go test -race ./...`
+      # compiles every package).
+      - run: |
+          just fmt-check </dev/null
+          just test </dev/null
+          just tidy-check </dev/null
+          just gen-check </dev/null
+          just verify-deployment-test </dev/null
 
   groma-check:
     name: architecture map is current
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -59,6 +70,7 @@ jobs:
   lint:
     name: golangci-lint
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -74,6 +86,7 @@ jobs:
   govulncheck:
     name: govulncheck
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -90,6 +103,7 @@ jobs:
   goreleaser-snapshot:
     name: goreleaser build (snapshot)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -98,8 +112,23 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-          cache: false
-      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+          cache: true # zizmor: ignore[cache-poisoning] - snapshot build only, never published or signed here
+      # Pull requests build one target (linux/amd64) to prove the tree compiles and the config is
+      # valid; the full matrix and archives run on push to main and on the release PR (head ref
+      # release-please--*), where the release workflow builds the same set.
+      - name: goreleaser build (single target)
+        if: ${{ github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release-please--') }}
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        env:
+          GOOS: linux
+          GOARCH: amd64
+        with:
+          distribution: goreleaser
+          version: "v2.20.3"
+          args: build --snapshot --clean --single-target
+      - name: goreleaser release (full matrix, snapshot)
+        if: ${{ github.event_name != 'pull_request' || startsWith(github.head_ref, 'release-please--') }}
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           distribution: goreleaser
           version: "v2.20.3"
@@ -108,6 +137,7 @@ jobs:
   docker-build:
     name: docker image build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -239,6 +269,7 @@ jobs:
   ci-success:
     name: ci-success
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     if: always()
     needs: [build-test, groma-check, lint, govulncheck, goreleaser-snapshot, docker-build, privacy-sweep, backlog-freeze, zizmor]
     steps:
