@@ -89,9 +89,7 @@ that work; nothing here depends on it.
 `just check` is the gate and must pass before you commit. `just ci` adds the goreleaser snapshot
 and the container image build. Run `just` with stdin from `/dev/null`.
 
-Off the Mac, when the remote gate runner is installed (`which gaterun`): `gaterun -- just ci` (or
-`just check`), paced across lanes with `gaterun-slot <lane> -- gaterun -- just ci`; `.gaterunner.yaml`
-is its contract. Run one test or package locally.
+CI runs `just …` on the PR; run one test or package locally.
 
 ## Review and architecture map
 
