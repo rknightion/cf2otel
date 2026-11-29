@@ -2,7 +2,7 @@
 
 cf2otel's Cloudflare client is read-only by construction: REST `GET` and GraphQL read queries are the allowed network calls. Give its API token only the read permission groups required by the enabled collectors. AI Gateway full request and response bodies require **AI Gateway Read**; metadata-only read access can list logs but cannot fetch bodies.
 
-Cloudflare and Grafana Cloud tokens must be supplied through environment variables. Configuration rejects `cloudflare.api_token`, `otlp.grafana_cloud.token`, and `otlp.headers.*` in YAML. Keep the configuration and state volume accessible only to the container user and administrators. Avoid printing the environment or copying token values into issue reports.
+Cloudflare and Grafana Cloud tokens (the latter only when sending to Grafana Cloud) must be supplied through environment variables. Configuration rejects `cloudflare.api_token`, `otlp.grafana_cloud.token`, and `otlp.headers.*` in YAML. Keep the configuration and state volume accessible only to the container user and administrators. Avoid printing the environment or copying token values into issue reports.
 
 ## Prometheus endpoint
 

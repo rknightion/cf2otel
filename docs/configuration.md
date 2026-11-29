@@ -12,7 +12,7 @@ Settings load in this order: built-in defaults, YAML, then `CF2OTEL_` environmen
 | `identity` | Enable the inferred login-to-request join and bound its `match_window` and `max_candidates`. |
 | `platform` | `max_metric_series_per_window` defaults to 500 per collector window. Excess series are dropped in sorted-name order with a count-only warning; source resource IDs never become metric attributes. |
 | `ai_gateway` | Select `gateways`, opt in to `capture_bodies`, cap each body with `max_body_bytes`, and link caller traces when headers allow. |
-| `otlp` | `endpoint`, `protocol` (`http` or `grpc`), Grafana Cloud instance ID and environment-only token or headers. |
+| `otlp` | `endpoint` (required), `protocol` (`http` or `grpc`), and optional Grafana Cloud `instance_id` plus environment-only `token`, or headers. Leave both Grafana Cloud values empty for a plain endpoint such as a homelab collector: no `Authorization` header is sent and an `http://` endpoint is allowed. Setting only one of the pair is a configuration error, and credentials are refused at start-up over an `http://` endpoint. `OTEL_RESOURCE_ATTRIBUTES` is honoured. |
 | `prometheus` | Optional `enabled` (default `false`) and `listen` (default `127.0.0.1:9465`) for unauthenticated `/metrics` alongside OTLP. |
 | `state` | Persistent checkpoint directory; default `/var/lib/cf2otel`. |
 | `health`, `log` | Loopback health listener and application logging. |

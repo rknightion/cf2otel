@@ -153,6 +153,7 @@ func NewProviders(ctx context.Context, o ProviderOptions) (*Providers, error) {
 	default:
 		return nil, errors.New("unsupported OTLP protocol")
 	}
+	// OTEL_RESOURCE_ATTRIBUTES is merged in by the SDK providers (see TestResourceAttributesFromEnvironment).
 	res, err := resource.New(ctx, resource.WithAttributes(attribute.String(semconv.AttrServiceName, semconv.ServiceName), attribute.String(semconv.AttrServiceVersion, o.ServiceVersion), attribute.String(semconv.AttrServiceInstanceID, o.InstanceUUID)))
 	if err != nil {
 		return nil, err

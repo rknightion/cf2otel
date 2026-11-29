@@ -717,8 +717,10 @@ func (c Config) Validate() error {
 	add(c.Cloudflare.MaxResponseBytes > 0, "cloudflare.max_response_bytes must be positive")
 	add(c.OTLP.Endpoint != "", "otlp.endpoint is required")
 	add(c.OTLP.Protocol == "http" || c.OTLP.Protocol == "grpc", "otlp.protocol must be http or grpc")
-	add(c.OTLP.GrafanaCloud.InstanceID != "", "otlp.grafana_cloud.instance_id is required")
-	add(c.OTLP.GrafanaCloud.Token != "", "otlp.grafana_cloud.token is required")
+	// Grafana Cloud credentials are optional: a plain OTLP endpoint (such as a
+	// homelab collector) needs none. Setting only one of the pair is a mistake.
+	hasInstance, hasToken := c.OTLP.GrafanaCloud.InstanceID != "", c.OTLP.GrafanaCloud.Token != ""
+	add(hasInstance == hasToken, "otlp.grafana_cloud.instance_id and otlp.grafana_cloud.token must be set together or both left empty")
 	add(c.OTLP.MetricCardinalityLimit >= 0, "otlp.metric_cardinality_limit must be nonnegative")
 	add(c.HTTP.RequestSource == "eyeball" || c.HTTP.RequestSource == "all", "http.request_source must be eyeball or all")
 	for _, breakdown := range c.HTTP.Breakdowns {
