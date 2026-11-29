@@ -1,5 +1,6 @@
-# Secrets are environment-only: CF2OTEL_CLOUDFLARE__API_TOKEN and
-# CF2OTEL_OTLP__GRAFANA_CLOUD__TOKEN.
+# Secrets are environment-only: CF2OTEL_CLOUDFLARE__API_TOKEN and, for Grafana
+# Cloud only, CF2OTEL_OTLP__GRAFANA_CLOUD__TOKEN. A plain OTLP endpoint (for
+# example http://collector.example:4318) needs no Grafana Cloud credentials.
 prometheus:
   enabled: false # Scheduled mode only; OTLP remains required and active.
   listen: 127.0.0.1:9465 # Unauthenticated /metrics; restrict access before widening.
@@ -76,7 +77,7 @@ otlp:
   metric_cardinality_limit: 10000 # Nonnegative; 0 disables the SDK cardinality limit.
   endpoint: https://otlp-gateway-prod-gb-south-1.grafana.net/otlp
   protocol: http
-  grafana_cloud:
+  grafana_cloud: # Optional; instance_id and the token are set together or both left empty.
     instance_id: ""
   headers: {}
 state:

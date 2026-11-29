@@ -1,6 +1,7 @@
 package telemetry
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"io"
@@ -77,6 +78,63 @@ func TestCredentialEndpointRequiresHTTPS(t *testing.T) {
 	_, err := NewProviders(context.Background(), ProviderOptions{Endpoint: "http://example.com/otlp", Protocol: "http", InstanceID: "test", Token: "secret"})
 	if err == nil || !strings.Contains(err.Error(), "https") {
 		t.Fatalf("expected HTTPS error, got %v", err)
+	}
+}
+
+// exportOneLog sends a single log record through NewProviders against a fake
+// OTLP server and returns the headers and body of the request it received.
+func exportOneLog(t *testing.T) (http.Header, []byte) {
+	t.Helper()
+	type req struct {
+		h http.Header
+		b []byte
+	}
+	got := make(chan req, 8)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		if r.URL.Path == "/v1/logs" {
+			got <- req{r.Header.Clone(), b}
+		}
+	}))
+	defer server.Close()
+	p, err := NewProviders(context.Background(), ProviderOptions{Endpoint: server.URL, Protocol: "http", Interval: time.Hour})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	seq := p.BeginCommit()
+	if err := p.Emitter.LogEvent(ctx, "fixture.log", "body", time.Now(), otellog.SeverityInfo); err != nil {
+		t.Fatal(err)
+	}
+	if err := p.FlushCommit(ctx, seq); err != nil {
+		t.Fatal(err)
+	}
+	_ = p.Shutdown(ctx)
+	select {
+	case r := <-got:
+		return r.h, r.b
+	default:
+		t.Fatal("fake server received no log request")
+		return nil, nil
+	}
+}
+
+func TestPlainEndpointSendsNoAuthorizationHeader(t *testing.T) {
+	h, _ := exportOneLog(t)
+	if v := h.Get("Authorization"); v != "" {
+		t.Fatalf("unexpected Authorization header %q", v)
+	}
+}
+
+func TestResourceAttributesFromEnvironment(t *testing.T) {
+	t.Setenv("OTEL_RESOURCE_ATTRIBUTES", "host.name=camden-fixture,service.name=hijack")
+	_, body := exportOneLog(t)
+	if !bytes.Contains(body, []byte("camden-fixture")) {
+		t.Fatal("host.name from OTEL_RESOURCE_ATTRIBUTES missing from exported resource")
+	}
+	if bytes.Contains(body, []byte("hijack")) {
+		t.Fatal("environment overrode service.name")
 	}
 }
 

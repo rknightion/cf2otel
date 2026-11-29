@@ -30,7 +30,7 @@ func write(w io.Writer) {
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "For a collector setting, use `CF2OTEL_COLLECTORS__<NAME>__<SETTING>`. Form `<NAME>` by uppercasing the collector name and replacing dots with underscores, while retaining existing underscores: `aigateway.coverage` becomes `AIGATEWAY_COVERAGE` and `r2.catalog_data` becomes `R2_CATALOG_DATA`. `<SETTING>` is `ENABLED`, `INTERVAL`, `INITIAL_LOOKBACK` or `MAX_WINDOW`. For example, `CF2OTEL_COLLECTORS__AIGATEWAY_COVERAGE__ENABLED=true` overrides YAML. The `otlp.headers` map contains secret values, so set each header through an environment variable, for example `CF2OTEL_OTLP__HEADERS__AUTHORIZATION`.")
 	fmt.Fprintln(w)
-	fmt.Fprintln(w, "Required secret variables are `CF2OTEL_CLOUDFLARE__API_TOKEN` and `CF2OTEL_OTLP__GRAFANA_CLOUD__TOKEN`. The Grafana Cloud instance ID is `CF2OTEL_OTLP__GRAFANA_CLOUD__INSTANCE_ID`.")
+	fmt.Fprintln(w, "The required secret variable is `CF2OTEL_CLOUDFLARE__API_TOKEN`. Grafana Cloud credentials are optional: set `CF2OTEL_OTLP__GRAFANA_CLOUD__INSTANCE_ID` and the secret `CF2OTEL_OTLP__GRAFANA_CLOUD__TOKEN` together to send Basic authentication to a Grafana Cloud OTLP gateway, or leave both unset for a plain OTLP endpoint (http or https, such as a collector on a trusted network) that is sent no Authorization header. Setting only one of the pair is a configuration error, and credentials require an https endpoint. `OTEL_RESOURCE_ATTRIBUTES` adds resource attributes; `service.name`, `service.version` and `service.instance.id` always come from cf2otel.")
 }
 
 func writeFields(w io.Writer, t reflect.Type, path []string) {
