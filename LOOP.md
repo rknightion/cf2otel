@@ -11,7 +11,7 @@ tracker: github
 landing: pr
 
 Public repository: no hostname, account/zone/gateway ID, tenant ID, email or internal identifier in
-any tracked file or loop artifact. Run `just` in a clean worktree: the gitignored `codex/` holds Go files that fail fmt, lint, vet and test in the shared checkout.
+any tracked file or loop artifact. Hosted CI runs the gate. The gitignored `codex/` holds Go files that fail fmt, lint, vet and test in the shared checkout: that is not a red gate.
 
 Tracker model: `~/repos/agent-docs/docs/github-tracker.md` (maintainers only).
 
@@ -90,4 +90,3 @@ Tracker model: `~/repos/agent-docs/docs/github-tracker.md` (maintainers only).
   sequentially, never concurrently.
 - Live external writes are a serial chain: read-only proof, the one authorised write, then deploy.
   Never deploy while a write's proof step is pending.
-- Keep review capacity in reserve: at most 6 concurrent children.
