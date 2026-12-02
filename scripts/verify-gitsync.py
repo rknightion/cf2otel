@@ -10,7 +10,6 @@ import sys
 import time
 from typing import Any
 
-
 MANAGED_BY_KEY = "grafana.app/managedBy"
 MANAGER_KEY = "grafana.app/managerId"
 SOURCE_PATH_KEY = "grafana.app/sourcePath"
@@ -23,7 +22,11 @@ def annotations(resource: dict[str, Any]) -> dict[str, Any]:
 
 
 def gitsync_mismatches(
-    resource: dict[str, Any], *, manager_id: str, source_path: str, blob_sha: str,
+    resource: dict[str, Any],
+    *,
+    manager_id: str,
+    source_path: str,
+    blob_sha: str,
     folder_uid: str,
 ) -> list[str]:
     """Return all read-back discrepancies for the immutable GitSync identity."""
@@ -50,7 +53,9 @@ def repository_mismatches(
     last_ref = repository.get("status", {}).get("sync", {}).get("lastRef")
     mismatches: list[str] = []
     if name != manager_id:
-        mismatches.append(f"repository manager mismatch: expected {manager_id}, got {name or 'missing'}")
+        mismatches.append(
+            f"repository manager mismatch: expected {manager_id}, got {name or 'missing'}"
+        )
     if last_ref != commit_sha:
         mismatches.append(
             f"repository lastRef mismatch: expected {commit_sha}, got {last_ref or 'missing'}"
@@ -65,7 +70,11 @@ def gcx_command(args: argparse.Namespace, *parts: str) -> list[str]:
 def resource_items(document: Any) -> list[dict[str, Any]]:
     if isinstance(document, dict) and isinstance(document.get("items"), list):
         return [item for item in document["items"] if isinstance(item, dict)]
-    if isinstance(document, dict) and document.get("kind") and isinstance(document.get("metadata"), dict):
+    if (
+        isinstance(document, dict)
+        and document.get("kind")
+        and isinstance(document.get("metadata"), dict)
+    ):
         return [document]
     raise ValueError("gcx output did not contain a resource")
 

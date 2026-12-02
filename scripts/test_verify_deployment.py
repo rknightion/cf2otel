@@ -5,6 +5,7 @@ import json
 import os
 import tempfile
 import unittest
+from email.message import Message
 from http.client import IncompleteRead
 from pathlib import Path
 from unittest.mock import patch
@@ -12,7 +13,6 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlsplit
 
 import verify_deployment as verifier
-
 
 REVISION = "a" * 40
 TIME = 1700000000.125
@@ -26,10 +26,12 @@ def observation():
         "status": "success",
         "data": {
             "resultType": "vector",
-            "result": [{
-                "metric": {verifier.BUILD_LABEL: REVISION, "instance": INSTANCE},
-                "value": [TIME, "12.4"],
-            }],
+            "result": [
+                {
+                    "metric": {verifier.BUILD_LABEL: REVISION, "instance": INSTANCE},
+                    "value": [TIME, "12.4"],
+                }
+            ],
         },
     }
 
@@ -40,10 +42,14 @@ class VerifyDeployment(unittest.TestCase):
         self.token_file = Path(scratch) / "read-token"
         self.token_file.write_text(TOKEN + "\n", encoding="ascii")
         self.enterContext(
-            patch.dict(os.environ, {
-                "CF2OTEL_DEPLOY_QUERY_URL": URL,
-                "CF2OTEL_DEPLOY_TOKEN_FILE": str(self.token_file),
-            }, clear=True)
+            patch.dict(
+                os.environ,
+                {
+                    "CF2OTEL_DEPLOY_QUERY_URL": URL,
+                    "CF2OTEL_DEPLOY_TOKEN_FILE": str(self.token_file),
+                },
+                clear=True,
+            )
         )
         self.enterContext(patch.object(verifier.time, "time", return_value=TIME))
         self.opener = self.enterContext(patch.object(verifier, "build_opener"))
@@ -64,10 +70,13 @@ class VerifyDeployment(unittest.TestCase):
         self.assertEqual(request.get_header("Authorization"), f"Bearer {TOKEN}")
         self.assertEqual(request.get_header("Cache-control"), "no-cache")
         self.assertEqual(parsed.path, urlsplit(URL).path)
-        self.assertEqual(parse_qs(parsed.query), {
-            "query": ["time() - timestamp(cf2otel_build_info_ratio)"],
-            "time": [str(TIME)],
-        })
+        self.assertEqual(
+            parse_qs(parsed.query),
+            {
+                "query": ["time() - timestamp(cf2otel_build_info_ratio)"],
+                "time": [str(TIME)],
+            },
+        )
         handler = self.opener.call_args.args[0]
         self.assertIsNone(handler.redirect_request(None, None, 302, "", {}, "https://other.test"))
         self.assertNotIn(TOKEN, self.log.getvalue())
@@ -81,9 +90,28 @@ class VerifyDeployment(unittest.TestCase):
             ("missing", []),
             ("duplicate", [valid, valid]),
             ("two instances of one revision", [valid, peer]),
-            ("identity missing", [{"metric": {verifier.BUILD_LABEL: REVISION}, "value": valid["value"]}]),
-            ("identity empty", [{"metric": {verifier.BUILD_LABEL: REVISION, "instance": ""}, "value": valid["value"]}]),
-            ("wrong", [{"metric": {verifier.BUILD_LABEL: "b" * 40, "instance": INSTANCE}, "value": valid["value"]}]),
+            (
+                "identity missing",
+                [{"metric": {verifier.BUILD_LABEL: REVISION}, "value": valid["value"]}],
+            ),
+            (
+                "identity empty",
+                [
+                    {
+                        "metric": {verifier.BUILD_LABEL: REVISION, "instance": ""},
+                        "value": valid["value"],
+                    }
+                ],
+            ),
+            (
+                "wrong",
+                [
+                    {
+                        "metric": {verifier.BUILD_LABEL: "b" * 40, "instance": INSTANCE},
+                        "value": valid["value"],
+                    }
+                ],
+            ),
             ("malformed label", [{"metric": "invalid", "value": valid["value"]}]),
             ("malformed value", [{"metric": valid["metric"], "value": [TIME]}]),
             ("stale sample", [{"metric": valid["metric"], "value": [TIME, "120.1"]}]),
@@ -99,7 +127,11 @@ class VerifyDeployment(unittest.TestCase):
                 self.assertEqual(verifier.main([REVISION]), 2)
 
     def test_provider_errors_are_unread_and_redacted(self):
-        for failure in (HTTPError(URL, 401, TOKEN, {}, None), URLError(TOKEN), TimeoutError(TOKEN)):
+        for failure in (
+            HTTPError(URL, 401, TOKEN, Message(), None),
+            URLError(TOKEN),
+            TimeoutError(TOKEN),
+        ):
             with self.subTest(failure=type(failure).__name__):
                 self.opener.return_value.open.side_effect = failure
                 self.assertEqual(verifier.main([REVISION]), 2)

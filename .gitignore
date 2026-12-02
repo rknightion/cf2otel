@@ -54,7 +54,9 @@ bin/
 dist/
 THIRD_PARTY_NOTICES.md
 
-# Python generator caches.
+# Local Python development environment and caches.
+/.venv/
+/.ruff_cache/
 __pycache__/
 
 # loop-pi (pi-subagents writes .pi/subagents/)

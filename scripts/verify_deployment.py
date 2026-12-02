@@ -11,7 +11,6 @@ from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-
 REVISION = re.compile(r"[0-9a-f]{40}")
 QUERY_PATH = re.compile(r"/api/datasources/proxy/uid/[A-Za-z0-9_-]+/api/v1/query")
 BUILD_LABEL = "cf2otel_build_commit"
