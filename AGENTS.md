@@ -94,10 +94,8 @@ and the container image build. Run `just` with stdin from `/dev/null`.
 
 CI runs `just …` on the PR; run one test or package locally.
 
-## Review and architecture map
+## Architecture map
 
-- Before committing a non-trivial change, run `just review` and read `.review/report.md`: duplication
-  and complexity the change introduced. Advisory; act on what is real.
 - `.groma/` is the Groma architecture map (one component per package). `just groma-check` gates CI
   and the loop. A new or deleted non-test `.go` file under `cmd/` or `internal/` needs
   `just groma-scan`, then `npx -y groma.md@<groma_version> edit <package-component> --combine <new-id>`

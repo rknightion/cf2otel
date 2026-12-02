@@ -19,8 +19,6 @@ cloud_kubeconform_version := "v0.8.0"
 cloud_helm := tools_dir + "/helm-" + cloud_helm_version + "/helm"
 cloud_kubeconform_dir := tools_dir + "/kubeconform-" + cloud_kubeconform_version
 cloud_crd_schema := "https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json"
-# renovate: datasource=git-refs depName=https://github.com/rknightion/fleet-review currentValue=main
-fleet_review_rev := "16f240707e10f2a7b449c603cd4834de0ff8ac82"
 golangci_lint_dir := tools_dir + "/golangci-lint-" + golangci_lint_version
 
 # List available recipes
@@ -205,11 +203,6 @@ push-scan base head:
 [group('release')]
 relnotes-check notes_file commit_range="":
     go run ./tools/relnotes --range "{{ commit_range }}" --notes "{{ notes_file }}"
-
-# Advisory report of duplication and complexity a change introduced against base (merge-base)
-[group('check')]
-review base="origin/main":
-    uvx --from "git+https://github.com/rknightion/fleet-review@{{ fleet_review_rev }}" fleet-review --base {{ base }}
 
 # Rescan source into the Groma architecture map in .groma/
 [group('dev')]
