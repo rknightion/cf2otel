@@ -17,6 +17,8 @@ and [signal catalogue](docs/signals.md).
 
 ## Build and check
 
+Install Go, just and uv. The setup recipe installs the pinned development tools.
+
 ```sh
 just setup
 just check

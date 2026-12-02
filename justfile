@@ -26,11 +26,15 @@ default:
     @just --list </dev/null
 
 # Install pinned tools and download modules
-setup: _install-golangci-lint
+setup: _go-setup
+    uv sync --locked
+
+[private]
+_go-setup: _install-golangci-lint
     go mod download
 
 # Warm the source checks in Cursor Cloud without running tests or starting cf2otel.
-cloud-bootstrap: setup _cloud-install-helm
+cloud-bootstrap: _go-setup _cloud-install-helm
     #!/usr/bin/env bash
     set -euo pipefail
     scratch="$(mktemp -d)"
@@ -74,23 +78,44 @@ _install-golangci-lint:
     mkdir -p {{ golangci_lint_dir }}
     test -x {{ golangci_lint_dir }}/golangci-lint || GOBIN={{ golangci_lint_dir }} go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@{{ golangci_lint_version }}
 
-# Format Go sources in place
+# Format Go and Python sources in place
 [group('dev')]
 fmt:
     gofmt -w $(find . -name '*.go' -not -path './vendor/*' -not -path './.tools/*')
+    uv run --locked ruff format
 
-# Fail if Go sources or the justfile need formatting
+# Fail if Go, Python or the justfile need formatting
 [group('check')]
 [no-exit-message]
-fmt-check:
+fmt-check: go-fmt-check python-fmt-check
+
+[no-exit-message]
+[private]
+go-fmt-check:
     files="$(gofmt -l $(find . -name '*.go' -not -path './vendor/*' -not -path './.tools/*'))"; test -z "$files" || { echo "Go files require formatting:"; echo "$files"; exit 1; }
     just --fmt --check </dev/null
 
-# Run golangci-lint
+[no-exit-message]
+[private]
+python-fmt-check:
+    uv run --locked ruff format --check
+
+# Run golangci-lint and Ruff
 [group('check')]
 [no-exit-message]
-lint: _install-golangci-lint
+lint: _install-golangci-lint python-lint
     {{ golangci_lint_dir }}/golangci-lint run --allow-parallel-runners ./...
+
+[no-exit-message]
+[private]
+python-lint:
+    uv run --locked ruff check
+
+# Type-check the Python helpers
+[group('check')]
+[no-exit-message]
+typecheck:
+    uv run --locked ty check
 
 # Run go vet
 [group('check')]
@@ -98,11 +123,16 @@ lint: _install-golangci-lint
 vet:
     go vet ./...
 
-# Run the race-enabled test suite, optionally filtered by test name
+# Run the race-enabled Go suite and deployment verifier tests, or filter Go tests by name
 [group('check')]
 [no-exit-message]
-test filter="":
-    if [ -n "{{ filter }}" ]; then go test -race -run '{{ filter }}' ./...; else go test -race ./...; fi
+test filter="": (go-test filter)
+    if [ -z {{ quote(filter) }} ]; then just verify-deployment-test </dev/null; fi
+
+[no-exit-message]
+[private]
+go-test filter="":
+    if [ -n {{ quote(filter) }} ]; then go test -race -run {{ quote(filter) }} ./...; else go test -race ./...; fi
 
 # Fail if go.mod or go.sum are untidy
 [group('check')]
@@ -123,15 +153,15 @@ build:
 # Regenerate Grafana dashboard and alert manifests
 [group('gen')]
 gen:
-    python3 grafana/build_dashboard.py
-    python3 grafana/build_rules.py
+    uv run --locked python grafana/build_dashboard.py
+    uv run --locked python grafana/build_rules.py
 
 # Verify generated Grafana manifests match their source
 [group('check')]
 [no-exit-message]
 gen-check:
-    python3 grafana/build_dashboard.py --check
-    python3 grafana/build_rules.py --check
+    uv run --locked python -B grafana/build_dashboard.py --check
+    uv run --locked python -B grafana/build_rules.py --check
 
 # Regenerate the environment-variable reference
 [group('gen')]
@@ -144,9 +174,13 @@ env-docs:
 vuln:
     go run golang.org/x/vuln/cmd/govulncheck@{{ govulncheck_version }} ./...
 
-# The pre-commit gate: everything that runs with only the Go toolchain
+# The Python slice of the gate, also run by hosted CI
 [group('check')]
-check: fmt-check lint vet test tidy-check build vuln gen-check verify-deployment-test
+python-check: python-fmt-check python-lint typecheck verify-deployment-test gen-check
+
+# The Go and Python gate
+[group('check')]
+check: fmt-check lint typecheck vet test tidy-check build vuln gen-check
 
 # Confirm the requested revision through the provisioned Grafana read path.
 # Set CF2OTEL_DEPLOY_QUERY_URL and CF2OTEL_DEPLOY_TOKEN_FILE on the authorized
@@ -156,7 +190,7 @@ verify-deployment sha:
 
 # Exercise the deployment verifier without a live provider or real credentials.
 verify-deployment-test:
-    python3 -m unittest discover -s scripts -p test_verify_deployment.py
+    uv run --locked python -B -m unittest discover -s scripts -p test_verify_deployment.py
 
 # Build release archives locally without publishing
 [group('build')]

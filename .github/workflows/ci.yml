@@ -19,8 +19,8 @@ jobs:
   # Classifies the pull request (rknightion/.github docs/changes/README.md). The application suites
   # (build-test, groma-check, goreleaser-snapshot, docker-build) skip on a Renovate pull request that
   # only moves hub reusable workflow pins, a release-please pull request and a vend-sync pull
-  # request; lint, govulncheck, privacy-sweep, backlog-freeze, zizmor and ci-success always run. On a
-  # push it answers app: 'true', so main always runs everything.
+  # request; Python helpers, lint, govulncheck, privacy-sweep, backlog-freeze, zizmor and ci-success
+  # are not filtered by this decision. On a push it answers app: 'true', so main runs all app jobs.
   changes:
     permissions:
       contents: read
@@ -64,16 +64,27 @@ jobs:
       - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
         with:
           just-version: "1.59.0"
-      # The same recipes as `just check` minus the ones other jobs of this workflow already run on
-      # every pull request and push: `lint` (golangci-lint job, whose standard set includes govet, so
-      # `vet` is covered too), `vuln` (govulncheck job) and `build` (`go test -race ./...`
-      # compiles every package).
+      # The Go slice of `just check`. Other jobs cover Python, golangci-lint (including govet)
+      # and govulncheck. `go test -race ./...` compiles every package.
       - run: |
-          just fmt-check </dev/null
-          just test </dev/null
+          just go-fmt-check </dev/null
+          just go-test </dev/null
           just tidy-check </dev/null
-          just gen-check </dev/null
-          just verify-deployment-test </dev/null
+
+  python-check:
+    name: Python helpers
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: "1.59.0"
+      - uses: rknightion/.github/.github/actions/setup-uv@bd1afed34c6e9f33f4d91b4ec90ba1ebbe6bc5b0 # v1.42.0
+      - run: uv sync --locked </dev/null
+      - run: just python-check </dev/null
 
   groma-check:
     name: architecture map is current
@@ -279,7 +290,7 @@ jobs:
             git -C "$scratch" diff-tree --quiet -r --no-ext-diff --no-textconv --no-renames \
               --ignore-submodules=none "$BASE_SHA" "$MERGE_SHA" -- ':(top,literal,exclude)README.md'
           )
-          # README.md is prose. The Go package, fixture and generated Grafana checks do not read it.
+          # README.md is prose. The Go package and fixture checks do not read it.
           if readme_only; then
             echo "build-test=readme-only" >> "$GITHUB_OUTPUT"
             echo "Only the ordinary README.md blob changed in the pull request and tested merge."
@@ -303,7 +314,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: always()
-    needs: [changes, build-test, groma-check, lint, govulncheck, goreleaser-snapshot, docker-build, privacy-sweep, backlog-freeze, zizmor]
+    needs: [changes, build-test, python-check, groma-check, lint, govulncheck, goreleaser-snapshot, docker-build, privacy-sweep, backlog-freeze, zizmor]
     steps:
       # Each job must end exactly as expected. The application suites are skipped, and that counts
       # as a pass, only when changes succeeded and answered app: 'false'; when it answered 'true'
@@ -315,6 +326,7 @@ jobs:
           APP: ${{ needs.changes.outputs.app }}
           BUILD_TEST: ${{ needs.build-test.result }}
           BUILD_TEST_PATHS: ${{ needs.backlog-freeze.outputs.build-test }}
+          PYTHON_CHECK: ${{ needs.python-check.result }}
           GROMA_CHECK: ${{ needs.groma-check.result }}
           LINT: ${{ needs.lint.result }}
           GOVULNCHECK: ${{ needs.govulncheck.result }}
@@ -350,6 +362,7 @@ jobs:
             esac
           fi
           require_result build-test "$BUILD_TEST" "$build_expected"
+          require_result python-check "$PYTHON_CHECK" success
           require_result groma-check "$GROMA_CHECK" "$suite_expected"
           require_result lint "$LINT" success
           require_result govulncheck "$GOVULNCHECK" success
