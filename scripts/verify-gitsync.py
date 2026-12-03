@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.15"
+# dependencies = []
+# ///
 """Verify Grafana has reconciled a GitSync dashboard revision."""
 
 from __future__ import annotations

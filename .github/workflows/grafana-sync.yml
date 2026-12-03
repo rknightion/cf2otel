@@ -23,6 +23,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  UV_NO_DEV: '1'
   GCX_VERSION: '1.0.0'
   GCX_SHA256: 'c88c65958d19d83dc3a192a2a5037e08307a9c776019f24249b89f369c9c4d41'
   GRAFANA_CONTEXT: m7kni
@@ -44,6 +45,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      # Do not restore a shared dependency cache in a job with deploy credentials.
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with:
+          version: '0.13.12'
+          enable-cache: 'false'
+          github-token: ''
+          download-from-astral-mirror: 'false'
+      - run: uv sync --locked </dev/null
 
       - name: Mint a scoped GitSync token
         id: bao
@@ -148,7 +158,7 @@ jobs:
           for attempt in {1..12}; do
           gcx resources get repositories folders \
             --context "$GRAFANA_CONTEXT" --limit 0 -o json > gitsync-resources.json
-          if python3 - <<'PY'
+          if uv run --locked python - <<'PY'
           import json
           import os
           from pathlib import Path
@@ -201,7 +211,7 @@ jobs:
           PUSHED_BLOB: ${{ steps.push.outputs.blob }}
           PUSHED_REF: ${{ steps.push.outputs.ref }}
         run: |
-          python3 scripts/verify-gitsync.py \
+          uv run --locked python scripts/verify-gitsync.py \
             --manager-id "$GITSYNC_MANAGER_ID" \
             --source-path cf2otel/cf2otel.json \
             --blob-sha "$PUSHED_BLOB" \
@@ -226,6 +236,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      # Do not restore a shared dependency cache in a job with deploy credentials.
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with:
+          version: '0.13.12'
+          enable-cache: 'false'
+          github-token: ''
+          download-from-astral-mirror: 'false'
+      - run: uv sync --locked </dev/null
 
       - name: Install gcx
         run: |
@@ -266,7 +285,7 @@ jobs:
           GRAFANA_TOKEN: ${{ secrets.GRAFANA_TOKEN }}
         run: |
           set -euo pipefail
-          python3 - <<'PY'
+          uv run --locked python - <<'PY'
           import json
           import os
           import urllib.error
@@ -293,7 +312,7 @@ jobs:
           PY
           mapfile -t folder_uids < <(
             gcx resources get folders --context "$GRAFANA_CONTEXT" --limit 0 -o json \
-              | python3 -c '
+              | uv run --locked python -c '
           import json
           import os
           import sys
@@ -314,7 +333,7 @@ jobs:
           set -euo pipefail
           deployment_dir="$(mktemp -d "${RUNNER_TEMP}/cf2otel-rules.XXXXXX")"
           cp alerts/grafana-managed/*.json "$deployment_dir/"
-          python3 - "$deployment_dir" "$RULES_FOLDER_UID" <<'PY'
+          uv run --locked python - "$deployment_dir" "$RULES_FOLDER_UID" <<'PY'
           import json
           import sys
           from pathlib import Path
@@ -341,7 +360,7 @@ jobs:
 
       - name: Verify Grafana rules semantically
         run: |
-          python3 scripts/grafana-verify-rules.py \
+          uv run --locked python scripts/grafana-verify-rules.py \
             --expected-dir "$RULES_DEPLOY_DIR" \
             --folder-uid "$RULES_FOLDER_UID" \
             --context "$GRAFANA_CONTEXT"

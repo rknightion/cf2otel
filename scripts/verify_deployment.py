@@ -99,7 +99,7 @@ def matches(payload, revision, requested_at):
             and abs(requested_at - evaluated_at) <= 1
             and 0 <= age <= MAX_SAMPLE_AGE
         )
-    except (ValueError, OverflowError):
+    except ValueError, OverflowError:
         return False
 
 
@@ -112,7 +112,7 @@ def main(args):
     try:
         url, token = proxy_config()
         observed = read_observation(url, token, requested_at)
-    except (HTTPException, OSError, ValueError):
+    except HTTPException, OSError, ValueError:
         print("Deployment observation is unavailable", file=sys.stderr)
         return 2
 
