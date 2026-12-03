@@ -186,7 +186,7 @@ check: fmt-check lint typecheck vet test tidy-check build vuln gen-check
 # Set CF2OTEL_DEPLOY_QUERY_URL and CF2OTEL_DEPLOY_TOKEN_FILE on the authorized
 # landing host. Run loop-land verify after edge publication and the runtime update.
 verify-deployment sha:
-    @python3 scripts/verify_deployment.py {{ quote(sha) }}
+    @uv run --locked python scripts/verify_deployment.py {{ quote(sha) }}
 
 # Exercise the deployment verifier without a live provider or real credentials.
 verify-deployment-test:

@@ -12,7 +12,7 @@ import (
 func TestPoolRequestsRenderedPanel(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "python3", "-c", `import importlib.util,json
+	cmd := exec.CommandContext(ctx, "uv", "run", "--locked", "python", "-c", `import importlib.util,json
 s=importlib.util.spec_from_file_location("dashboard","grafana/build_dashboard.py")
 m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
 print(json.dumps(m.render()))`)
@@ -61,7 +61,7 @@ print(json.dumps(m.render()))`)
 func TestRegionalPanelsRendered(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "python3", "-c", `import importlib.util,json
+	cmd := exec.CommandContext(ctx, "uv", "run", "--locked", "python", "-c", `import importlib.util,json
 s=importlib.util.spec_from_file_location("dashboard","grafana/build_dashboard.py")
 m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
 print(json.dumps(m.render()))`)

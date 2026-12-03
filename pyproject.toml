@@ -14,16 +14,13 @@ extend = ".github/python/ruff.toml"
 force-exclude = true
 extend-exclude = [".github/privacy/sweep"]
 
-[tool.ruff.per-file-target-version]
-# These entry points still run under system python3 outside the locked dev gate.
-"grafana/build_*.py" = "py312"
-"scripts/grafana-verify-rules.py" = "py312"
-"scripts/verify-gitsync.py" = "py312"
-"scripts/verify_deployment.py" = "py312"
-
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "CloudFlare".msg = "Keep Cloudflare API calls in internal/cfapi, not in Python helpers."
 "cloudflare".msg = "Keep Cloudflare API calls in internal/cfapi, not in Python helpers."
+
+[tool.ty.environment]
+# build_rules.py imports its neighbouring dashboard generator when run as a script.
+extra-paths = ["grafana"]
 
 [tool.ty.analysis]
 respect-type-ignore-comments = false

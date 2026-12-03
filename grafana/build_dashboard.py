@@ -1,10 +1,14 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.15"
+# dependencies = []
+# ///
 """Generate the cf2otel Grafana Dashboard v2 resource.
 
 The dashboard is a Grafana Dashboard v2 resource (``elements`` plus a ``TabsLayout``) consumed by
 GitSync. Never hand-edit ``dashboards/cf2otel.json``; change this file and run
-``python3 grafana/build_dashboard.py``. Alert rules in ``build_rules.py`` link to panels 401, 403,
-404, 405 and 406 by id, so keep those ids stable.
+``just gen``. Alert rules in ``build_rules.py`` link to panels 401, 403, 404, 405 and 406 by id,
+so keep those ids stable.
 """
 
 from __future__ import annotations

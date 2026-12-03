@@ -95,9 +95,9 @@ and the container image build. Run `just` with stdin from `/dev/null`.
 CI runs `just …` on the PR; run one test or package locally.
 
 The Python development gate uses Python 3.15 and the locked tools installed by `just setup` via uv.
-Keep the Grafana and deployment entry points compatible with system `python3`: the Go dashboard
-checks and deployment workflows still call them without the development environment. The vended
-extensionless `.github/privacy/sweep` is hub tooling and keeps its own required CI check.
+Run repository Python helpers through `uv run --locked python`, including the Go dashboard checks
+and Grafana delivery workflows. The vended extensionless `.github/privacy/sweep` is hub tooling and
+keeps its own required CI check.
 
 ## Architecture map
 
