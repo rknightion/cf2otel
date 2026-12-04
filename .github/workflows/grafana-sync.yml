@@ -49,7 +49,7 @@ jobs:
       # Do not restore a shared dependency cache in a job with deploy credentials.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: '0.13.12'
+          version: '0.13.13'
           enable-cache: 'false'
           github-token: ''
           download-from-astral-mirror: 'false'
@@ -240,7 +240,7 @@ jobs:
       # Do not restore a shared dependency cache in a job with deploy credentials.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: '0.13.12'
+          version: '0.13.13'
           enable-cache: 'false'
           github-token: ''
           download-from-astral-mirror: 'false'
