@@ -28,7 +28,7 @@ jobs:
           go-version-file: go.mod
           cache: true
       - name: Read schema probe token
-        uses: rknightion/.github/.github/actions/bao-secret@1fdc4c4815f201294b83e6be34932db5e9f1ecd0 # v1.43.0
+        uses: rknightion/.github/.github/actions/bao-secret@bb517b707face85c62feee79104c88b64bf2bdc5 # v1.44.0
         with:
           role: rknightion-cf2otel
           path: rknightion/cf2otel
