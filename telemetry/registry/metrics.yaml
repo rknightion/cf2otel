@@ -1,0 +1,1832 @@
+groups:
+  - id: metric.cf2otel.api.duration
+    type: metric
+    metric_name: cf2otel.api.duration
+    stability: development
+    brief: "Physical Cloudflare HTTP request duration through response headers, excluding limiter wait, by collector and REST/GraphQL method."
+    instrument: histogram
+    unit: "s"
+    attributes:
+      - ref: cf2otel.collector
+        requirement_level: required
+      - ref: cf2otel.api.method
+        requirement_level: required
+      - ref: cf2otel.error.class
+        requirement_level: recommended
+  - id: metric.cf2otel.api.envelope_errors
+    type: metric
+    metric_name: cf2otel.api.envelope_errors
+    stability: development
+    brief: "Unsuccessful Cloudflare API envelopes returned with successful HTTP status."
+    instrument: counter
+    unit: "{error}"
+    attributes:
+      - ref: cf2otel.collector
+        requirement_level: required
+      - ref: cf2otel.status_class
+        requirement_level: required
+  - id: metric.cf2otel.api.limiter_wait
+    type: metric
+    metric_name: cf2otel.api.limiter_wait
+    stability: development
+    brief: "Process limiter acquisition time for each physical Cloudflare HTTP request, by collector and REST/GraphQL method."
+    instrument: histogram
+    unit: "s"
+    attributes:
+      - ref: cf2otel.collector
+        requirement_level: required
+      - ref: cf2otel.api.method
+        requirement_level: required
+      - ref: cf2otel.error.class
+        requirement_level: recommended
+  - id: metric.cf2otel.api.requests
+    type: metric
+    metric_name: cf2otel.api.requests
+    stability: development
+    brief: "Physical Cloudflare HTTP requests by collector, REST/GraphQL method and failure-only error class."
+    instrument: counter
+    unit: "{request}"
+    attributes:
+      - ref: cf2otel.collector
+        requirement_level: required
+      - ref: cf2otel.api.method
+        requirement_level: required
+      - ref: cf2otel.error.class
+        requirement_level: recommended
+  - id: metric.cf2otel.api.retries
+    type: metric
+    metric_name: cf2otel.api.retries
+    stability: development
+    brief: "Cloudflare API retries."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cf2otel.status_class
+        requirement_level: required
+  - id: metric.cf2otel.build.info
+    type: metric
+    metric_name: cf2otel.build.info
+    stability: development
+    brief: "Build identity."
+    instrument: gauge
+    unit: "1"
+    attributes:
+      - ref: cf2otel.build.version
+        requirement_level: required
+      - ref: cf2otel.build.commit
+        requirement_level: required
+  - id: metric.cf2otel.checkpoint.age
+    type: metric
+    metric_name: cf2otel.checkpoint.age
+    stability: development
+    brief: "Age of the oldest collector checkpoint."
+    instrument: gauge
+    unit: "s"
+    attributes:
+      - ref: cf2otel.collector
+        requirement_level: required
+  - id: metric.cf2otel.checkpoint.backlog
+    type: metric
+    metric_name: cf2otel.checkpoint.backlog
+    stability: development
+    brief: "Checkpoint age beyond the current source holdback."
+    instrument: gauge
+    unit: "s"
+    attributes:
+      - ref: cf2otel.collector
+        requirement_level: required
+  - id: metric.cf2otel.export.errors
+    type: metric
+    metric_name: cf2otel.export.errors
+    stability: development
+    brief: "Failed OTLP exports."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cf2otel.export.signal
+        requirement_level: required
+  - id: metric.cf2otel.export.success
+    type: metric
+    metric_name: cf2otel.export.success
+    stability: development
+    brief: "Successful OTLP exports."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cf2otel.export.signal
+        requirement_level: required
+  - id: metric.cf2otel.http.latency.host_variants
+    type: metric
+    metric_name: cf2otel.http.latency.host_variants
+    stability: development
+    brief: "Discarded HTTP latency source groups normalizing to an existing host, by zone; only the largest-count group's timings are exported."
+    instrument: counter
+    unit: "{group}"
+    attributes:
+      - ref: cloudflare.http.zone
+        requirement_level: required
+  - id: metric.cf2otel.identity.outcomes
+    type: metric
+    metric_name: cf2otel.identity.outcomes
+    stability: development
+    brief: "Identity inference outcome count by matched, unmatched or ambiguous outcome."
+    instrument: counter
+    unit: "{request}"
+    attributes:
+      - ref: cf2otel.identity.outcome
+        requirement_level: required
+  - id: metric.cf2otel.metric.cardinality_overflows
+    type: metric
+    metric_name: cf2otel.metric.cardinality_overflows
+    stability: development
+    brief: "Overflow datapoint count by instrument."
+    instrument: counter
+    unit: "{datapoint}"
+    attributes:
+      - ref: cf2otel.instrument
+        requirement_level: required
+  - id: metric.cf2otel.poll.committed.items
+    type: metric
+    metric_name: cf2otel.poll.committed.items
+    stability: development
+    brief: "Checkpointed windows, logs and spans after successful delivery and checkpoint persistence."
+    instrument: counter
+    unit: "{item}"
+    attributes:
+      - ref: cf2otel.collector
+        requirement_level: required
+      - ref: cf2otel.export.signal
+        requirement_level: required
+  - id: metric.cf2otel.poll.phase.duration
+    type: metric
+    metric_name: cf2otel.poll.phase.duration
+    stability: development
+    brief: "Poll wall time in collection, commit-lock wait and commit delivery; excludes overlapping aggregate HTTP times."
+    instrument: histogram
+    unit: "s"
+    attributes:
+      - ref: cf2otel.collector
+        requirement_level: required
+      - ref: cf2otel.poll.phase
+        requirement_level: required
+  - id: metric.cf2otel.process.start_time
+    type: metric
+    metric_name: cf2otel.process.start_time
+    stability: development
+    brief: "Unix time the cf2otel process started."
+    instrument: gauge
+    unit: "s"
+  - id: metric.cf2otel.scrape.duration
+    type: metric
+    metric_name: cf2otel.scrape.duration
+    stability: development
+    brief: "Collector scrape duration."
+    instrument: histogram
+    unit: "s"
+    attributes:
+      - ref: cf2otel.collector
+        requirement_level: required
+  - id: metric.cf2otel.scrape.elapsed
+    type: metric
+    metric_name: cf2otel.scrape.elapsed
+    stability: development
+    brief: "Maximum of active elapsed time and last completed poll duration."
+    instrument: gauge
+    unit: "s"
+    attributes:
+      - ref: cf2otel.collector
+        requirement_level: required
+  - id: metric.cf2otel.scrape.errors
+    type: metric
+    metric_name: cf2otel.scrape.errors
+    stability: development
+    brief: "Collector scrape errors."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cf2otel.collector
+        requirement_level: required
+      - ref: cf2otel.error.class
+        requirement_level: recommended
+  - id: metric.cf2otel.scrape.interval
+    type: metric
+    metric_name: cf2otel.scrape.interval
+    stability: development
+    brief: "Actual registered collector polling interval."
+    instrument: gauge
+    unit: "s"
+    attributes:
+      - ref: cf2otel.collector
+        requirement_level: required
+  - id: metric.cf2otel.scrape.last_success_timestamp
+    type: metric
+    metric_name: cf2otel.scrape.last_success_timestamp
+    stability: development
+    brief: "Time of last successful collector scrape."
+    instrument: gauge
+    unit: "s"
+    attributes:
+      - ref: cf2otel.collector
+        requirement_level: required
+  - id: metric.cf2otel.scrape.success
+    type: metric
+    metric_name: cf2otel.scrape.success
+    stability: development
+    brief: "Collector scrape success state."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cf2otel.collector
+        requirement_level: required
+  - id: metric.cf2otel.window.catchup_windows
+    type: metric
+    metric_name: cf2otel.window.catchup_windows
+    stability: development
+    brief: "Additional bounded collector windows committed in one scheduler tick."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cf2otel.collector
+        requirement_level: required
+  - id: metric.cf2otel.window.commit_failures
+    type: metric
+    metric_name: cf2otel.window.commit_failures
+    stability: development
+    brief: "Failed window commits by retry or dropped outcome."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cf2otel.collector
+        requirement_level: required
+      - ref: cf2otel.export.signal
+        requirement_level: recommended
+      - ref: outcome
+        requirement_level: recommended
+  - id: metric.cf2otel.window.gap
+    type: metric
+    metric_name: cf2otel.window.gap
+    stability: development
+    brief: "Skipped retention-gap seconds by collector."
+    instrument: counter
+    unit: "s"
+    attributes:
+      - ref: cf2otel.collector
+        requirement_level: required
+  - id: metric.cf2otel.zones.discovered
+    type: metric
+    metric_name: cf2otel.zones.discovered
+    stability: development
+    brief: "Zones returned by discovery for a complete collector poll."
+    instrument: gauge
+    unit: "{zone}"
+    attributes:
+      - ref: cf2otel.collector
+        requirement_level: required
+  - id: metric.cf2otel.zones.filtered
+    type: metric
+    metric_name: cf2otel.zones.filtered
+    stability: development
+    brief: "Zones removed by include, ownership or exclusion selection, by reason."
+    instrument: gauge
+    unit: "{zone}"
+    attributes:
+      - ref: cf2otel.collector
+        requirement_level: required
+      - ref: cf2otel.zone.reason
+        requirement_level: required
+  - id: metric.cf2otel.zones.processed
+    type: metric
+    metric_name: cf2otel.zones.processed
+    stability: development
+    brief: "Distinct eligible zones queried in a complete collector poll."
+    instrument: gauge
+    unit: "{zone}"
+    attributes:
+      - ref: cf2otel.collector
+        requirement_level: required
+  - id: metric.cf2otel.zones.skipped
+    type: metric
+    metric_name: cf2otel.zones.skipped
+    stability: development
+    brief: "Eligible zones not queried in a complete collector poll, by reason."
+    instrument: gauge
+    unit: "{zone}"
+    attributes:
+      - ref: cf2otel.collector
+        requirement_level: required
+      - ref: cf2otel.zone.reason
+        requirement_level: required
+  - id: metric.cloudflare.access.apps
+    type: metric
+    metric_name: cloudflare.access.apps
+    stability: development
+    brief: "Access application inventory gauge."
+    instrument: gauge
+    unit: "1"
+    attributes:
+      - ref: cloudflare.access.app
+        requirement_level: required
+      - ref: cloudflare.access.app.type
+        requirement_level: required
+  - id: metric.cloudflare.access.identity_logins
+    type: metric
+    metric_name: cloudflare.access.identity_logins
+    stability: development
+    brief: "Exact REST identity-login count by app, allowed, connection and action; excludes nonidentity service-token rows."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cloudflare.access.app
+        requirement_level: recommended
+      - ref: cloudflare.access.allowed
+        requirement_level: required
+      - ref: cloudflare.access.connection
+        requirement_level: recommended
+      - ref: cloudflare.access.action
+        requirement_level: recommended
+  - id: metric.cloudflare.access.logins
+    type: metric
+    metric_name: cloudflare.access.logins
+    stability: development
+    brief: "Human Access login count from cf1AccessLoginsRawGroups."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cloudflare.access.app
+        requirement_level: required
+      - ref: cloudflare.access.identity_provider
+        requirement_level: required
+      - ref: cloudflare.access.login_type
+        requirement_level: required
+      - ref: cloudflare.access.allowed
+        requirement_level: required
+  - id: metric.cloudflare.access.requests
+    type: metric
+    metric_name: cloudflare.access.requests
+    stability: development
+    brief: "Access request count from accessLoginRequestsAdaptiveGroups; keep nonidentity traffic separate."
+    instrument: counter
+    unit: "{request}"
+    attributes:
+      - ref: cloudflare.access.app.id
+        requirement_level: required
+      - ref: cloudflare.access.identity_provider
+        requirement_level: required
+      - ref: cloudflare.access.service_token
+        requirement_level: required
+      - ref: cloudflare.access.allowed
+        requirement_level: required
+  - id: metric.cloudflare.access.seats
+    type: metric
+    metric_name: cloudflare.access.seats
+    stability: development
+    brief: "Current user seat count by independent Access or Gateway flag; types overlap and must not be summed as unique billing users."
+    instrument: gauge
+    unit: "1"
+    attributes:
+      - ref: cloudflare.access.seat.type
+        requirement_level: required
+  - id: metric.cloudflare.access.users
+    type: metric
+    metric_name: cloudflare.access.users
+    stability: development
+    brief: "Access user inventory gauge."
+    instrument: gauge
+    unit: "1"
+  - id: metric.cloudflare.ai_gateway.body_non_json
+    type: metric
+    metric_name: cloudflare.ai_gateway.body_non_json
+    stability: development
+    brief: "AI Gateway non-JSON bodies omitted from content export, by request or response side."
+    instrument: counter
+    unit: "{request}"
+    attributes:
+      - ref: cloudflare.ai_gateway.body.side
+        requirement_level: required
+  - id: metric.cloudflare.ai_gateway.cache_hits
+    type: metric
+    metric_name: cloudflare.ai_gateway.cache_hits
+    stability: development
+    brief: "AI Gateway cache hits."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cloudflare.ai_gateway.gateway.name
+        requirement_level: required
+      - ref: gen_ai.operation.name
+        requirement_level: required
+      - ref: gen_ai.provider.name
+        requirement_level: recommended
+      - ref: gen_ai.request.model
+        requirement_level: recommended
+      - ref: cf2otel.status_class
+        requirement_level: recommended
+  - id: metric.cloudflare.ai_gateway.cost
+    type: metric
+    metric_name: cloudflare.ai_gateway.cost
+    stability: development
+    brief: "AI Gateway request cost."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cloudflare.ai_gateway.gateway.name
+        requirement_level: required
+      - ref: gen_ai.operation.name
+        requirement_level: required
+      - ref: gen_ai.provider.name
+        requirement_level: recommended
+      - ref: gen_ai.request.model
+        requirement_level: recommended
+      - ref: cf2otel.status_class
+        requirement_level: recommended
+  - id: metric.cloudflare.ai_gateway.dlp.requests
+    type: metric
+    metric_name: cloudflare.ai_gateway.dlp.requests
+    stability: development
+    brief: "AI Gateway request count with a DLP outcome, by gateway, action and direction."
+    instrument: counter
+    unit: "{request}"
+    attributes:
+      - ref: cloudflare.ai_gateway.gateway.name
+        requirement_level: required
+      - ref: cloudflare.ai_gateway.dlp.action
+        requirement_level: required
+      - ref: cloudflare.ai_gateway.dlp.direction
+        requirement_level: required
+  - id: metric.cloudflare.ai_gateway.errors
+    type: metric
+    metric_name: cloudflare.ai_gateway.errors
+    stability: development
+    brief: "AI Gateway error count."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cloudflare.ai_gateway.gateway.name
+        requirement_level: required
+      - ref: gen_ai.operation.name
+        requirement_level: required
+      - ref: gen_ai.provider.name
+        requirement_level: recommended
+      - ref: gen_ai.request.model
+        requirement_level: recommended
+      - ref: cf2otel.status_class
+        requirement_level: recommended
+  - id: metric.cloudflare.ai_gateway.log_coverage.gap
+    type: metric
+    metric_name: cloudflare.ai_gateway.log_coverage.gap
+    stability: development
+    brief: "GraphQL Groups request count minus REST log count for one closed five-minute window, by gateway; a completeness check, not a request rate."
+    instrument: gauge
+    unit: "{request}"
+    attributes:
+      - ref: cloudflare.ai_gateway.gateway.name
+        requirement_level: required
+  - id: metric.cloudflare.ai_gateway.requests
+    type: metric
+    metric_name: cloudflare.ai_gateway.requests
+    stability: development
+    brief: "AI Gateway request count."
+    instrument: counter
+    unit: "{request}"
+    attributes:
+      - ref: cloudflare.ai_gateway.gateway.name
+        requirement_level: required
+      - ref: gen_ai.operation.name
+        requirement_level: required
+      - ref: gen_ai.provider.name
+        requirement_level: recommended
+      - ref: gen_ai.request.model
+        requirement_level: recommended
+      - ref: cf2otel.status_class
+        requirement_level: recommended
+  - id: metric.cloudflare.audit.events
+    type: metric
+    metric_name: cloudflare.audit.events
+    stability: development
+    brief: "Exact audit event count by resource product, action type and action result."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cloudflare.audit.resource.product
+        requirement_level: recommended
+      - ref: cloudflare.audit.action.type
+        requirement_level: recommended
+      - ref: cloudflare.audit.action.result
+        requirement_level: recommended
+  - id: metric.cloudflare.certificate.expiry
+    type: metric
+    metric_name: cloudflare.certificate.expiry
+    stability: development
+    brief: "Seconds until the earliest certificate expiry in a pack; negative once expired."
+    instrument: gauge
+    unit: "s"
+    attributes:
+      - ref: cloudflare.certificate.zone
+        requirement_level: required
+      - ref: cloudflare.certificate.pack_id
+        requirement_level: required
+      - ref: cloudflare.certificate.type
+        requirement_level: required
+      - ref: cloudflare.certificate.authority
+        requirement_level: required
+      - ref: cloudflare.certificate.status
+        requirement_level: required
+  - id: metric.cloudflare.certificate.pack
+    type: metric
+    metric_name: cloudflare.certificate.pack
+    stability: development
+    brief: "Present certificate packs, including packs with unknown expiry."
+    instrument: gauge
+    unit: "{pack}"
+    attributes:
+      - ref: cloudflare.certificate.zone
+        requirement_level: required
+      - ref: cloudflare.certificate.pack_id
+        requirement_level: required
+      - ref: cloudflare.certificate.type
+        requirement_level: required
+      - ref: cloudflare.certificate.authority
+        requirement_level: required
+      - ref: cloudflare.certificate.status
+        requirement_level: required
+  - id: metric.cloudflare.d1.queries
+    type: metric
+    metric_name: cloudflare.d1.queries
+    stability: development
+    brief: "D1 query count by bounded resolved database name; query text is not selected."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cloudflare.d1.database_name
+        requirement_level: required
+  - id: metric.cloudflare.d1.query.batch_response_size
+    type: metric
+    metric_name: cloudflare.d1.query.batch_response_size
+    stability: development
+    brief: "Latest complete account bucket queryBatchResponseBytes quantiles (p50, p75, p99, p999), in bytes."
+    instrument: gauge
+    unit: "By"
+    attributes:
+      - ref: cloudflare.statistic
+        requirement_level: required
+  - id: metric.cloudflare.d1.query.batch_time
+    type: metric
+    metric_name: cloudflare.d1.query.batch_time
+    stability: development
+    brief: "Latest complete account bucket queryBatchTimeMs quantiles (p50, p75, p99, p999), converted from milliseconds."
+    instrument: gauge
+    unit: "s"
+    attributes:
+      - ref: cloudflare.statistic
+        requirement_level: required
+  - id: metric.cloudflare.d1.read_queries
+    type: metric
+    metric_name: cloudflare.d1.read_queries
+    stability: development
+    brief: "D1 read query sum from d1AnalyticsAdaptiveGroups by bounded resolved database name."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cloudflare.d1.database_name
+        requirement_level: required
+  - id: metric.cloudflare.d1.rows_read
+    type: metric
+    metric_name: cloudflare.d1.rows_read
+    stability: development
+    brief: "D1 rows read, account aggregate without database ID."
+    instrument: counter
+    unit: "{row}"
+  - id: metric.cloudflare.d1.rows_written
+    type: metric
+    metric_name: cloudflare.d1.rows_written
+    stability: development
+    brief: "D1 rows written, account aggregate without database ID."
+    instrument: counter
+    unit: "{row}"
+  - id: metric.cloudflare.d1.storage.max_database_bytes
+    type: metric
+    metric_name: cloudflare.d1.storage.max_database_bytes
+    stability: development
+    brief: "Maximum D1 database size by bounded resolved database name in the latest global complete bucket, By."
+    instrument: gauge
+    unit: "By"
+    attributes:
+      - ref: cloudflare.d1.database_name
+        requirement_level: required
+  - id: metric.cloudflare.d1.write_queries
+    type: metric
+    metric_name: cloudflare.d1.write_queries
+    stability: development
+    brief: "D1 write query sum from d1AnalyticsAdaptiveGroups by bounded resolved database name."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cloudflare.d1.database_name
+        requirement_level: required
+  - id: metric.cloudflare.dex.availability
+    type: metric
+    metric_name: cloudflare.dex.availability
+    stability: development
+    brief: "Provider requested-interval average availability by test kind; other is the arithmetic mean of per-test averages."
+    instrument: gauge
+    unit: "%"
+    attributes:
+      - ref: cloudflare.dex.test.name
+        requirement_level: required
+      - ref: cloudflare.dex.test.kind
+        requirement_level: required
+  - id: metric.cloudflare.dex.http.fetch_time
+    type: metric
+    metric_name: cloudflare.dex.http.fetch_time
+    stability: development
+    brief: "Provider requested-interval average HTTP resource fetch time; other is the arithmetic mean of per-test averages."
+    instrument: gauge
+    unit: "ms"
+    attributes:
+      - ref: cloudflare.dex.test.name
+        requirement_level: required
+      - ref: cloudflare.dex.test.kind
+        requirement_level: required
+  - id: metric.cloudflare.dex.packet_loss
+    type: metric
+    metric_name: cloudflare.dex.packet_loss
+    stability: development
+    brief: "Provider requested-interval average traceroute packet loss percentage; other is the arithmetic mean of per-test averages."
+    instrument: gauge
+    unit: "%"
+    attributes:
+      - ref: cloudflare.dex.test.name
+        requirement_level: required
+      - ref: cloudflare.dex.test.kind
+        requirement_level: required
+  - id: metric.cloudflare.dex.traceroute.hops
+    type: metric
+    metric_name: cloudflare.dex.traceroute.hops
+    stability: development
+    brief: "Provider requested-interval average traceroute hop count; other is the arithmetic mean of per-test averages."
+    instrument: gauge
+    unit: "{hop}"
+    attributes:
+      - ref: cloudflare.dex.test.name
+        requirement_level: required
+      - ref: cloudflare.dex.test.kind
+        requirement_level: required
+  - id: metric.cloudflare.dex.traceroute.rtt
+    type: metric
+    metric_name: cloudflare.dex.traceroute.rtt
+    stability: development
+    brief: "Provider requested-interval average traceroute round-trip time; other is the arithmetic mean of per-test averages."
+    instrument: gauge
+    unit: "ms"
+    attributes:
+      - ref: cloudflare.dex.test.name
+        requirement_level: required
+      - ref: cloudflare.dex.test.kind
+        requirement_level: required
+  - id: metric.cloudflare.dns.queries
+    type: metric
+    metric_name: cloudflare.dns.queries
+    stability: development
+    brief: "DNS query count from dnsAnalyticsAdaptiveGroups by zone and available bounded dimensions."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cloudflare.dns.zone
+        requirement_level: required
+      - ref: cloudflare.dns.query.type
+        requirement_level: recommended
+      - ref: cloudflare.dns.response.code
+        requirement_level: recommended
+      - ref: cloudflare.dns.protocol
+        requirement_level: recommended
+      - ref: cloudflare.dns.colo
+        requirement_level: recommended
+  - id: metric.cloudflare.durableobjects.errors
+    type: metric
+    metric_name: cloudflare.durableobjects.errors
+    stability: development
+    brief: "Durable Objects invocation errors by bounded Workers script name."
+    instrument: counter
+    unit: "{error}"
+    attributes:
+      - ref: cloudflare.workers.script_name
+        requirement_level: required
+  - id: metric.cloudflare.durableobjects.requests
+    type: metric
+    metric_name: cloudflare.durableobjects.requests
+    stability: development
+    brief: "Durable Objects invocation request sum by bounded resolved namespace name."
+    instrument: counter
+    unit: "{request}"
+    attributes:
+      - ref: cloudflare.durableobjects.namespace_name
+        requirement_level: required
+  - id: metric.cloudflare.durableobjects.response_size
+    type: metric
+    metric_name: cloudflare.durableobjects.response_size
+    stability: development
+    brief: "Latest complete five-minute script bucket responseBodySize quantiles (p50, p75, p99, p999), in bytes."
+    instrument: gauge
+    unit: "By"
+    attributes:
+      - ref: cloudflare.workers.script_name
+        requirement_level: required
+      - ref: cloudflare.statistic
+        requirement_level: required
+  - id: metric.cloudflare.durableobjects.sql_storage.max_namespace_bytes
+    type: metric
+    metric_name: cloudflare.durableobjects.sql_storage.max_namespace_bytes
+    stability: development
+    brief: "Maximum Durable Objects SQL storage by bounded resolved namespace name in the latest global complete bucket, By."
+    instrument: gauge
+    unit: "By"
+    attributes:
+      - ref: cloudflare.durableobjects.namespace_name
+        requirement_level: recommended
+  - id: metric.cloudflare.durableobjects.subrequests
+    type: metric
+    metric_name: cloudflare.durableobjects.subrequests
+    stability: development
+    brief: "Durable Objects periodic subrequest sum by bounded resolved namespace name."
+    instrument: counter
+    unit: "{request}"
+    attributes:
+      - ref: cloudflare.durableobjects.namespace_name
+        requirement_level: required
+  - id: metric.cloudflare.durableobjects.subrequests.request_body.bytes
+    type: metric
+    metric_name: cloudflare.durableobjects.subrequests.request_body.bytes
+    stability: development
+    brief: "Durable Objects uncached request-body byte sum by bounded resolved namespace name, By."
+    instrument: counter
+    unit: "By"
+    attributes:
+      - ref: cloudflare.durableobjects.namespace_name
+        requirement_level: required
+  - id: metric.cloudflare.durableobjects.wall_time
+    type: metric
+    metric_name: cloudflare.durableobjects.wall_time
+    stability: development
+    brief: "Latest complete five-minute script bucket wall-time quantiles (p50, p75, p99, p999), converted from microseconds."
+    instrument: gauge
+    unit: "s"
+    attributes:
+      - ref: cloudflare.workers.script_name
+        requirement_level: required
+      - ref: cloudflare.statistic
+        requirement_level: required
+  - id: metric.cloudflare.email.routing.events
+    type: metric
+    metric_name: cloudflare.email.routing.events
+    stability: development
+    brief: "Email Routing event count."
+    instrument: counter
+    unit: "1"
+  - id: metric.cloudflare.email.sending.events
+    type: metric
+    metric_name: cloudflare.email.sending.events
+    stability: development
+    brief: "Email Sending event count."
+    instrument: counter
+    unit: "1"
+  - id: metric.cloudflare.firewall.events
+    type: metric
+    metric_name: cloudflare.firewall.events
+    stability: development
+    brief: "Security event count from a Groups dataset by zone and available dimensions, including advertised exporter-defined numeric bot score intervals and bounded score source names; all enrichment is bounded by the collector's total per-window series cap."
+    instrument: counter
+    unit: "{event}"
+    attributes:
+      - ref: cloudflare.firewall.zone
+        requirement_level: required
+      - ref: cloudflare.firewall.action
+        requirement_level: recommended
+      - ref: cloudflare.firewall.source
+        requirement_level: recommended
+      - ref: cloudflare.firewall.rule_id
+        requirement_level: recommended
+      - ref: cloudflare.firewall.rule_description
+        requirement_level: recommended
+      - ref: cloudflare.firewall.host
+        requirement_level: recommended
+      - ref: cloudflare.firewall.client.country
+        requirement_level: recommended
+      - ref: cloudflare.firewall.bot_score_bucket
+        requirement_level: recommended
+      - ref: cloudflare.firewall.bot_score_source
+        requirement_level: recommended
+  - id: metric.cloudflare.gateway.dns.queries
+    type: metric
+    metric_name: cloudflare.gateway.dns.queries
+    stability: development
+    brief: "Gateway DNS query sum from account-level cf1GatewayDnsRawGroups, by bounded query type, resolver decision and country."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cloudflare.gateway.dns.query.type
+        requirement_level: recommended
+      - ref: cloudflare.gateway.dns.decision
+        requirement_level: recommended
+      - ref: cloudflare.gateway.dns.country
+        requirement_level: recommended
+  - id: metric.cloudflare.health_check.events
+    type: metric
+    metric_name: cloudflare.health_check.events
+    stability: development
+    brief: "Health-check event count by zone name, source health-status string and bounded failure reason; Pro-only opt-in."
+    instrument: counter
+    unit: "{event}"
+    attributes:
+      - ref: cloudflare.health_check.zone
+        requirement_level: required
+      - ref: cloudflare.health_check.status
+        requirement_level: required
+      - ref: cloudflare.health_check.failure_reason
+        requirement_level: required
+  - id: metric.cloudflare.health_check.rtt
+    type: metric
+    metric_name: cloudflare.health_check.rtt
+    stability: development
+    brief: "Latest complete per-origin bucket average rttMs, converted from milliseconds; bounded non-IP origin identity."
+    instrument: gauge
+    unit: "s"
+    attributes:
+      - ref: cloudflare.health_check.zone
+        requirement_level: required
+      - ref: cloudflare.health_check.origin
+        requirement_level: required
+  - id: metric.cloudflare.health_check.tcp_connection
+    type: metric
+    metric_name: cloudflare.health_check.tcp_connection
+    stability: development
+    brief: "Latest complete per-origin bucket average tcpConnMs, converted from milliseconds; bounded non-IP origin identity."
+    instrument: gauge
+    unit: "s"
+    attributes:
+      - ref: cloudflare.health_check.zone
+        requirement_level: required
+      - ref: cloudflare.health_check.origin
+        requirement_level: required
+  - id: metric.cloudflare.health_check.tls_handshake
+    type: metric
+    metric_name: cloudflare.health_check.tls_handshake
+    stability: development
+    brief: "Latest complete per-origin bucket average tlsHandshakeMs, converted from milliseconds; bounded non-IP origin identity."
+    instrument: gauge
+    unit: "s"
+    attributes:
+      - ref: cloudflare.health_check.zone
+        requirement_level: required
+      - ref: cloudflare.health_check.origin
+        requirement_level: required
+  - id: metric.cloudflare.health_check.ttfb
+    type: metric
+    metric_name: cloudflare.health_check.ttfb
+    stability: development
+    brief: "Latest complete per-origin bucket average timeToFirstByteMs, converted from milliseconds; bounded non-IP origin identity."
+    instrument: gauge
+    unit: "s"
+    attributes:
+      - ref: cloudflare.health_check.zone
+        requirement_level: required
+      - ref: cloudflare.health_check.origin
+        requirement_level: required
+  - id: metric.cloudflare.http.account.transfer.month_to_date
+    type: metric
+    metric_name: cloudflare.http.account.transfer.month_to_date
+    stability: development
+    brief: "UTC month-to-date eyeball response bytes, account aggregate without account ID or host."
+    instrument: gauge
+    unit: "By"
+  - id: metric.cloudflare.http.account.transfer.projected_month_total
+    type: metric
+    metric_name: cloudflare.http.account.transfer.projected_month_total
+    stability: development
+    brief: "Month-to-date bytes times UTC month seconds divided by elapsed complete-period seconds; zero for a zero-length period."
+    instrument: gauge
+    unit: "By"
+  - id: metric.cloudflare.http.edge.ttfb
+    type: metric
+    metric_name: cloudflare.http.edge.ttfb
+    stability: development
+    brief: "Edge time to first byte by zone, host and statistic (avg, p50, p95, p99); Pro only."
+    instrument: gauge
+    unit: "s"
+    attributes:
+      - ref: cloudflare.http.zone
+        requirement_level: required
+      - ref: cloudflare.http.host
+        requirement_level: required
+      - ref: cloudflare.statistic
+        requirement_level: required
+  - id: metric.cloudflare.http.errors.by_route
+    type: metric
+    metric_name: cloudflare.http.errors.by_route
+    stability: development
+    brief: "Opt-in error count by zone, configured safe route name and status class; never a path label."
+    instrument: counter
+    unit: "{request}"
+    attributes:
+      - ref: cloudflare.http.zone
+        requirement_level: required
+      - ref: cloudflare.http.route.name
+        requirement_level: required
+      - ref: cloudflare.http.status_class
+        requirement_level: required
+      - ref: cloudflare.http.breakdown.remainder
+        requirement_level: required
+  - id: metric.cloudflare.http.origin.duration
+    type: metric
+    metric_name: cloudflare.http.origin.duration
+    stability: development
+    brief: "Average origin response duration per Groups window, in seconds."
+    instrument: gauge
+    unit: "s"
+    attributes:
+      - ref: cloudflare.http.zone
+        requirement_level: required
+      - ref: cloudflare.http.host
+        requirement_level: required
+      - ref: cf2otel.status_class
+        requirement_level: required
+      - ref: cloudflare.http.cache_status
+        requirement_level: required
+  - id: metric.cloudflare.http.origin.response_time
+    type: metric
+    metric_name: cloudflare.http.origin.response_time
+    stability: development
+    brief: "Origin response time by zone, host and statistic (p50, p95, p99)."
+    instrument: gauge
+    unit: "s"
+    attributes:
+      - ref: cloudflare.http.zone
+        requirement_level: required
+      - ref: cloudflare.http.host
+        requirement_level: required
+      - ref: cloudflare.statistic
+        requirement_level: required
+  - id: metric.cloudflare.http.requests
+    type: metric
+    metric_name: cloudflare.http.requests
+    stability: development
+    brief: "Request count from sample-corrected httpRequestsAdaptiveGroups."
+    instrument: counter
+    unit: "{request}"
+    attributes:
+      - ref: cloudflare.http.zone
+        requirement_level: required
+      - ref: cloudflare.http.host
+        requirement_level: required
+      - ref: cf2otel.status_class
+        requirement_level: required
+      - ref: cloudflare.http.cache_status
+        requirement_level: required
+  - id: metric.cloudflare.http.requests.by_asn
+    type: metric
+    metric_name: cloudflare.http.requests.by_asn
+    stability: development
+    brief: "Opt-in request count by zone, ASN and description; eligible zones only, bounded with a remainder."
+    instrument: counter
+    unit: "{request}"
+    attributes:
+      - ref: cloudflare.http.zone
+        requirement_level: required
+      - ref: cloudflare.http.client.asn
+        requirement_level: required
+      - ref: cloudflare.http.client.asn_description
+        requirement_level: recommended
+      - ref: cloudflare.http.breakdown.remainder
+        requirement_level: required
+  - id: metric.cloudflare.http.requests.by_colo
+    type: metric
+    metric_name: cloudflare.http.requests.by_colo
+    stability: development
+    brief: "Opt-in request count by zone and colo; bounded with a remainder."
+    instrument: counter
+    unit: "{request}"
+    attributes:
+      - ref: cloudflare.http.zone
+        requirement_level: required
+      - ref: cloudflare.http.colo
+        requirement_level: required
+      - ref: cloudflare.http.breakdown.remainder
+        requirement_level: required
+  - id: metric.cloudflare.http.requests.by_content_type
+    type: metric
+    metric_name: cloudflare.http.requests.by_content_type
+    stability: development
+    brief: "Request count by response content type. Zone-level, without host."
+    instrument: counter
+    unit: "{request}"
+    attributes:
+      - ref: cloudflare.http.zone
+        requirement_level: required
+      - ref: cloudflare.http.content_type
+        requirement_level: required
+  - id: metric.cloudflare.http.requests.by_country
+    type: metric
+    metric_name: cloudflare.http.requests.by_country
+    stability: development
+    brief: "Request count by client country. Zone-level, without host."
+    instrument: counter
+    unit: "{request}"
+    attributes:
+      - ref: cloudflare.http.zone
+        requirement_level: required
+      - ref: cloudflare.http.client.country
+        requirement_level: required
+  - id: metric.cloudflare.http.requests.by_method
+    type: metric
+    metric_name: cloudflare.http.requests.by_method
+    stability: development
+    brief: "Request count by HTTP method. Zone-level, without host."
+    instrument: counter
+    unit: "{request}"
+    attributes:
+      - ref: cloudflare.http.zone
+        requirement_level: required
+      - ref: cloudflare.http.method
+        requirement_level: required
+  - id: metric.cloudflare.http.requests.by_protocol
+    type: metric
+    metric_name: cloudflare.http.requests.by_protocol
+    stability: development
+    brief: "Request count by enabled HTTP and TLS protocol. Zone-level, without host."
+    instrument: counter
+    unit: "{request}"
+    attributes:
+      - ref: cloudflare.http.zone
+        requirement_level: required
+      - ref: cloudflare.http.protocol
+        requirement_level: required
+      - ref: cloudflare.http.tls.protocol
+        requirement_level: recommended
+  - id: metric.cloudflare.http.requests.by_status
+    type: metric
+    metric_name: cloudflare.http.requests.by_status
+    stability: development
+    brief: "Request count by enabled edge and origin status. Zone-level, without host."
+    instrument: counter
+    unit: "{request}"
+    attributes:
+      - ref: cloudflare.http.zone
+        requirement_level: required
+      - ref: cloudflare.http.status_code
+        requirement_level: required
+      - ref: cloudflare.http.origin_status_code
+        requirement_level: recommended
+  - id: metric.cloudflare.http.response.bytes
+    type: metric
+    metric_name: cloudflare.http.response.bytes
+    stability: development
+    brief: "Response byte count on the HTTP request dimensions."
+    instrument: counter
+    unit: "By"
+    attributes:
+      - ref: cloudflare.http.zone
+        requirement_level: required
+      - ref: cloudflare.http.host
+        requirement_level: required
+      - ref: cf2otel.status_class
+        requirement_level: required
+      - ref: cloudflare.http.cache_status
+        requirement_level: required
+  - id: metric.cloudflare.http.response.bytes.by_country
+    type: metric
+    metric_name: cloudflare.http.response.bytes.by_country
+    stability: development
+    brief: "Response byte count by zone and client country, without host."
+    instrument: counter
+    unit: "By"
+    attributes:
+      - ref: cloudflare.http.zone
+        requirement_level: required
+      - ref: cloudflare.http.client.country
+        requirement_level: required
+  - id: metric.cloudflare.http.threats
+    type: metric
+    metric_name: cloudflare.http.threats
+    stability: development
+    brief: "Threat sum by zone from complete UTC-hour rollups held back at least ten minutes; not assumed eyeball-filterable."
+    instrument: counter
+    unit: "{request}"
+    attributes:
+      - ref: cloudflare.http.zone
+        requirement_level: required
+  - id: metric.cloudflare.http.visits
+    type: metric
+    metric_name: cloudflare.http.visits
+    stability: development
+    brief: "Additive visit sum by zone from adaptive Groups, following the configured request-source policy."
+    instrument: counter
+    unit: "{visit}"
+    attributes:
+      - ref: cloudflare.http.zone
+        requirement_level: required
+  - id: metric.cloudflare.kv.requests
+    type: metric
+    metric_name: cloudflare.kv.requests
+    stability: development
+    brief: "KV operation request sum by bounded resolved namespace name."
+    instrument: counter
+    unit: "{request}"
+    attributes:
+      - ref: cloudflare.kv.namespace_name
+        requirement_level: required
+  - id: metric.cloudflare.kv.storage.max_namespace_bytes
+    type: metric
+    metric_name: cloudflare.kv.storage.max_namespace_bytes
+    stability: development
+    brief: "Maximum KV namespace bytes by bounded resolved namespace name in the latest global complete bucket, By."
+    instrument: gauge
+    unit: "By"
+    attributes:
+      - ref: cloudflare.kv.namespace_name
+        requirement_level: required
+  - id: metric.cloudflare.kv.storage.max_namespace_keys
+    type: metric
+    metric_name: cloudflare.kv.storage.max_namespace_keys
+    stability: development
+    brief: "Maximum KV namespace key count by bounded resolved namespace name in the latest global complete bucket."
+    instrument: gauge
+    unit: "{key}"
+    attributes:
+      - ref: cloudflare.kv.namespace_name
+        requirement_level: required
+  - id: metric.cloudflare.loadbalancers.pool.health
+    type: metric
+    metric_name: cloudflare.loadbalancers.pool.health
+    stability: development
+    brief: "Unattributed provider-reported health flag: true=1, false=0, unknown omitted; not regional aggregate pool availability. Other is the minimum of known flags, not complete fleet coverage."
+    instrument: gauge
+    unit: "1"
+    attributes:
+      - ref: cloudflare.loadbalancers.pool.name
+        requirement_level: required
+  - id: metric.cloudflare.loadbalancers.pool.region.health
+    type: metric
+    metric_name: cloudflare.loadbalancers.pool.region.health
+    stability: development
+    brief: "Pool health by Cloudflare region from the load-balancer requests Groups dataset: 1 healthy, 0 unhealthy; pools with health checks disabled or missing health are omitted (unknown), never 0. Minimum across rows in the window; other is the minimum across overflow series."
+    instrument: gauge
+    unit: "1"
+    attributes:
+      - ref: cloudflare.loadbalancers.pool.name
+        requirement_level: required
+      - ref: cloudflare.loadbalancers.region
+        requirement_level: recommended
+  - id: metric.cloudflare.loadbalancers.pool.requests
+    type: metric
+    metric_name: cloudflare.loadbalancers.pool.requests
+    stability: development
+    brief: "Uncached load-balancer resolutions per pool in the trailing configured polling interval (rounded out to source seconds); replaceable snapshot, not all HTTP requests or a cumulative counter. Other sums overflow and unresolved pool names."
+    instrument: gauge
+    unit: "{request}"
+    attributes:
+      - ref: cloudflare.loadbalancers.pool.name
+        requirement_level: required
+      - ref: cloudflare.loadbalancers.origin.name
+        requirement_level: recommended
+  - id: metric.cloudflare.loadbalancers.pool.rtt
+    type: metric
+    metric_name: cloudflare.loadbalancers.pool.rtt
+    stability: development
+    brief: "Pool dynamic-latency RTT to the origin pool in milliseconds by optional Cloudflare region, request-count-weighted mean of the selectedPoolAvgRttMs rows in the trailing window; missing RTT is omitted, never 0. Not origin-specific; other is the weighted mean across overflow series."
+    instrument: gauge
+    unit: "ms"
+    attributes:
+      - ref: cloudflare.loadbalancers.pool.name
+        requirement_level: required
+      - ref: cloudflare.loadbalancers.region
+        requirement_level: recommended
+  - id: metric.cloudflare.logpush.failed_uploads
+    type: metric
+    metric_name: cloudflare.logpush.failed_uploads
+    stability: development
+    brief: "Failed upload count by account/zone scope, zone name, job ID, destination type, status code and final attempt; explicit high-cardinality opt-in."
+    instrument: counter
+    unit: "{upload}"
+    attributes:
+      - ref: cloudflare.logpush.scope
+        requirement_level: required
+      - ref: cloudflare.logpush.zone
+        requirement_level: recommended
+      - ref: cloudflare.logpush.job_id
+        requirement_level: required
+      - ref: cloudflare.logpush.destination_type
+        requirement_level: required
+      - ref: cloudflare.logpush.status_code
+        requirement_level: required
+      - ref: cloudflare.logpush.final_attempt
+        requirement_level: required
+  - id: metric.cloudflare.logpush.records
+    type: metric
+    metric_name: cloudflare.logpush.records
+    stability: development
+    brief: "Logpush record count from logpushHealthAdaptiveGroups, account aggregate."
+    instrument: counter
+    unit: "1"
+  - id: metric.cloudflare.logpush.uploads
+    type: metric
+    metric_name: cloudflare.logpush.uploads
+    stability: development
+    brief: "Logpush upload count from logpushHealthAdaptiveGroups, account aggregate."
+    instrument: counter
+    unit: "1"
+  - id: metric.cloudflare.queues.backlog.max_queue_avg_bytes
+    type: metric
+    metric_name: cloudflare.queues.backlog.max_queue_avg_bytes
+    stability: development
+    brief: "Maximum per-queue average backlog bytes by bounded resolved queue name in the latest global complete bucket, By."
+    instrument: gauge
+    unit: "By"
+    attributes:
+      - ref: cloudflare.queues.queue_name
+        requirement_level: required
+  - id: metric.cloudflare.queues.backlog.max_queue_avg_messages
+    type: metric
+    metric_name: cloudflare.queues.backlog.max_queue_avg_messages
+    stability: development
+    brief: "Maximum per-queue average backlog messages by bounded resolved queue name in the latest global complete bucket."
+    instrument: gauge
+    unit: "{message}"
+    attributes:
+      - ref: cloudflare.queues.queue_name
+        requirement_level: required
+  - id: metric.cloudflare.queues.consumer.max_queue_avg_concurrency
+    type: metric
+    metric_name: cloudflare.queues.consumer.max_queue_avg_concurrency
+    stability: development
+    brief: "Maximum per-queue average consumer concurrency by bounded resolved queue name in the latest global complete bucket."
+    instrument: gauge
+    unit: "{consumer}"
+    attributes:
+      - ref: cloudflare.queues.queue_name
+        requirement_level: required
+  - id: metric.cloudflare.queues.delayed_backlog.max_queue_avg_messages
+    type: metric
+    metric_name: cloudflare.queues.delayed_backlog.max_queue_avg_messages
+    stability: development
+    brief: "Maximum per-queue average delayed backlog messages by bounded resolved queue name in the latest global complete bucket."
+    instrument: gauge
+    unit: "{message}"
+    attributes:
+      - ref: cloudflare.queues.queue_name
+        requirement_level: required
+  - id: metric.cloudflare.queues.message.billable_operations
+    type: metric
+    metric_name: cloudflare.queues.message.billable_operations
+    stability: development
+    brief: "Queue billable operation sum by bounded resolved queue name."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cloudflare.queues.queue_name
+        requirement_level: required
+  - id: metric.cloudflare.queues.message.billable_operations.by_action
+    type: metric
+    metric_name: cloudflare.queues.message.billable_operations.by_action
+    stability: development
+    brief: "Billable operation sum by action type, consumer type and outcome; no queue ID; existing aggregate unchanged."
+    instrument: counter
+    unit: "{operation}"
+    attributes:
+      - ref: cloudflare.queues.action_type
+        requirement_level: required
+      - ref: cloudflare.queues.consumer_type
+        requirement_level: required
+      - ref: cloudflare.queues.outcome
+        requirement_level: required
+  - id: metric.cloudflare.queues.message.max_queue_avg_lag
+    type: metric
+    metric_name: cloudflare.queues.message.max_queue_avg_lag
+    stability: development
+    brief: "Latest observed complete bucket maximum of per-queue average ReadMessage lag, converted from milliseconds; no queue ID."
+    instrument: gauge
+    unit: "s"
+  - id: metric.cloudflare.queues.message.max_queue_avg_retries
+    type: metric
+    metric_name: cloudflare.queues.message.max_queue_avg_retries
+    stability: development
+    brief: "Latest observed complete bucket maximum of per-queue average ReadMessage retries; no queue ID."
+    instrument: gauge
+    unit: "{retry}"
+  - id: metric.cloudflare.queues.message.operations
+    type: metric
+    metric_name: cloudflare.queues.message.operations
+    stability: development
+    brief: "Queue message operation count by bounded resolved queue name."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cloudflare.queues.queue_name
+        requirement_level: required
+  - id: metric.cloudflare.r2.bandwidth.download.bytes
+    type: metric
+    metric_name: cloudflare.r2.bandwidth.download.bytes
+    stability: development
+    brief: "R2 download byte sum, optionally by bounded bucket name, By."
+    instrument: counter
+    unit: "By"
+    attributes:
+      - ref: cloudflare.r2.bucket_name
+        requirement_level: recommended
+  - id: metric.cloudflare.r2.bandwidth.upload.bytes
+    type: metric
+    metric_name: cloudflare.r2.bandwidth.upload.bytes
+    stability: development
+    brief: "R2 upload byte sum, optionally by bounded bucket name, By."
+    instrument: counter
+    unit: "By"
+    attributes:
+      - ref: cloudflare.r2.bucket_name
+        requirement_level: recommended
+  - id: metric.cloudflare.r2.catalog.data.operations
+    type: metric
+    metric_name: cloudflare.r2.catalog.data.operations
+    stability: development
+    brief: "R2 catalog data operation count, optionally by bounded namespace name."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cloudflare.r2.catalog.namespace_name
+        requirement_level: recommended
+  - id: metric.cloudflare.r2.catalog.maintenance.jobs
+    type: metric
+    metric_name: cloudflare.r2.catalog.maintenance.jobs
+    stability: development
+    brief: "R2 catalog maintenance job count, optionally by bounded namespace name."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cloudflare.r2.catalog.namespace_name
+        requirement_level: recommended
+  - id: metric.cloudflare.r2.requests
+    type: metric
+    metric_name: cloudflare.r2.requests
+    stability: development
+    brief: "R2 operation request sum by advertised action type and optional bucket name, capped by complete attribute set."
+    instrument: counter
+    unit: "{request}"
+    attributes:
+      - ref: cloudflare.r2.action_type
+        requirement_level: required
+      - ref: cloudflare.r2.bucket_name
+        requirement_level: recommended
+  - id: metric.cloudflare.r2.storage.objects
+    type: metric
+    metric_name: cloudflare.r2.storage.objects
+    stability: development
+    brief: "R2 object-count gauge in the latest complete bucket per bucket."
+    instrument: gauge
+    unit: "{object}"
+    attributes:
+      - ref: cloudflare.r2.bucket_name
+        requirement_level: recommended
+  - id: metric.cloudflare.r2.storage.payload.bytes
+    type: metric
+    metric_name: cloudflare.r2.storage.payload.bytes
+    stability: development
+    brief: "R2 payload-size gauge in the latest complete bucket per bucket, By."
+    instrument: gauge
+    unit: "By"
+    attributes:
+      - ref: cloudflare.r2.bucket_name
+        requirement_level: recommended
+  - id: metric.cloudflare.r2sql.queries
+    type: metric
+    metric_name: cloudflare.r2sql.queries
+    stability: development
+    brief: "R2 SQL query count, optionally by bounded bucket name; table names are omitted."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cloudflare.r2sql.bucket_name
+        requirement_level: recommended
+  - id: metric.cloudflare.rum.cls.p75
+    type: metric
+    metric_name: cloudflare.rum.cls.p75
+    stability: development
+    brief: "Rolling p75 cumulative layout shift score gauge."
+    instrument: gauge
+    unit: "1"
+    attributes:
+      - ref: cloudflare.rum.site_tag
+        requirement_level: required
+      - ref: cloudflare.rum.device_type
+        requirement_level: recommended
+      - ref: cloudflare.rum.country
+        requirement_level: recommended
+  - id: metric.cloudflare.rum.fcp.p75
+    type: metric
+    metric_name: cloudflare.rum.fcp.p75
+    stability: development
+    brief: "Rolling p75 first contentful paint in seconds, converted from GraphQL milliseconds."
+    instrument: gauge
+    unit: "s"
+    attributes:
+      - ref: cloudflare.rum.site_tag
+        requirement_level: required
+      - ref: cloudflare.rum.device_type
+        requirement_level: recommended
+      - ref: cloudflare.rum.country
+        requirement_level: recommended
+  - id: metric.cloudflare.rum.fid.p75
+    type: metric
+    metric_name: cloudflare.rum.fid.p75
+    stability: development
+    brief: "Rolling p75 first input delay in seconds, converted from GraphQL milliseconds."
+    instrument: gauge
+    unit: "s"
+    attributes:
+      - ref: cloudflare.rum.site_tag
+        requirement_level: required
+      - ref: cloudflare.rum.device_type
+        requirement_level: recommended
+      - ref: cloudflare.rum.country
+        requirement_level: recommended
+  - id: metric.cloudflare.rum.inp.p75
+    type: metric
+    metric_name: cloudflare.rum.inp.p75
+    stability: development
+    brief: "Rolling p75 interaction to next paint in seconds, converted from GraphQL milliseconds."
+    instrument: gauge
+    unit: "s"
+    attributes:
+      - ref: cloudflare.rum.site_tag
+        requirement_level: required
+      - ref: cloudflare.rum.device_type
+        requirement_level: recommended
+      - ref: cloudflare.rum.country
+        requirement_level: recommended
+  - id: metric.cloudflare.rum.lcp.p75
+    type: metric
+    metric_name: cloudflare.rum.lcp.p75
+    stability: development
+    brief: "Rolling p75 largest contentful paint in seconds, converted from GraphQL milliseconds."
+    instrument: gauge
+    unit: "s"
+    attributes:
+      - ref: cloudflare.rum.site_tag
+        requirement_level: required
+      - ref: cloudflare.rum.device_type
+        requirement_level: recommended
+      - ref: cloudflare.rum.country
+        requirement_level: recommended
+  - id: metric.cloudflare.rum.page_views
+    type: metric
+    metric_name: cloudflare.rum.page_views
+    stability: development
+    brief: "Page views from rumPageloadEventsAdaptiveGroups by country and device."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cloudflare.rum.site_tag
+        requirement_level: required
+      - ref: cloudflare.rum.device_type
+        requirement_level: recommended
+      - ref: cloudflare.rum.country
+        requirement_level: recommended
+  - id: metric.cloudflare.rum.sessions
+    type: metric
+    metric_name: cloudflare.rum.sessions
+    stability: development
+    brief: "Visit sum from rumPageloadEventsAdaptiveGroups by country and device."
+    instrument: counter
+    unit: "1"
+    attributes:
+      - ref: cloudflare.rum.site_tag
+        requirement_level: required
+      - ref: cloudflare.rum.device_type
+        requirement_level: recommended
+      - ref: cloudflare.rum.country
+        requirement_level: recommended
+  - id: metric.cloudflare.rum.ttfb.p75
+    type: metric
+    metric_name: cloudflare.rum.ttfb.p75
+    stability: development
+    brief: "Rolling p75 time to first byte in seconds, converted from GraphQL milliseconds."
+    instrument: gauge
+    unit: "s"
+    attributes:
+      - ref: cloudflare.rum.site_tag
+        requirement_level: required
+      - ref: cloudflare.rum.device_type
+        requirement_level: recommended
+      - ref: cloudflare.rum.country
+        requirement_level: recommended
+  - id: metric.cloudflare.status.component.status
+    type: metric
+    metric_name: cloudflare.status.component.status
+    stability: development
+    brief: "Current public vendor component status: 0 operational, 1 under maintenance, 2 degraded performance, 3 partial outage, 4 major outage, 5 unknown; bounded name/type labels, worst-status remainder and expiring snapshots."
+    instrument: gauge
+    unit: "1"
+    attributes:
+      - ref: cloudflare.status.component.name
+        requirement_level: required
+      - ref: cloudflare.status.component.type
+        requirement_level: required
+  - id: metric.cloudflare.tunnel.connections
+    type: metric
+    metric_name: cloudflare.tunnel.connections
+    stability: development
+    brief: "Active tunnel connections by id, name and colo."
+    instrument: gauge
+    unit: "{connection}"
+    attributes:
+      - ref: cloudflare.tunnel.id
+        requirement_level: required
+      - ref: cloudflare.tunnel.name
+        requirement_level: required
+      - ref: cloudflare.tunnel.colo
+        requirement_level: required
+  - id: metric.cloudflare.tunnel.connectors
+    type: metric
+    metric_name: cloudflare.tunnel.connectors
+    stability: development
+    brief: "Tunnel connectors by id, name and connector version."
+    instrument: gauge
+    unit: "{connector}"
+    attributes:
+      - ref: cloudflare.tunnel.id
+        requirement_level: required
+      - ref: cloudflare.tunnel.name
+        requirement_level: required
+      - ref: cloudflare.tunnel.connector.version
+        requirement_level: required
+  - id: metric.cloudflare.tunnel.status
+    type: metric
+    metric_name: cloudflare.tunnel.status
+    stability: development
+    brief: "Current tunnel status gauge with value 1, by id, name and status."
+    instrument: gauge
+    unit: "{tunnel}"
+    attributes:
+      - ref: cloudflare.tunnel.id
+        requirement_level: required
+      - ref: cloudflare.tunnel.name
+        requirement_level: required
+      - ref: cloudflare.tunnel.status
+        requirement_level: required
+  - id: metric.cloudflare.turnstile.events
+    type: metric
+    metric_name: cloudflare.turnstile.events
+    stability: development
+    brief: "Turnstile event count from turnstileAdaptiveGroups, account aggregate."
+    instrument: counter
+    unit: "1"
+  - id: metric.cloudflare.warp.devices
+    type: metric
+    metric_name: cloudflare.warp.devices
+    stability: development
+    brief: "Unique recently seen WARP devices by observed network status, platform, client version, mode and colo; bounded remainder preserves the total, without device/user identity."
+    instrument: gauge
+    unit: "1"
+    attributes:
+      - ref: cloudflare.warp.status
+        requirement_level: required
+      - ref: cloudflare.warp.platform
+        requirement_level: required
+      - ref: cloudflare.warp.client_version
+        requirement_level: required
+      - ref: cloudflare.warp.mode
+        requirement_level: required
+      - ref: cloudflare.warp.colo
+        requirement_level: required
+      - ref: cloudflare.warp.remainder
+        requirement_level: required
+  - id: metric.cloudflare.workers.cpu_time
+    type: metric
+    metric_name: cloudflare.workers.cpu_time
+    stability: development
+    brief: "CPU time by script name and statistic (p50, p75, p99, p999)."
+    instrument: gauge
+    unit: "s"
+    attributes:
+      - ref: cloudflare.workers.script_name
+        requirement_level: required
+      - ref: cloudflare.statistic
+        requirement_level: required
+  - id: metric.cloudflare.workers.errors
+    type: metric
+    metric_name: cloudflare.workers.errors
+    stability: development
+    brief: "Invocation error count by script name."
+    instrument: counter
+    unit: "{error}"
+    attributes:
+      - ref: cloudflare.workers.script_name
+        requirement_level: required
+  - id: metric.cloudflare.workers.invocations
+    type: metric
+    metric_name: cloudflare.workers.invocations
+    stability: development
+    brief: "Invocation count by script name and status."
+    instrument: counter
+    unit: "{request}"
+    attributes:
+      - ref: cloudflare.workers.script_name
+        requirement_level: required
+      - ref: cloudflare.workers.status
+        requirement_level: required
+  - id: metric.cloudflare.workers.request_duration
+    type: metric
+    metric_name: cloudflare.workers.request_duration
+    stability: development
+    brief: "Request duration by script name and statistic (p50, p75, p99, p999)."
+    instrument: gauge
+    unit: "s"
+    attributes:
+      - ref: cloudflare.workers.script_name
+        requirement_level: required
+      - ref: cloudflare.statistic
+        requirement_level: required
+  - id: metric.cloudflare.workers.requests
+    type: metric
+    metric_name: cloudflare.workers.requests
+    stability: development
+    brief: "Worker request count from workersOverviewRequestsAdaptiveGroups, optionally by bounded script name."
+    instrument: counter
+    unit: "{request}"
+    attributes:
+      - ref: cloudflare.workers.script_name
+        requirement_level: recommended
+  - id: metric.cloudflare.workers.subrequests
+    type: metric
+    metric_name: cloudflare.workers.subrequests
+    stability: development
+    brief: "Subrequest count by script name."
+    instrument: counter
+    unit: "{request}"
+    attributes:
+      - ref: cloudflare.workers.script_name
+        requirement_level: required
+  - id: metric.cloudflare.workers.wall_time
+    type: metric
+    metric_name: cloudflare.workers.wall_time
+    stability: development
+    brief: "Wall time by script name and statistic (p50, p75, p99, p999)."
+    instrument: gauge
+    unit: "s"
+    attributes:
+      - ref: cloudflare.workers.script_name
+        requirement_level: required
+      - ref: cloudflare.statistic
+        requirement_level: required
+  - id: metric.cloudflare.workers_ai.inference_time
+    type: metric
+    metric_name: cloudflare.workers_ai.inference_time
+    stability: development
+    brief: "Total inference time for an account, converted from milliseconds."
+    instrument: counter
+    unit: "s"
+  - id: metric.cloudflare.workers_ai.inferences
+    type: metric
+    metric_name: cloudflare.workers_ai.inferences
+    stability: development
+    brief: "Total number of inferences for an account from complete five-minute Groups buckets."
+    instrument: counter
+    unit: "1"
+  - id: metric.cloudflare.workers_ai.input_tokens
+    type: metric
+    metric_name: cloudflare.workers_ai.input_tokens
+    stability: development
+    brief: "Total input tokens for an account from complete five-minute Groups buckets."
+    instrument: counter
+    unit: "{token}"
+  - id: metric.cloudflare.workers_ai.output_tokens
+    type: metric
+    metric_name: cloudflare.workers_ai.output_tokens
+    stability: development
+    brief: "Total output tokens for an account from complete five-minute Groups buckets."
+    instrument: counter
+    unit: "{token}"
+  - id: metric.gen_ai.client.inference.operation.input_tokens
+    type: metric
+    metric_name: gen_ai.client.inference.operation.input_tokens
+    stability: development
+    brief: "Input tokens by operation."
+    instrument: histogram
+    unit: "{token}"
+    attributes:
+      - ref: cloudflare.ai_gateway.gateway.name
+        requirement_level: required
+      - ref: gen_ai.operation.name
+        requirement_level: required
+      - ref: gen_ai.provider.name
+        requirement_level: recommended
+      - ref: gen_ai.request.model
+        requirement_level: recommended
+      - ref: cf2otel.status_class
+        requirement_level: recommended
+  - id: metric.gen_ai.client.inference.operation.output_tokens
+    type: metric
+    metric_name: gen_ai.client.inference.operation.output_tokens
+    stability: development
+    brief: "Output tokens by operation."
+    instrument: histogram
+    unit: "{token}"
+    attributes:
+      - ref: cloudflare.ai_gateway.gateway.name
+        requirement_level: required
+      - ref: gen_ai.operation.name
+        requirement_level: required
+      - ref: gen_ai.provider.name
+        requirement_level: recommended
+      - ref: gen_ai.request.model
+        requirement_level: recommended
+      - ref: cf2otel.status_class
+        requirement_level: recommended
+  - id: metric.gen_ai.client.inference.usage.cache_read.input_tokens
+    type: metric
+    metric_name: gen_ai.client.inference.usage.cache_read.input_tokens
+    stability: development
+    brief: "Cached input tokens."
+    instrument: counter
+    unit: "{token}"
+    attributes:
+      - ref: cloudflare.ai_gateway.gateway.name
+        requirement_level: required
+      - ref: gen_ai.operation.name
+        requirement_level: required
+      - ref: gen_ai.provider.name
+        requirement_level: recommended
+      - ref: gen_ai.request.model
+        requirement_level: recommended
+      - ref: cf2otel.status_class
+        requirement_level: recommended
+  - id: metric.gen_ai.client.inference.usage.input_tokens
+    type: metric
+    metric_name: gen_ai.client.inference.usage.input_tokens
+    stability: development
+    brief: "Input token usage."
+    instrument: counter
+    unit: "{token}"
+    attributes:
+      - ref: cloudflare.ai_gateway.gateway.name
+        requirement_level: required
+      - ref: gen_ai.operation.name
+        requirement_level: required
+      - ref: gen_ai.provider.name
+        requirement_level: recommended
+      - ref: gen_ai.request.model
+        requirement_level: recommended
+      - ref: cf2otel.status_class
+        requirement_level: recommended
+  - id: metric.gen_ai.client.inference.usage.output_tokens
+    type: metric
+    metric_name: gen_ai.client.inference.usage.output_tokens
+    stability: development
+    brief: "Output token usage."
+    instrument: counter
+    unit: "{token}"
+    attributes:
+      - ref: cloudflare.ai_gateway.gateway.name
+        requirement_level: required
+      - ref: gen_ai.operation.name
+        requirement_level: required
+      - ref: gen_ai.provider.name
+        requirement_level: recommended
+      - ref: gen_ai.request.model
+        requirement_level: recommended
+      - ref: cf2otel.status_class
+        requirement_level: recommended
+  - id: metric.gen_ai.client.inference.usage.reasoning.output_tokens
+    type: metric
+    metric_name: gen_ai.client.inference.usage.reasoning.output_tokens
+    stability: development
+    brief: "Reasoning output tokens."
+    instrument: counter
+    unit: "{token}"
+    attributes:
+      - ref: cloudflare.ai_gateway.gateway.name
+        requirement_level: required
+      - ref: gen_ai.operation.name
+        requirement_level: required
+      - ref: gen_ai.provider.name
+        requirement_level: recommended
+      - ref: gen_ai.request.model
+        requirement_level: recommended
+      - ref: cf2otel.status_class
+        requirement_level: recommended
+  - id: metric.gen_ai.client.operation.duration
+    type: metric
+    metric_name: gen_ai.client.operation.duration
+    stability: development
+    brief: "GenAI operation duration."
+    instrument: histogram
+    unit: "s"
+    attributes:
+      - ref: cloudflare.ai_gateway.gateway.name
+        requirement_level: required
+      - ref: gen_ai.operation.name
+        requirement_level: required
+      - ref: gen_ai.provider.name
+        requirement_level: recommended
+      - ref: gen_ai.request.model
+        requirement_level: recommended
+      - ref: cf2otel.status_class
+        requirement_level: recommended
+      - ref: error.type
+        requirement_level: recommended

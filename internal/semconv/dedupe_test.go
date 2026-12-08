@@ -7,7 +7,9 @@ import (
 	"go/parser"
 	"go/token"
 	"go/types"
+	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -64,7 +66,7 @@ func semanticStringConstants(t *testing.T, prefix string) map[string]string {
 	}
 
 	info := &types.Info{Defs: make(map[*ast.Ident]types.Object)}
-	config := types.Config{Importer: importer.Default()}
+	config := types.Config{Importer: moduleImporter(t, fset)}
 	if _, err := config.Check("github.com/rknightion/cf2otel/internal/semconv", fset, files, info); err != nil {
 		t.Fatalf("type-check semconv constants: %v", err)
 	}
@@ -101,6 +103,34 @@ func semanticStringConstants(t *testing.T, prefix string) map[string]string {
 		t.Fatalf("found no string constants named %s* in internal/semconv", prefix)
 	}
 	return events
+}
+
+func moduleImporter(t *testing.T, fset *token.FileSet) types.Importer {
+	t.Helper()
+	return importer.ForCompiler(fset, "gc", moduleExportLookup(t, "."))
+}
+
+func moduleExportLookup(t *testing.T, pkg string) func(string) (io.ReadCloser, error) {
+	t.Helper()
+	cmd := exec.Command("go", "list", "-export", "-deps", "-f", "{{.ImportPath}}\t{{.Export}}", pkg)
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatalf("resolve package export data for %s: %v", pkg, err)
+	}
+	exports := make(map[string]string)
+	for _, line := range strings.Split(strings.TrimSpace(string(out)), "\n") {
+		path, exportFile, ok := strings.Cut(line, "\t")
+		if ok && exportFile != "" {
+			exports[path] = exportFile
+		}
+	}
+	return func(path string) (io.ReadCloser, error) {
+		exportFile, ok := exports[path]
+		if !ok {
+			return nil, os.ErrNotExist
+		}
+		return os.Open(exportFile)
+	}
 }
 
 func TestEveryAttributeConstantIsDenyKey(t *testing.T) {

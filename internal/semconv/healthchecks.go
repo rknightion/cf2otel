@@ -1,13 +1,17 @@
 package semconv
 
+import (
+	gensemconv "github.com/rknightion/cf2otel/internal/telemetry/semconv"
+)
+
 const (
-	MetricHealthCheckEvents        = "cloudflare.health_check.events"
-	MetricHealthCheckRTT           = "cloudflare.health_check.rtt"
-	MetricHealthCheckTTFB          = "cloudflare.health_check.ttfb"
-	MetricHealthCheckTCPConnection = "cloudflare.health_check.tcp_connection"
-	MetricHealthCheckTLSHandshake  = "cloudflare.health_check.tls_handshake"
-	AttrHealthCheckZone            = "cloudflare.health_check.zone"
-	AttrHealthCheckStatus          = "cloudflare.health_check.status"
-	AttrHealthCheckFailureReason   = "cloudflare.health_check.failure_reason"
-	AttrHealthCheckOrigin          = "cloudflare.health_check.origin"
+	MetricHealthCheckEvents        = gensemconv.CloudflareHealthCheckEventsName
+	MetricHealthCheckRTT           = gensemconv.CloudflareHealthCheckRttName
+	MetricHealthCheckTTFB          = gensemconv.CloudflareHealthCheckTtfbName
+	MetricHealthCheckTCPConnection = gensemconv.CloudflareHealthCheckTcpConnectionName
+	MetricHealthCheckTLSHandshake  = gensemconv.CloudflareHealthCheckTlsHandshakeName
+	AttrHealthCheckZone            = string(gensemconv.CloudflareHealthCheckZoneKey)
+	AttrHealthCheckStatus          = string(gensemconv.CloudflareHealthCheckStatusKey)
+	AttrHealthCheckFailureReason   = string(gensemconv.CloudflareHealthCheckFailureReasonKey)
+	AttrHealthCheckOrigin          = string(gensemconv.CloudflareHealthCheckOriginKey)
 )

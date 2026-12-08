@@ -1,46 +1,50 @@
 package semconv
 
-const (
-	MetricHTTPRequestsByColo            = "cloudflare.http.requests.by_colo"
-	MetricHTTPRequestsByASN             = "cloudflare.http.requests.by_asn"
-	MetricHTTPErrorsByRoute             = "cloudflare.http.errors.by_route"
-	AttrHTTPClientASN                   = "cloudflare.http.client.asn"
-	AttrHTTPClientASNDescription        = "cloudflare.http.client.asn_description"
-	AttrHTTPRouteName                   = "cloudflare.http.route.name"
-	AttrHTTPStatusClass                 = "cloudflare.http.status_class"
-	AttrHTTPBreakdownRemainder          = "cloudflare.http.breakdown.remainder"
-	MetricHTTPVisits                    = "cloudflare.http.visits"
-	MetricHTTPThreats                   = "cloudflare.http.threats"
-	MetricHTTPAccountTransferMTD        = "cloudflare.http.account.transfer.month_to_date"
-	MetricHTTPAccountTransferProjection = "cloudflare.http.account.transfer.projected_month_total"
-	MetricHTTPResponseBytes             = "cloudflare.http.response.bytes"
-	MetricHTTPEdgeTTFB                  = "cloudflare.http.edge.ttfb"
-	MetricHTTPOriginResponseTime        = "cloudflare.http.origin.response_time"
-	MetricHTTPRequestsByStatus          = "cloudflare.http.requests.by_status"
-	MetricHTTPRequestsByCountry         = "cloudflare.http.requests.by_country"
-	MetricHTTPRequestsByProtocol        = "cloudflare.http.requests.by_protocol"
-	MetricHTTPRequestsByMethod          = "cloudflare.http.requests.by_method"
-	MetricHTTPRequestsByContentType     = "cloudflare.http.requests.by_content_type"
-	MetricHTTPResponseBytesByCountry    = "cloudflare.http.response.bytes.by_country"
-	AttrHTTPClientCountry               = "cloudflare.http.client.country"
-	AttrHTTPProtocol                    = "cloudflare.http.protocol"
-	AttrHTTPTLSProtocol                 = "cloudflare.http.tls.protocol"
-	AttrHTTPContentType                 = "cloudflare.http.content_type"
+import (
+	gensemconv "github.com/rknightion/cf2otel/internal/telemetry/semconv"
+)
 
-	EventHTTPRequest         = "cloudflare.http.request"
-	MetricHTTPRequests       = "cloudflare.http.requests"
-	MetricHTTPOriginDuration = "cloudflare.http.origin.duration"
-	AttrHTTPHost             = "cloudflare.http.host"
-	AttrHTTPMethod           = "cloudflare.http.method"
-	AttrHTTPPath             = "cloudflare.http.path"
-	AttrHTTPQuery            = "cloudflare.http.query"
-	AttrHTTPStatusCode       = "cloudflare.http.status_code"
-	AttrHTTPOriginStatusCode = "cloudflare.http.origin_status_code"
-	AttrHTTPClientIP         = "cloudflare.http.client_ip"
-	AttrHTTPUserAgent        = "cloudflare.http.user_agent"
-	AttrHTTPRayID            = "cloudflare.http.ray_id"
-	AttrHTTPZone             = "cloudflare.http.zone"
-	AttrHTTPCacheStatus      = "cloudflare.http.cache_status"
-	AttrHTTPSecurityAction   = "cloudflare.http.security_action"
-	AttrHTTPColo             = "cloudflare.http.colo"
+const (
+	MetricHTTPRequestsByColo            = gensemconv.CloudflareHTTPRequestsByColoName
+	MetricHTTPRequestsByASN             = gensemconv.CloudflareHTTPRequestsByAsnName
+	MetricHTTPErrorsByRoute             = gensemconv.CloudflareHTTPErrorsByRouteName
+	AttrHTTPClientASN                   = string(gensemconv.CloudflareHTTPClientAsnKey)
+	AttrHTTPClientASNDescription        = string(gensemconv.CloudflareHTTPClientAsnDescriptionKey)
+	AttrHTTPRouteName                   = string(gensemconv.CloudflareHTTPRouteNameKey)
+	AttrHTTPStatusClass                 = string(gensemconv.CloudflareHTTPStatusClassKey)
+	AttrHTTPBreakdownRemainder          = string(gensemconv.CloudflareHTTPBreakdownRemainderKey)
+	MetricHTTPVisits                    = gensemconv.CloudflareHTTPVisitsName
+	MetricHTTPThreats                   = gensemconv.CloudflareHTTPThreatsName
+	MetricHTTPAccountTransferMTD        = gensemconv.CloudflareHTTPAccountTransferMonthToDateName
+	MetricHTTPAccountTransferProjection = gensemconv.CloudflareHTTPAccountTransferProjectedMonthTotalName
+	MetricHTTPResponseBytes             = gensemconv.CloudflareHTTPResponseBytesName
+	MetricHTTPEdgeTTFB                  = gensemconv.CloudflareHTTPEdgeTtfbName
+	MetricHTTPOriginResponseTime        = gensemconv.CloudflareHTTPOriginResponseTimeName
+	MetricHTTPRequestsByStatus          = gensemconv.CloudflareHTTPRequestsByStatusName
+	MetricHTTPRequestsByCountry         = gensemconv.CloudflareHTTPRequestsByCountryName
+	MetricHTTPRequestsByProtocol        = gensemconv.CloudflareHTTPRequestsByProtocolName
+	MetricHTTPRequestsByMethod          = gensemconv.CloudflareHTTPRequestsByMethodName
+	MetricHTTPRequestsByContentType     = gensemconv.CloudflareHTTPRequestsByContentTypeName
+	MetricHTTPResponseBytesByCountry    = gensemconv.CloudflareHTTPResponseBytesByCountryName
+	AttrHTTPClientCountry               = string(gensemconv.CloudflareHTTPClientCountryKey)
+	AttrHTTPProtocol                    = string(gensemconv.CloudflareHTTPProtocolKey)
+	AttrHTTPTLSProtocol                 = string(gensemconv.CloudflareHTTPTlsProtocolKey)
+	AttrHTTPContentType                 = string(gensemconv.CloudflareHTTPContentTypeKey)
+
+	EventHTTPRequest         = gensemconv.CloudflareHTTPRequestEvent
+	MetricHTTPRequests       = gensemconv.CloudflareHTTPRequestsName
+	MetricHTTPOriginDuration = gensemconv.CloudflareHTTPOriginDurationName
+	AttrHTTPHost             = string(gensemconv.CloudflareHTTPHostKey)
+	AttrHTTPMethod           = string(gensemconv.CloudflareHTTPMethodKey)
+	AttrHTTPPath             = string(gensemconv.CloudflareHTTPPathKey)
+	AttrHTTPQuery            = string(gensemconv.CloudflareHTTPQueryKey)
+	AttrHTTPStatusCode       = string(gensemconv.CloudflareHTTPStatusCodeKey)
+	AttrHTTPOriginStatusCode = string(gensemconv.CloudflareHTTPOriginStatusCodeKey)
+	AttrHTTPClientIP         = string(gensemconv.CloudflareHTTPClientIpKey)
+	AttrHTTPUserAgent        = string(gensemconv.CloudflareHTTPUserAgentKey)
+	AttrHTTPRayID            = string(gensemconv.CloudflareHTTPRayIDKey)
+	AttrHTTPZone             = string(gensemconv.CloudflareHTTPZoneKey)
+	AttrHTTPCacheStatus      = string(gensemconv.CloudflareHTTPCacheStatusKey)
+	AttrHTTPSecurityAction   = string(gensemconv.CloudflareHTTPSecurityActionKey)
+	AttrHTTPColo             = string(gensemconv.CloudflareHTTPColoKey)
 )

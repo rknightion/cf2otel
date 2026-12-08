@@ -1,31 +1,35 @@
 package semconv
 
-const (
-	EventFirewallEvent   = "cloudflare.firewall.event"
-	MetricFirewallEvents = "cloudflare.firewall.events"
+import (
+	gensemconv "github.com/rknightion/cf2otel/internal/telemetry/semconv"
+)
 
-	AttrFirewallBotScoreBucket       = "cloudflare.firewall.bot_score_bucket"
-	AttrFirewallBotScoreSource       = "cloudflare.firewall.bot_score_source"
-	AttrFirewallZone                 = "cloudflare.firewall.zone"
-	AttrFirewallAction               = "cloudflare.firewall.action"
-	AttrFirewallSource               = "cloudflare.firewall.source"
-	AttrFirewallKind                 = "cloudflare.firewall.kind"
-	AttrFirewallClientIP             = "cloudflare.firewall.client.ip"
-	AttrFirewallCountry              = "cloudflare.firewall.client.country"
-	AttrFirewallASN                  = "cloudflare.firewall.client.asn"
-	AttrFirewallASNDescription       = "cloudflare.firewall.client.asn_description"
-	AttrFirewallHost                 = "cloudflare.firewall.host"
-	AttrFirewallMethod               = "cloudflare.firewall.method"
-	AttrFirewallPath                 = "cloudflare.firewall.path"
-	AttrFirewallQuery                = "cloudflare.firewall.query"
-	AttrFirewallProtocol             = "cloudflare.firewall.protocol"
-	AttrFirewallEdgeResponseStatus   = "cloudflare.firewall.edge_status_code"
-	AttrFirewallOriginResponseStatus = "cloudflare.firewall.origin_status_code"
-	AttrFirewallAttackScoreClass     = "cloudflare.firewall.waf_attack_score_class"
-	AttrFirewallRuleID               = "cloudflare.firewall.rule_id"
-	AttrFirewallRulesetID            = "cloudflare.firewall.ruleset_id"
-	AttrFirewallRayID                = "cloudflare.firewall.ray_id"
-	AttrFirewallColo                 = "cloudflare.firewall.colo"
-	AttrFirewallUserAgent            = "cloudflare.firewall.user_agent"
-	AttrFirewallRuleDescription      = "cloudflare.firewall.rule_description"
+const (
+	EventFirewallEvent   = gensemconv.CloudflareFirewallEventEvent
+	MetricFirewallEvents = gensemconv.CloudflareFirewallEventsName
+
+	AttrFirewallBotScoreBucket       = string(gensemconv.CloudflareFirewallBotScoreBucketKey)
+	AttrFirewallBotScoreSource       = string(gensemconv.CloudflareFirewallBotScoreSourceKey)
+	AttrFirewallZone                 = string(gensemconv.CloudflareFirewallZoneKey)
+	AttrFirewallAction               = string(gensemconv.CloudflareFirewallActionKey)
+	AttrFirewallSource               = string(gensemconv.CloudflareFirewallSourceKey)
+	AttrFirewallKind                 = string(gensemconv.CloudflareFirewallKindKey)
+	AttrFirewallClientIP             = string(gensemconv.CloudflareFirewallClientIpKey)
+	AttrFirewallCountry              = string(gensemconv.CloudflareFirewallClientCountryKey)
+	AttrFirewallASN                  = string(gensemconv.CloudflareFirewallClientAsnKey)
+	AttrFirewallASNDescription       = string(gensemconv.CloudflareFirewallClientAsnDescriptionKey)
+	AttrFirewallHost                 = string(gensemconv.CloudflareFirewallHostKey)
+	AttrFirewallMethod               = string(gensemconv.CloudflareFirewallMethodKey)
+	AttrFirewallPath                 = string(gensemconv.CloudflareFirewallPathKey)
+	AttrFirewallQuery                = string(gensemconv.CloudflareFirewallQueryKey)
+	AttrFirewallProtocol             = string(gensemconv.CloudflareFirewallProtocolKey)
+	AttrFirewallEdgeResponseStatus   = string(gensemconv.CloudflareFirewallEdgeStatusCodeKey)
+	AttrFirewallOriginResponseStatus = string(gensemconv.CloudflareFirewallOriginStatusCodeKey)
+	AttrFirewallAttackScoreClass     = string(gensemconv.CloudflareFirewallWafAttackScoreClassKey)
+	AttrFirewallRuleID               = string(gensemconv.CloudflareFirewallRuleIDKey)
+	AttrFirewallRulesetID            = string(gensemconv.CloudflareFirewallRulesetIDKey)
+	AttrFirewallRayID                = string(gensemconv.CloudflareFirewallRayIDKey)
+	AttrFirewallColo                 = string(gensemconv.CloudflareFirewallColoKey)
+	AttrFirewallUserAgent            = string(gensemconv.CloudflareFirewallUserAgentKey)
+	AttrFirewallRuleDescription      = string(gensemconv.CloudflareFirewallRuleDescriptionKey)
 )

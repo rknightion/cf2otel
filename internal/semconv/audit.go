@@ -1,25 +1,29 @@
 package semconv
 
+import (
+	gensemconv "github.com/rknightion/cf2otel/internal/telemetry/semconv"
+)
+
 const (
-	EventAuditEvent            = "cloudflare.audit.event"
-	MetricAuditEvents          = "cloudflare.audit.events"
-	AttrAuditID                = "cloudflare.audit.id"
-	AttrAuditActorID           = "cloudflare.audit.actor.id"
-	AttrAuditActorEmail        = "cloudflare.audit.actor.email"
-	AttrAuditActorIP           = "cloudflare.audit.actor.ip"
-	AttrAuditActorTokenID      = "cloudflare.audit.actor.token.id"
-	AttrAuditActorTokenName    = "cloudflare.audit.actor.token.name"
-	AttrAuditActorType         = "cloudflare.audit.actor.type"
-	AttrAuditActionType        = "cloudflare.audit.action.type"
-	AttrAuditActionTime        = "cloudflare.audit.action.time"
-	AttrAuditActionDescription = "cloudflare.audit.action.description"
-	AttrAuditActionResult      = "cloudflare.audit.action.result"
-	AttrAuditResourceType      = "cloudflare.audit.resource.type"
-	AttrAuditResourceID        = "cloudflare.audit.resource.id"
-	AttrAuditResourceProduct   = "cloudflare.audit.resource.product"
-	AttrAuditRayID             = "cloudflare.audit.raw.ray_id"
-	AttrAuditMethod            = "cloudflare.audit.raw.method"
-	AttrAuditStatusCode        = "cloudflare.audit.raw.status_code"
-	AttrAuditURI               = "cloudflare.audit.raw.uri"
-	AttrAuditUserAgent         = "cloudflare.audit.raw.user_agent"
+	EventAuditEvent            = gensemconv.CloudflareAuditEventEvent
+	MetricAuditEvents          = gensemconv.CloudflareAuditEventsName
+	AttrAuditID                = string(gensemconv.CloudflareAuditIDKey)
+	AttrAuditActorID           = string(gensemconv.CloudflareAuditActorIDKey)
+	AttrAuditActorEmail        = string(gensemconv.CloudflareAuditActorEmailKey)
+	AttrAuditActorIP           = string(gensemconv.CloudflareAuditActorIpKey)
+	AttrAuditActorTokenID      = string(gensemconv.CloudflareAuditActorTokenIDKey)
+	AttrAuditActorTokenName    = string(gensemconv.CloudflareAuditActorTokenNameKey)
+	AttrAuditActorType         = string(gensemconv.CloudflareAuditActorTypeKey)
+	AttrAuditActionType        = string(gensemconv.CloudflareAuditActionTypeKey)
+	AttrAuditActionTime        = string(gensemconv.CloudflareAuditActionTimeKey)
+	AttrAuditActionDescription = string(gensemconv.CloudflareAuditActionDescriptionKey)
+	AttrAuditActionResult      = string(gensemconv.CloudflareAuditActionResultKey)
+	AttrAuditResourceType      = string(gensemconv.CloudflareAuditResourceTypeKey)
+	AttrAuditResourceID        = string(gensemconv.CloudflareAuditResourceIDKey)
+	AttrAuditResourceProduct   = string(gensemconv.CloudflareAuditResourceProductKey)
+	AttrAuditRayID             = string(gensemconv.CloudflareAuditRawRayIDKey)
+	AttrAuditMethod            = string(gensemconv.CloudflareAuditRawMethodKey)
+	AttrAuditStatusCode        = string(gensemconv.CloudflareAuditRawStatusCodeKey)
+	AttrAuditURI               = string(gensemconv.CloudflareAuditRawUriKey)
+	AttrAuditUserAgent         = string(gensemconv.CloudflareAuditRawUserAgentKey)
 )

@@ -1,18 +1,22 @@
 package semconv
 
+import (
+	gensemconv "github.com/rknightion/cf2otel/internal/telemetry/semconv"
+)
+
 const (
 	CollectorNameStatuspageComponents = "statuspage.components"
 	CollectorNameStatuspageIncidents  = "statuspage.incidents"
-	MetricStatusComponentStatus       = "cloudflare.status.component.status"
-	AttrStatusComponentName           = "cloudflare.status.component.name"
-	AttrStatusComponentType           = "cloudflare.status.component.type"
-	EventStatusIncidentUpdate         = "cloudflare.status.incident.update"
-	AttrStatusIncidentID              = "cloudflare.status.incident.id"
-	AttrStatusIncidentName            = "cloudflare.status.incident.name"
-	AttrStatusIncidentStatus          = "cloudflare.status.incident.status"
-	AttrStatusIncidentImpact          = "cloudflare.status.incident.impact"
-	AttrStatusUpdateID                = "cloudflare.status.update.id"
-	AttrStatusUpdateStatus            = "cloudflare.status.update.status"
+	MetricStatusComponentStatus       = gensemconv.CloudflareStatusComponentStatusName
+	AttrStatusComponentName           = string(gensemconv.CloudflareStatusComponentNameKey)
+	AttrStatusComponentType           = string(gensemconv.CloudflareStatusComponentTypeKey)
+	EventStatusIncidentUpdate         = gensemconv.CloudflareStatusIncidentUpdateEvent
+	AttrStatusIncidentID              = string(gensemconv.CloudflareStatusIncidentIDKey)
+	AttrStatusIncidentName            = string(gensemconv.CloudflareStatusIncidentNameKey)
+	AttrStatusIncidentStatus          = string(gensemconv.CloudflareStatusIncidentStatusKey)
+	AttrStatusIncidentImpact          = string(gensemconv.CloudflareStatusIncidentImpactKey)
+	AttrStatusUpdateID                = string(gensemconv.CloudflareStatusUpdateIDKey)
+	AttrStatusUpdateStatus            = string(gensemconv.CloudflareStatusUpdateStatusKey)
 	// AttrStatusUpdateTruncated is a string enum ("true"/"false"), not a boolean.
-	AttrStatusUpdateTruncated = "cloudflare.status.update.truncated"
+	AttrStatusUpdateTruncated = string(gensemconv.CloudflareStatusUpdateTruncatedKey)
 )

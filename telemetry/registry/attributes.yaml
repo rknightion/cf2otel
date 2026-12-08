@@ -1,0 +1,1459 @@
+groups:
+  - id: registry.cf2otel
+    type: attribute_group
+    brief: "Attributes emitted in registry.cf2otel."
+    attributes:
+      - id: cf2otel.api.method
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cf2otel.api.method`."
+        examples: ["GET"]
+      - id: cf2otel.build.commit
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cf2otel.build.commit`."
+        examples: ["0.1.0"]
+      - id: cf2otel.build.version
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cf2otel.build.version`."
+        examples: ["0.1.0"]
+      - id: cf2otel.collector
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cf2otel.collector`."
+        examples: ["http.requests"]
+      - id: cf2otel.collector.name
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cf2otel.collector.name`."
+        examples: ["http.requests"]
+      - id: cf2otel.commit
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cf2otel.commit`."
+        examples: ["0.1.0"]
+      - id: cf2otel.error.class
+        type:
+          members:
+            - id: unentitled
+              value: "unentitled"
+              brief: "Account or zone lacks the required API entitlement."
+              stability: development
+            - id: rate_limited
+              value: "rate_limited"
+              brief: "Upstream HTTP 429 rate limit or GraphQL budget limit."
+              stability: development
+            - id: auth
+              value: "auth"
+              brief: "Upstream HTTP 401 or 403 authentication failure."
+              stability: development
+            - id: timeout
+              value: "timeout"
+              brief: "Request timeout or context deadline exceeded."
+              stability: development
+            - id: schema
+              value: "schema"
+              brief: "Upstream API field limit or JSON schema decoding error."
+              stability: development
+            - id: other
+              value: "other"
+              brief: "Other transport or HTTP error."
+              stability: development
+        stability: development
+        brief: "Telemetry attribute `cf2otel.error.class`."
+      - id: cf2otel.export.signal
+        type:
+          members:
+            - id: metrics
+              value: "metrics"
+              brief: "Metrics export pipeline."
+              stability: development
+            - id: logs
+              value: "logs"
+              brief: "Logs export pipeline."
+              stability: development
+            - id: traces
+              value: "traces"
+              brief: "Traces export pipeline."
+              stability: development
+            - id: windows
+              value: "windows"
+              brief: "Committed collector windows."
+              stability: development
+            - id: spans
+              value: "spans"
+              brief: "Committed spans."
+              stability: development
+        stability: development
+        brief: "Telemetry attribute `cf2otel.export.signal`."
+      - id: cf2otel.identity.outcome
+        type:
+          members:
+            - id: matched
+              value: "matched"
+              brief: "Request matched a single Access login."
+              stability: development
+            - id: unmatched
+              value: "unmatched"
+              brief: "Request matched no Access login."
+              stability: development
+            - id: ambiguous
+              value: "ambiguous"
+              brief: "Request matched multiple Access logins."
+              stability: development
+        stability: development
+        brief: "Telemetry attribute `cf2otel.identity.outcome`."
+      - id: cf2otel.instrument
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cf2otel.instrument`."
+        examples: ["example-instrument"]
+      - id: cf2otel.poll.outcome
+        type:
+          members:
+            - id: ok
+              value: "ok"
+              brief: "Poll completed successfully."
+              stability: development
+            - id: error
+              value: "error"
+              brief: "Poll failed."
+              stability: development
+        stability: development
+        brief: "Telemetry attribute `cf2otel.poll.outcome`."
+      - id: cf2otel.poll.phase
+        type:
+          members:
+            - id: collect
+              value: "collect"
+              brief: "Collector fetch and buffering phase."
+              stability: development
+            - id: commit_lock
+              value: "commit_lock"
+              brief: "Waiting for the global commit lock."
+              stability: development
+            - id: commit
+              value: "commit"
+              brief: "Flushing buffered telemetry and persisting checkpoint."
+              stability: development
+        stability: development
+        brief: "Telemetry attribute `cf2otel.poll.phase`."
+      - id: cf2otel.status_class
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cf2otel.status_class`."
+        examples: ["2xx"]
+      - id: cf2otel.version
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cf2otel.version`."
+        examples: ["0.1.0"]
+      - id: cf2otel.window.floor
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cf2otel.window.floor`."
+        examples: ["example-floor"]
+      - id: cf2otel.window.from
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cf2otel.window.from`."
+        examples: ["example-from"]
+      - id: cf2otel.window.gap_seconds
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cf2otel.window.gap_seconds`."
+        examples: ["125"]
+      - id: cf2otel.zone.reason
+        type:
+          members:
+            - id: include
+              value: "include"
+              brief: "Removed by zone include filter."
+              stability: development
+            - id: exclude
+              value: "exclude"
+              brief: "Removed by zone exclude filter."
+              stability: development
+            - id: unentitled
+              value: "unentitled"
+              brief: "Skipped because zone lacks required entitlement."
+              stability: development
+            - id: no_account
+              value: "no_account"
+              brief: "Skipped because zone has no configured account."
+              stability: development
+            - id: other
+              value: "other"
+              brief: "Filtered or skipped for another reason."
+              stability: development
+        stability: development
+        brief: "Telemetry attribute `cf2otel.zone.reason`."
+      - id: cloudflare.statistic
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.statistic`."
+        examples: ["p50"]
+      - id: event_name
+        type: string
+        stability: development
+        brief: "Telemetry attribute `event_name`."
+        examples: ["cf2otel.poll.completed"]
+      - id: outcome
+        type: string
+        stability: development
+        brief: "Telemetry attribute `outcome`."
+        examples: ["retry"]
+  - id: registry.cf2otel.access
+    type: attribute_group
+    brief: "Attributes emitted in registry.cf2otel.access."
+    attributes:
+      - id: cloudflare.access.action
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.action`."
+        examples: ["example-action"]
+      - id: cloudflare.access.allowed
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.allowed`."
+        examples: ["true"]
+      - id: cloudflare.access.app
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.app`."
+        examples: ["example-app"]
+      - id: cloudflare.access.app.id
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.app.id`."
+        examples: ["example-id"]
+      - id: cloudflare.access.app.type
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.app.type`."
+        examples: ["example-type"]
+      - id: cloudflare.access.connection
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.connection`."
+        examples: ["example-connection"]
+      - id: cloudflare.access.country
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.country`."
+        examples: ["GB"]
+      - id: cloudflare.access.host
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.host`."
+        examples: ["example-host"]
+      - id: cloudflare.access.identity.inferred
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.identity.inferred`."
+        examples: ["true"]
+      - id: cloudflare.access.identity.login_ray_id
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.identity.login_ray_id`."
+        examples: ["opaque-ray-id"]
+      - id: cloudflare.access.identity_provider
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.identity_provider`."
+        examples: ["example-id"]
+      - id: cloudflare.access.login_type
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.login_type`."
+        examples: ["example-login_type"]
+      - id: cloudflare.access.path
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.path`."
+        examples: ["/api/v1/example"]
+      - id: cloudflare.access.ray_id
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.ray_id`."
+        examples: ["opaque-ray-id"]
+      - id: cloudflare.access.scim.idp_id
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.scim.idp_id`."
+        examples: ["example-id"]
+      - id: cloudflare.access.scim.method
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.scim.method`."
+        examples: ["GET"]
+      - id: cloudflare.access.scim.resource_id
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.scim.resource_id`."
+        examples: ["example-id"]
+      - id: cloudflare.access.scim.resource_type
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.scim.resource_type`."
+        examples: ["example-resource_type"]
+      - id: cloudflare.access.scim.status
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.scim.status`."
+        examples: ["example-status"]
+      - id: cloudflare.access.scim.user_email
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.scim.user_email`."
+        examples: ["opaque-email-identifier"]
+      - id: cloudflare.access.seat.type
+        type:
+          members:
+            - id: access
+              value: "access"
+              brief: "Cloudflare Access seat."
+              stability: development
+            - id: gateway
+              value: "gateway"
+              brief: "Cloudflare Gateway seat."
+              stability: development
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.seat.type`."
+      - id: cloudflare.access.service_token
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.service_token`."
+        examples: ["example-service_token"]
+      - id: cloudflare.access.user.email
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.user.email`."
+        examples: ["opaque-email-identifier"]
+      - id: cloudflare.access.user.id
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.user.id`."
+        examples: ["example-id"]
+      - id: cloudflare.access.user.ip_address
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.access.user.ip_address`."
+        examples: ["opaque-ip-address"]
+  - id: registry.cf2otel.audit
+    type: attribute_group
+    brief: "Attributes emitted in registry.cf2otel.audit."
+    attributes:
+      - id: cloudflare.audit.action.description
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.audit.action.description`."
+        examples: ["example-description"]
+      - id: cloudflare.audit.action.result
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.audit.action.result`."
+        examples: ["example-result"]
+      - id: cloudflare.audit.action.time
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.audit.action.time`."
+        examples: ["example-time"]
+      - id: cloudflare.audit.action.type
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.audit.action.type`."
+        examples: ["example-type"]
+      - id: cloudflare.audit.actor.email
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.audit.actor.email`."
+        examples: ["opaque-email-identifier"]
+      - id: cloudflare.audit.actor.id
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.audit.actor.id`."
+        examples: ["example-id"]
+      - id: cloudflare.audit.actor.ip
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.audit.actor.ip`."
+        examples: ["opaque-ip-address"]
+      - id: cloudflare.audit.actor.token.id
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.audit.actor.token.id`."
+        examples: ["example-id"]
+      - id: cloudflare.audit.actor.token.name
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.audit.actor.token.name`."
+        examples: ["example-name"]
+      - id: cloudflare.audit.actor.type
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.audit.actor.type`."
+        examples: ["example-type"]
+      - id: cloudflare.audit.id
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.audit.id`."
+        examples: ["example-id"]
+      - id: cloudflare.audit.raw.method
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.audit.raw.method`."
+        examples: ["GET"]
+      - id: cloudflare.audit.raw.ray_id
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.audit.raw.ray_id`."
+        examples: ["opaque-ray-id"]
+      - id: cloudflare.audit.raw.status_code
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.audit.raw.status_code`."
+        examples: ["200"]
+      - id: cloudflare.audit.raw.uri
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.audit.raw.uri`."
+        examples: ["example-uri"]
+      - id: cloudflare.audit.raw.user_agent
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.audit.raw.user_agent`."
+        examples: ["example-agent/1.0"]
+      - id: cloudflare.audit.resource.id
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.audit.resource.id`."
+        examples: ["example-id"]
+      - id: cloudflare.audit.resource.product
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.audit.resource.product`."
+        examples: ["example-product"]
+      - id: cloudflare.audit.resource.type
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.audit.resource.type`."
+        examples: ["example-type"]
+  - id: registry.cf2otel.certs
+    type: attribute_group
+    brief: "Attributes emitted in registry.cf2otel.certs."
+    attributes:
+      - id: cloudflare.certificate.authority
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.certificate.authority`."
+        examples: ["example-authority"]
+      - id: cloudflare.certificate.pack_id
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.certificate.pack_id`."
+        examples: ["example-id"]
+      - id: cloudflare.certificate.status
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.certificate.status`."
+        examples: ["example-status"]
+      - id: cloudflare.certificate.type
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.certificate.type`."
+        examples: ["example-type"]
+      - id: cloudflare.certificate.zone
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.certificate.zone`."
+        examples: ["example-zone"]
+  - id: registry.cf2otel.dex
+    type: attribute_group
+    brief: "Attributes emitted in registry.cf2otel.dex."
+    attributes:
+      - id: cloudflare.dex.test.kind
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.dex.test.kind`."
+        examples: ["example-kind"]
+      - id: cloudflare.dex.test.name
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.dex.test.name`."
+        examples: ["example-name"]
+  - id: registry.cf2otel.dns
+    type: attribute_group
+    brief: "Attributes emitted in registry.cf2otel.dns."
+    attributes:
+      - id: cloudflare.dns.colo
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.dns.colo`."
+        examples: ["LHR"]
+      - id: cloudflare.dns.destination.ip
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.dns.destination.ip`."
+        examples: ["opaque-ip-address"]
+      - id: cloudflare.dns.ip.version
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.dns.ip.version`."
+        examples: ["0.1.0"]
+      - id: cloudflare.dns.protocol
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.dns.protocol`."
+        examples: ["HTTP/2"]
+      - id: cloudflare.dns.query.name
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.dns.query.name`."
+        examples: ["page=1"]
+      - id: cloudflare.dns.query.size
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.dns.query.size`."
+        examples: ["page=1"]
+      - id: cloudflare.dns.query.type
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.dns.query.type`."
+        examples: ["page=1"]
+      - id: cloudflare.dns.response.cached
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.dns.response.cached`."
+        examples: ["true"]
+      - id: cloudflare.dns.response.code
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.dns.response.code`."
+        examples: ["example-code"]
+      - id: cloudflare.dns.response.size
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.dns.response.size`."
+        examples: ["42"]
+      - id: cloudflare.dns.response.stale
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.dns.response.stale`."
+        examples: ["true"]
+      - id: cloudflare.dns.sample.interval
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.dns.sample.interval`."
+        examples: ["42"]
+      - id: cloudflare.dns.source.ip
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.dns.source.ip`."
+        examples: ["opaque-ip-address"]
+      - id: cloudflare.dns.upstream.ip
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.dns.upstream.ip`."
+        examples: ["opaque-ip-address"]
+      - id: cloudflare.dns.zone
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.dns.zone`."
+        examples: ["example-zone"]
+  - id: registry.cf2otel.firewall
+    type: attribute_group
+    brief: "Attributes emitted in registry.cf2otel.firewall."
+    attributes:
+      - id: cloudflare.firewall.action
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.firewall.action`."
+        examples: ["example-action"]
+      - id: cloudflare.firewall.bot_score_bucket
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.firewall.bot_score_bucket`."
+        examples: ["example-bot_score_bucket"]
+      - id: cloudflare.firewall.bot_score_source
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.firewall.bot_score_source`."
+        examples: ["example-bot_score_source"]
+      - id: cloudflare.firewall.client.asn
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.firewall.client.asn`."
+        examples: ["13335"]
+      - id: cloudflare.firewall.client.asn_description
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.firewall.client.asn_description`."
+        examples: ["example-network"]
+      - id: cloudflare.firewall.client.country
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.firewall.client.country`."
+        examples: ["GB"]
+      - id: cloudflare.firewall.client.ip
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.firewall.client.ip`."
+        examples: ["opaque-ip-address"]
+      - id: cloudflare.firewall.colo
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.firewall.colo`."
+        examples: ["LHR"]
+      - id: cloudflare.firewall.edge_status_code
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.firewall.edge_status_code`."
+        examples: ["200"]
+      - id: cloudflare.firewall.host
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.firewall.host`."
+        examples: ["example-host"]
+      - id: cloudflare.firewall.kind
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.firewall.kind`."
+        examples: ["example-kind"]
+      - id: cloudflare.firewall.method
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.firewall.method`."
+        examples: ["GET"]
+      - id: cloudflare.firewall.origin_status_code
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.firewall.origin_status_code`."
+        examples: ["200"]
+      - id: cloudflare.firewall.path
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.firewall.path`."
+        examples: ["/api/v1/example"]
+      - id: cloudflare.firewall.protocol
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.firewall.protocol`."
+        examples: ["HTTP/2"]
+      - id: cloudflare.firewall.query
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.firewall.query`."
+        examples: ["page=1"]
+      - id: cloudflare.firewall.ray_id
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.firewall.ray_id`."
+        examples: ["opaque-ray-id"]
+      - id: cloudflare.firewall.rule_description
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.firewall.rule_description`."
+        examples: ["example-rule_description"]
+      - id: cloudflare.firewall.rule_id
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.firewall.rule_id`."
+        examples: ["example-id"]
+      - id: cloudflare.firewall.ruleset_id
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.firewall.ruleset_id`."
+        examples: ["example-id"]
+      - id: cloudflare.firewall.source
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.firewall.source`."
+        examples: ["example-source"]
+      - id: cloudflare.firewall.user_agent
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.firewall.user_agent`."
+        examples: ["example-agent/1.0"]
+      - id: cloudflare.firewall.waf_attack_score_class
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.firewall.waf_attack_score_class`."
+        examples: ["example-waf_attack_score_class"]
+      - id: cloudflare.firewall.zone
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.firewall.zone`."
+        examples: ["example-zone"]
+  - id: registry.cf2otel.gateway
+    type: attribute_group
+    brief: "Attributes emitted in registry.cf2otel.gateway."
+    attributes:
+      - id: cloudflare.gateway.dns.country
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.gateway.dns.country`."
+        examples: ["GB"]
+      - id: cloudflare.gateway.dns.decision
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.gateway.dns.decision`."
+        examples: ["example-decision"]
+      - id: cloudflare.gateway.dns.query.type
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.gateway.dns.query.type`."
+        examples: ["page=1"]
+  - id: registry.cf2otel.genai
+    type: attribute_group
+    brief: "Attributes emitted in registry.cf2otel.genai."
+    attributes:
+      - id: cloudflare.ai_gateway.authentication.present
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.authentication.present`."
+        examples: ["true"]
+      - id: cloudflare.ai_gateway.body.side
+        type:
+          members:
+            - id: request
+              value: "request"
+              brief: "Request body."
+              stability: development
+            - id: response
+              value: "response"
+              brief: "Response body."
+              stability: development
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.body.side`."
+      - id: cloudflare.ai_gateway.byok
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.byok`."
+        examples: ["true"]
+      - id: cloudflare.ai_gateway.cached
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.cached`."
+        examples: ["true"]
+      - id: cloudflare.ai_gateway.content.length
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.content.length`."
+        examples: ["42"]
+      - id: cloudflare.ai_gateway.content.side
+        type:
+          members:
+            - id: request
+              value: "request"
+              brief: "Request content."
+              stability: development
+            - id: response
+              value: "response"
+              brief: "Response content."
+              stability: development
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.content.side`."
+      - id: cloudflare.ai_gateway.cost
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.cost`."
+        examples: ["42"]
+      - id: cloudflare.ai_gateway.created_at
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.created_at`."
+        examples: ["example-created_at"]
+      - id: cloudflare.ai_gateway.custom_cost
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.custom_cost`."
+        examples: ["42"]
+      - id: cloudflare.ai_gateway.dlp.action
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.dlp.action`."
+        examples: ["example-action"]
+      - id: cloudflare.ai_gateway.dlp.direction
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.dlp.direction`."
+        examples: ["example-direction"]
+      - id: cloudflare.ai_gateway.dlp.policy.id
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.dlp.policy.id`."
+        examples: ["example-id"]
+      - id: cloudflare.ai_gateway.dlp.profile.id
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.dlp.profile.id`."
+        examples: ["example-id"]
+      - id: cloudflare.ai_gateway.dlp.profiles
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.dlp.profiles`."
+        examples: ["example-profiles"]
+      - id: cloudflare.ai_gateway.duration_ms
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.duration_ms`."
+        examples: ["125"]
+      - id: cloudflare.ai_gateway.event.id
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.event.id`."
+        examples: ["example-id"]
+      - id: cloudflare.ai_gateway.feedback
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.feedback`."
+        examples: ["example-feedback"]
+      - id: cloudflare.ai_gateway.gateway.name
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.gateway.name`."
+        examples: ["example-name"]
+      - id: cloudflare.ai_gateway.guardrails
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.guardrails`."
+        examples: ["example-guardrails"]
+      - id: cloudflare.ai_gateway.location.colo
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.location.colo`."
+        examples: ["LHR"]
+      - id: cloudflare.ai_gateway.location.region
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.location.region`."
+        examples: ["WNAM"]
+      - id: cloudflare.ai_gateway.log.id
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.log.id`."
+        examples: ["example-id"]
+      - id: cloudflare.ai_gateway.metadata
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.metadata`."
+        examples: ["example-metadata"]
+      - id: cloudflare.ai_gateway.model.type
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.model.type`."
+        examples: ["example-type"]
+      - id: cloudflare.ai_gateway.operation
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.operation`."
+        examples: ["example-operation"]
+      - id: cloudflare.ai_gateway.path
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.path`."
+        examples: ["/api/v1/example"]
+      - id: cloudflare.ai_gateway.prompts
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.prompts`."
+        examples: ["example-prompts"]
+      - id: cloudflare.ai_gateway.provider
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.provider`."
+        examples: ["example-id"]
+      - id: cloudflare.ai_gateway.request.body
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.request.body`."
+        examples: ["example-body"]
+      - id: cloudflare.ai_gateway.request.body_non_json
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.request.body_non_json`."
+        examples: ["true"]
+      - id: cloudflare.ai_gateway.request.body_truncated
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.request.body_truncated`."
+        examples: ["true"]
+      - id: cloudflare.ai_gateway.request.body_unavailable
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.request.body_unavailable`."
+        examples: ["true"]
+      - id: cloudflare.ai_gateway.request.content_type
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.request.content_type`."
+        examples: ["example-content_type"]
+      - id: cloudflare.ai_gateway.request.head
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.request.head`."
+        examples: ["example-head"]
+      - id: cloudflare.ai_gateway.request.head_complete
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.request.head_complete`."
+        examples: ["true"]
+      - id: cloudflare.ai_gateway.request.size
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.request.size`."
+        examples: ["42"]
+      - id: cloudflare.ai_gateway.request.type
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.request.type`."
+        examples: ["example-type"]
+      - id: cloudflare.ai_gateway.response.body
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.response.body`."
+        examples: ["example-body"]
+      - id: cloudflare.ai_gateway.response.body_non_json
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.response.body_non_json`."
+        examples: ["true"]
+      - id: cloudflare.ai_gateway.response.body_truncated
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.response.body_truncated`."
+        examples: ["true"]
+      - id: cloudflare.ai_gateway.response.body_unavailable
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.response.body_unavailable`."
+        examples: ["true"]
+      - id: cloudflare.ai_gateway.response.head
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.response.head`."
+        examples: ["example-head"]
+      - id: cloudflare.ai_gateway.response.head_complete
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.response.head_complete`."
+        examples: ["true"]
+      - id: cloudflare.ai_gateway.response.size
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.response.size`."
+        examples: ["42"]
+      - id: cloudflare.ai_gateway.score
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.score`."
+        examples: ["example-score"]
+      - id: cloudflare.ai_gateway.status_code
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.status_code`."
+        examples: ["200"]
+      - id: cloudflare.ai_gateway.step
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.step`."
+        examples: ["example-step"]
+      - id: cloudflare.ai_gateway.success
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.success`."
+        examples: ["true"]
+      - id: cloudflare.ai_gateway.timings.latency_ms
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.timings.latency_ms`."
+        examples: ["125"]
+      - id: cloudflare.ai_gateway.timings.total_ms
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.timings.total_ms`."
+        examples: ["125"]
+      - id: cloudflare.ai_gateway.usage.total_tokens
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.usage.total_tokens`."
+        examples: ["42"]
+      - id: cloudflare.ai_gateway.usage_source
+        type:
+          members:
+            - id: response_body
+              value: "response_body"
+              brief: "Token usage extracted from captured response body JSON."
+              stability: development
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.usage_source`."
+      - id: cloudflare.ai_gateway.user_agent
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.user_agent`."
+        examples: ["example-agent/1.0"]
+      - id: cloudflare.ai_gateway.wholesale
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.ai_gateway.wholesale`."
+        examples: ["true"]
+      - id: gen_ai.input.messages
+        type: string
+        stability: development
+        brief: "Telemetry attribute `gen_ai.input.messages`."
+        examples: ["example-messages"]
+      - id: gen_ai.operation.name
+        type: string
+        stability: development
+        brief: "Telemetry attribute `gen_ai.operation.name`."
+        examples: ["example-name"]
+      - id: gen_ai.output.messages
+        type: string
+        stability: development
+        brief: "Telemetry attribute `gen_ai.output.messages`."
+        examples: ["example-messages"]
+      - id: gen_ai.provider.name
+        type: string
+        stability: development
+        brief: "Telemetry attribute `gen_ai.provider.name`."
+        examples: ["example-id"]
+      - id: gen_ai.request.model
+        type: string
+        stability: development
+        brief: "Telemetry attribute `gen_ai.request.model`."
+        examples: ["example-model"]
+      - id: gen_ai.usage.cache_read.input_tokens
+        type: string
+        stability: development
+        brief: "Telemetry attribute `gen_ai.usage.cache_read.input_tokens`."
+        examples: ["42"]
+      - id: gen_ai.usage.cost
+        type: string
+        stability: development
+        brief: "Telemetry attribute `gen_ai.usage.cost`."
+        examples: ["42"]
+      - id: gen_ai.usage.input_tokens
+        type: string
+        stability: development
+        brief: "Telemetry attribute `gen_ai.usage.input_tokens`."
+        examples: ["42"]
+      - id: gen_ai.usage.output_tokens
+        type: string
+        stability: development
+        brief: "Telemetry attribute `gen_ai.usage.output_tokens`."
+        examples: ["42"]
+      - id: gen_ai.usage.reasoning.output_tokens
+        type: string
+        stability: development
+        brief: "Telemetry attribute `gen_ai.usage.reasoning.output_tokens`."
+        examples: ["42"]
+  - id: registry.cf2otel.health_check
+    type: attribute_group
+    brief: "Attributes emitted in registry.cf2otel.health_check."
+    attributes:
+      - id: cloudflare.health_check.failure_reason
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.health_check.failure_reason`."
+        examples: ["example-failure_reason"]
+      - id: cloudflare.health_check.origin
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.health_check.origin`."
+        examples: ["example-origin"]
+      - id: cloudflare.health_check.status
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.health_check.status`."
+        examples: ["example-status"]
+      - id: cloudflare.health_check.zone
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.health_check.zone`."
+        examples: ["example-zone"]
+  - id: registry.cf2otel.http
+    type: attribute_group
+    brief: "Attributes emitted in registry.cf2otel.http."
+    attributes:
+      - id: cloudflare.http.breakdown.remainder
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.http.breakdown.remainder`."
+        examples: ["true"]
+      - id: cloudflare.http.cache_status
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.http.cache_status`."
+        examples: ["example-cache_status"]
+      - id: cloudflare.http.client.asn
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.http.client.asn`."
+        examples: ["13335"]
+      - id: cloudflare.http.client.asn_description
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.http.client.asn_description`."
+        examples: ["example-network"]
+      - id: cloudflare.http.client.country
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.http.client.country`."
+        examples: ["GB"]
+      - id: cloudflare.http.client_ip
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.http.client_ip`."
+        examples: ["opaque-ip-address"]
+      - id: cloudflare.http.colo
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.http.colo`."
+        examples: ["LHR"]
+      - id: cloudflare.http.content_type
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.http.content_type`."
+        examples: ["example-content_type"]
+      - id: cloudflare.http.host
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.http.host`."
+        examples: ["example-host"]
+      - id: cloudflare.http.method
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.http.method`."
+        examples: ["GET"]
+      - id: cloudflare.http.origin_status_code
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.http.origin_status_code`."
+        examples: ["200"]
+      - id: cloudflare.http.path
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.http.path`."
+        examples: ["/api/v1/example"]
+      - id: cloudflare.http.protocol
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.http.protocol`."
+        examples: ["HTTP/2"]
+      - id: cloudflare.http.query
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.http.query`."
+        examples: ["page=1"]
+      - id: cloudflare.http.ray_id
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.http.ray_id`."
+        examples: ["opaque-ray-id"]
+      - id: cloudflare.http.route.name
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.http.route.name`."
+        examples: ["example-name"]
+      - id: cloudflare.http.security_action
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.http.security_action`."
+        examples: ["example-security_action"]
+      - id: cloudflare.http.status_class
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.http.status_class`."
+        examples: ["2xx"]
+      - id: cloudflare.http.status_code
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.http.status_code`."
+        examples: ["200"]
+      - id: cloudflare.http.tls.protocol
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.http.tls.protocol`."
+        examples: ["HTTP/2"]
+      - id: cloudflare.http.user_agent
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.http.user_agent`."
+        examples: ["example-agent/1.0"]
+      - id: cloudflare.http.zone
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.http.zone`."
+        examples: ["example-zone"]
+  - id: registry.cf2otel.loadbalancers
+    type: attribute_group
+    brief: "Attributes emitted in registry.cf2otel.loadbalancers."
+    attributes:
+      - id: cloudflare.loadbalancers.origin.name
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.loadbalancers.origin.name`."
+        examples: ["example-name"]
+      - id: cloudflare.loadbalancers.pool.name
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.loadbalancers.pool.name`."
+        examples: ["example-name"]
+      - id: cloudflare.loadbalancers.region
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.loadbalancers.region`."
+        examples: ["WNAM"]
+  - id: registry.cf2otel.platform
+    type: attribute_group
+    brief: "Attributes emitted in registry.cf2otel.platform."
+    attributes:
+      - id: cloudflare.d1.database_name
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.d1.database_name`."
+        examples: ["example-database_name"]
+      - id: cloudflare.durableobjects.namespace_name
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.durableobjects.namespace_name`."
+        examples: ["example-namespace_name"]
+      - id: cloudflare.kv.namespace_name
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.kv.namespace_name`."
+        examples: ["example-namespace_name"]
+      - id: cloudflare.logpush.destination_type
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.logpush.destination_type`."
+        examples: ["example-destination_type"]
+      - id: cloudflare.logpush.final_attempt
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.logpush.final_attempt`."
+        examples: ["true"]
+      - id: cloudflare.logpush.job_id
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.logpush.job_id`."
+        examples: ["example-id"]
+      - id: cloudflare.logpush.scope
+        type:
+          members:
+            - id: account
+              value: "account"
+              brief: "Account-scoped Logpush job."
+              stability: development
+            - id: zone
+              value: "zone"
+              brief: "Zone-scoped Logpush job."
+              stability: development
+        stability: development
+        brief: "Telemetry attribute `cloudflare.logpush.scope`."
+      - id: cloudflare.logpush.status_code
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.logpush.status_code`."
+        examples: ["200"]
+      - id: cloudflare.logpush.zone
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.logpush.zone`."
+        examples: ["example-zone"]
+      - id: cloudflare.queues.action_type
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.queues.action_type`."
+        examples: ["example-action_type"]
+      - id: cloudflare.queues.consumer_type
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.queues.consumer_type`."
+        examples: ["worker"]
+      - id: cloudflare.queues.outcome
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.queues.outcome`."
+        examples: ["example-outcome"]
+      - id: cloudflare.queues.queue_name
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.queues.queue_name`."
+        examples: ["example-queue_name"]
+      - id: cloudflare.r2.action_type
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.r2.action_type`."
+        examples: ["example-action_type"]
+      - id: cloudflare.r2.bucket_name
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.r2.bucket_name`."
+        examples: ["example-bucket_name"]
+      - id: cloudflare.r2.catalog.namespace_name
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.r2.catalog.namespace_name`."
+        examples: ["example-namespace_name"]
+      - id: cloudflare.r2sql.bucket_name
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.r2sql.bucket_name`."
+        examples: ["example-bucket_name"]
+      - id: cloudflare.workers.script_name
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.workers.script_name`."
+        examples: ["example-script_name"]
+      - id: cloudflare.workers.status
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.workers.status`."
+        examples: ["example-status"]
+  - id: registry.cf2otel.rum
+    type: attribute_group
+    brief: "Attributes emitted in registry.cf2otel.rum."
+    attributes:
+      - id: cloudflare.rum.country
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.rum.country`."
+        examples: ["GB"]
+      - id: cloudflare.rum.device_type
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.rum.device_type`."
+        examples: ["example-device_type"]
+      - id: cloudflare.rum.site_tag
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.rum.site_tag`."
+        examples: ["example-id"]
+  - id: registry.cf2otel.statuspage
+    type: attribute_group
+    brief: "Attributes emitted in registry.cf2otel.statuspage."
+    attributes:
+      - id: cloudflare.status.component.name
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.status.component.name`."
+        examples: ["example-name"]
+      - id: cloudflare.status.component.type
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.status.component.type`."
+        examples: ["example-type"]
+      - id: cloudflare.status.incident.id
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.status.incident.id`."
+        examples: ["example-id"]
+      - id: cloudflare.status.incident.impact
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.status.incident.impact`."
+        examples: ["example-id"]
+      - id: cloudflare.status.incident.name
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.status.incident.name`."
+        examples: ["example-id"]
+      - id: cloudflare.status.incident.status
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.status.incident.status`."
+        examples: ["example-id"]
+      - id: cloudflare.status.update.id
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.status.update.id`."
+        examples: ["example-id"]
+      - id: cloudflare.status.update.status
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.status.update.status`."
+        examples: ["example-status"]
+      - id: cloudflare.status.update.truncated
+        type:
+          members:
+            - id: "true"
+              value: "true"
+              brief: "Update body was truncated to fit byte cap."
+              stability: development
+            - id: "false"
+              value: "false"
+              brief: "Update body was not truncated."
+              stability: development
+        stability: development
+        brief: "Telemetry attribute `cloudflare.status.update.truncated`."
+  - id: registry.cf2otel.tunnel
+    type: attribute_group
+    brief: "Attributes emitted in registry.cf2otel.tunnel."
+    attributes:
+      - id: cloudflare.tunnel.colo
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.tunnel.colo`."
+        examples: ["LHR"]
+      - id: cloudflare.tunnel.connector.version
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.tunnel.connector.version`."
+        examples: ["0.1.0"]
+      - id: cloudflare.tunnel.id
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.tunnel.id`."
+        examples: ["example-id"]
+      - id: cloudflare.tunnel.name
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.tunnel.name`."
+        examples: ["example-name"]
+      - id: cloudflare.tunnel.previous_status
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.tunnel.previous_status`."
+        examples: ["example-previous_status"]
+      - id: cloudflare.tunnel.status
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.tunnel.status`."
+        examples: ["example-status"]
+  - id: registry.cf2otel.warp
+    type: attribute_group
+    brief: "Attributes emitted in registry.cf2otel.warp."
+    attributes:
+      - id: cloudflare.warp.client_version
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.warp.client_version`."
+        examples: ["0.1.0"]
+      - id: cloudflare.warp.colo
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.warp.colo`."
+        examples: ["LHR"]
+      - id: cloudflare.warp.mode
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.warp.mode`."
+        examples: ["example-mode"]
+      - id: cloudflare.warp.platform
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.warp.platform`."
+        examples: ["example-platform"]
+      - id: cloudflare.warp.remainder
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.warp.remainder`."
+        examples: ["true"]
+      - id: cloudflare.warp.status
+        type: string
+        stability: development
+        brief: "Telemetry attribute `cloudflare.warp.status`."
+        examples: ["example-status"]

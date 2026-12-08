@@ -1,0 +1,8 @@
+# Weaver registry for the telemetry cf2otel emits. Run `just semconv` after editing.
+file_format: definition_manifest/2.0
+name: cf2otel
+description: Metrics, spans, events and attributes emitted by cf2otel.
+schema_url: https://github.com/rknightion/cf2otel/telemetry/0.1.0
+dependencies:
+  - schema_url: https://opentelemetry.io/schemas/1.43.0
+    registry_path: https://github.com/open-telemetry/semantic-conventions/archive/refs/tags/v1.43.0.zip[model]

@@ -1,14 +1,18 @@
 package semconv
 
+import (
+	gensemconv "github.com/rknightion/cf2otel/internal/telemetry/semconv"
+)
+
 const (
-	MetricTunnelStatus         = "cloudflare.tunnel.status"
-	MetricTunnelConnections    = "cloudflare.tunnel.connections"
-	MetricTunnelConnectors     = "cloudflare.tunnel.connectors"
-	AttrTunnelID               = "cloudflare.tunnel.id"
-	AttrTunnelName             = "cloudflare.tunnel.name"
-	AttrTunnelStatus           = "cloudflare.tunnel.status"
-	AttrTunnelPreviousStatus   = "cloudflare.tunnel.previous_status"
-	AttrTunnelColo             = "cloudflare.tunnel.colo"
-	AttrTunnelConnectorVersion = "cloudflare.tunnel.connector.version"
-	EventTunnelStatusChange    = "cloudflare.tunnel.status_change"
+	MetricTunnelStatus         = gensemconv.CloudflareTunnelStatusName
+	MetricTunnelConnections    = gensemconv.CloudflareTunnelConnectionsName
+	MetricTunnelConnectors     = gensemconv.CloudflareTunnelConnectorsName
+	AttrTunnelID               = string(gensemconv.CloudflareTunnelIDKey)
+	AttrTunnelName             = string(gensemconv.CloudflareTunnelNameKey)
+	AttrTunnelStatus           = string(gensemconv.CloudflareTunnelStatusKey)
+	AttrTunnelPreviousStatus   = string(gensemconv.CloudflareTunnelPreviousStatusKey)
+	AttrTunnelColo             = string(gensemconv.CloudflareTunnelColoKey)
+	AttrTunnelConnectorVersion = string(gensemconv.CloudflareTunnelConnectorVersionKey)
+	EventTunnelStatusChange    = gensemconv.CloudflareTunnelStatusChangeEvent
 )
