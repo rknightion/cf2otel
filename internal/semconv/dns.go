@@ -1,22 +1,26 @@
 package semconv
 
-const (
-	EventDNSQuery    = "cloudflare.dns.query"
-	MetricDNSQueries = "cloudflare.dns.queries"
+import (
+	gensemconv "github.com/rknightion/cf2otel/internal/telemetry/semconv"
+)
 
-	AttrDNSZone           = "cloudflare.dns.zone"
-	AttrDNSQueryName      = "cloudflare.dns.query.name"
-	AttrDNSQueryType      = "cloudflare.dns.query.type"
-	AttrDNSResponseCode   = "cloudflare.dns.response.code"
-	AttrDNSResponseCached = "cloudflare.dns.response.cached"
-	AttrDNSResponseStale  = "cloudflare.dns.response.stale"
-	AttrDNSProtocol       = "cloudflare.dns.protocol"
-	AttrDNSColo           = "cloudflare.dns.colo"
-	AttrDNSSourceIP       = "cloudflare.dns.source.ip"
-	AttrDNSDestinationIP  = "cloudflare.dns.destination.ip"
-	AttrDNSUpstreamIP     = "cloudflare.dns.upstream.ip"
-	AttrDNSIPVersion      = "cloudflare.dns.ip.version"
-	AttrDNSSampleInterval = "cloudflare.dns.sample.interval"
-	AttrDNSQuerySize      = "cloudflare.dns.query.size"
-	AttrDNSResponseSize   = "cloudflare.dns.response.size"
+const (
+	EventDNSQuery    = gensemconv.CloudflareDnsQueryEvent
+	MetricDNSQueries = gensemconv.CloudflareDnsQueriesName
+
+	AttrDNSZone           = string(gensemconv.CloudflareDnsZoneKey)
+	AttrDNSQueryName      = string(gensemconv.CloudflareDnsQueryNameKey)
+	AttrDNSQueryType      = string(gensemconv.CloudflareDnsQueryTypeKey)
+	AttrDNSResponseCode   = string(gensemconv.CloudflareDnsResponseCodeKey)
+	AttrDNSResponseCached = string(gensemconv.CloudflareDnsResponseCachedKey)
+	AttrDNSResponseStale  = string(gensemconv.CloudflareDnsResponseStaleKey)
+	AttrDNSProtocol       = string(gensemconv.CloudflareDnsProtocolKey)
+	AttrDNSColo           = string(gensemconv.CloudflareDnsColoKey)
+	AttrDNSSourceIP       = string(gensemconv.CloudflareDnsSourceIpKey)
+	AttrDNSDestinationIP  = string(gensemconv.CloudflareDnsDestinationIpKey)
+	AttrDNSUpstreamIP     = string(gensemconv.CloudflareDnsUpstreamIpKey)
+	AttrDNSIPVersion      = string(gensemconv.CloudflareDnsIpVersionKey)
+	AttrDNSSampleInterval = string(gensemconv.CloudflareDnsSampleIntervalKey)
+	AttrDNSQuerySize      = string(gensemconv.CloudflareDnsQuerySizeKey)
+	AttrDNSResponseSize   = string(gensemconv.CloudflareDnsResponseSizeKey)
 )

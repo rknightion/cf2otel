@@ -11,6 +11,7 @@ import (
 
 	"github.com/rknightion/cf2otel/internal/semconv"
 	"github.com/rknightion/cf2otel/internal/telemetry"
+	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp"
 	lognoop "go.opentelemetry.io/otel/log/noop"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
@@ -253,7 +254,7 @@ func TestReviewFailedPublicationRetainsBoth(t *testing.T) {
 	for _, sm := range data.ScopeMetrics {
 		for _, m := range sm.Metrics {
 			for _, dp := range m.Data.(metricdata.Gauge[float64]).DataPoints {
-				v, _ := dp.Attributes.Value(semconv.AttrCertificateStatus)
+				v, _ := dp.Attributes.Value(attribute.Key(semconv.AttrCertificateStatus))
 				statuses[m.Name] = v.AsString()
 			}
 		}

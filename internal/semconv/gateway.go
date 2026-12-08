@@ -1,9 +1,13 @@
 package semconv
 
-const (
-	MetricGatewayDNSQueries = "cloudflare.gateway.dns.queries"
+import (
+	gensemconv "github.com/rknightion/cf2otel/internal/telemetry/semconv"
+)
 
-	AttrGatewayDNSDecision  = "cloudflare.gateway.dns.decision"
-	AttrGatewayDNSQueryType = "cloudflare.gateway.dns.query.type"
-	AttrGatewayDNSCountry   = "cloudflare.gateway.dns.country"
+const (
+	MetricGatewayDNSQueries = gensemconv.CloudflareGatewayDnsQueriesName
+
+	AttrGatewayDNSDecision  = string(gensemconv.CloudflareGatewayDnsDecisionKey)
+	AttrGatewayDNSQueryType = string(gensemconv.CloudflareGatewayDnsQueryTypeKey)
+	AttrGatewayDNSCountry   = string(gensemconv.CloudflareGatewayDnsCountryKey)
 )

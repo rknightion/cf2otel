@@ -1,0 +1,443 @@
+groups:
+  - id: event.cf2otel.poll.completed
+    type: event
+    name: cf2otel.poll.completed
+    stability: development
+    brief: "Operational summary log emitted after each collector poll attempt."
+    attributes:
+      - ref: event_name
+        requirement_level: required
+      - ref: cf2otel.collector
+        requirement_level: required
+      - ref: cf2otel.poll.outcome
+        requirement_level: required
+
+  - id: event.cf2otel.process.log
+    type: event
+    name: cf2otel.process.log
+    stability: development
+    brief: "Process diagnostic slog record exported over OTLP."
+    attributes:
+      - ref: event_name
+        requirement_level: required
+
+  - id: event.cf2otel.window.gap
+    type: event
+    name: cf2otel.window.gap
+    stability: development
+    brief: "Warning log emitted when source retention forces a collector window advance."
+    attributes:
+      - ref: cf2otel.collector
+        requirement_level: required
+      - ref: cf2otel.window.from
+        requirement_level: required
+      - ref: cf2otel.window.floor
+        requirement_level: required
+      - ref: cf2otel.window.gap_seconds
+        requirement_level: required
+
+  - id: event.cloudflare.access.login
+    type: event
+    name: cloudflare.access.login
+    stability: development
+    brief: "Cloudflare Access user login event from REST access logs."
+    attributes:
+      - ref: cloudflare.access.user.email
+        requirement_level: recommended
+      - ref: cloudflare.access.user.id
+        requirement_level: recommended
+      - ref: cloudflare.access.user.ip_address
+        requirement_level: recommended
+      - ref: cloudflare.access.ray_id
+        requirement_level: recommended
+      - ref: cloudflare.access.app
+        requirement_level: recommended
+      - ref: cloudflare.access.app.id
+        requirement_level: recommended
+      - ref: cloudflare.access.app.type
+        requirement_level: recommended
+      - ref: cloudflare.access.connection
+        requirement_level: recommended
+      - ref: cloudflare.access.host
+        requirement_level: recommended
+      - ref: cloudflare.access.path
+        requirement_level: recommended
+      - ref: cloudflare.access.action
+        requirement_level: recommended
+      - ref: cloudflare.access.allowed
+        requirement_level: required
+      - ref: cloudflare.access.country
+        requirement_level: recommended
+
+  - id: event.cloudflare.access.scim_update
+    type: event
+    name: cloudflare.access.scim_update
+    stability: development
+    brief: "Cloudflare Access SCIM provisioning update log event."
+    attributes:
+      - ref: cloudflare.access.scim.resource_type
+        requirement_level: recommended
+      - ref: cloudflare.access.scim.method
+        requirement_level: recommended
+      - ref: cloudflare.access.scim.status
+        requirement_level: recommended
+      - ref: cloudflare.access.scim.idp_id
+        requirement_level: recommended
+      - ref: cloudflare.access.scim.resource_id
+        requirement_level: recommended
+      - ref: cloudflare.access.scim.user_email
+        requirement_level: recommended
+
+  - id: event.cloudflare.ai_gateway.request
+    type: event
+    name: cloudflare.ai_gateway.request
+    stability: development
+    brief: "Cloudflare AI Gateway request log record."
+    attributes:
+      - ref: cloudflare.ai_gateway.gateway.name
+        requirement_level: required
+      - ref: cloudflare.ai_gateway.log.id
+        requirement_level: required
+      - ref: cloudflare.ai_gateway.created_at
+        requirement_level: required
+      - ref: gen_ai.operation.name
+        requirement_level: required
+      - ref: gen_ai.provider.name
+        requirement_level: recommended
+      - ref: gen_ai.request.model
+        requirement_level: recommended
+      - ref: gen_ai.usage.input_tokens
+        requirement_level: recommended
+      - ref: gen_ai.usage.output_tokens
+        requirement_level: recommended
+      - ref: gen_ai.usage.cache_read.input_tokens
+        requirement_level: recommended
+      - ref: gen_ai.usage.reasoning.output_tokens
+        requirement_level: recommended
+      - ref: gen_ai.usage.cost
+        requirement_level: recommended
+      - ref: error.type
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.event.id
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.provider
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.model.type
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.path
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.operation
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.duration_ms
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.request.type
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.status_code
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.success
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.cached
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.usage_source
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.usage.total_tokens
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.timings.total_ms
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.timings.latency_ms
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.location.region
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.location.colo
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.cost
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.custom_cost
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.metadata
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.step
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.feedback
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.score
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.prompts
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.guardrails
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.authentication.present
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.wholesale
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.byok
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.user_agent
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.dlp.action
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.dlp.profiles
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.dlp.direction
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.dlp.policy.id
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.dlp.profile.id
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.request.head
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.response.head
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.request.head_complete
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.response.head_complete
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.request.size
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.response.size
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.request.content_type
+        requirement_level: recommended
+
+  - id: event.cloudflare.audit.event
+    type: event
+    name: cloudflare.audit.event
+    stability: development
+    brief: "Cloudflare account audit log entry."
+    attributes:
+      - ref: cloudflare.audit.id
+        requirement_level: required
+      - ref: cloudflare.audit.actor.id
+        requirement_level: recommended
+      - ref: cloudflare.audit.actor.email
+        requirement_level: recommended
+      - ref: cloudflare.audit.actor.ip
+        requirement_level: recommended
+      - ref: cloudflare.audit.actor.token.id
+        requirement_level: recommended
+      - ref: cloudflare.audit.actor.token.name
+        requirement_level: recommended
+      - ref: cloudflare.audit.actor.type
+        requirement_level: recommended
+      - ref: cloudflare.audit.action.type
+        requirement_level: recommended
+      - ref: cloudflare.audit.action.time
+        requirement_level: required
+      - ref: cloudflare.audit.action.description
+        requirement_level: recommended
+      - ref: cloudflare.audit.action.result
+        requirement_level: recommended
+      - ref: cloudflare.audit.resource.type
+        requirement_level: recommended
+      - ref: cloudflare.audit.resource.id
+        requirement_level: recommended
+      - ref: cloudflare.audit.resource.product
+        requirement_level: recommended
+      - ref: cloudflare.audit.raw.ray_id
+        requirement_level: recommended
+      - ref: cloudflare.audit.raw.method
+        requirement_level: recommended
+      - ref: cloudflare.audit.raw.status_code
+        requirement_level: recommended
+      - ref: cloudflare.audit.raw.uri
+        requirement_level: recommended
+      - ref: cloudflare.audit.raw.user_agent
+        requirement_level: recommended
+
+  - id: event.cloudflare.dns.query
+    type: event
+    name: cloudflare.dns.query
+    stability: development
+    brief: "Cloudflare DNS query event from dnsAnalyticsAdaptive."
+    attributes:
+      - ref: cloudflare.dns.zone
+        requirement_level: required
+      - ref: cloudflare.dns.query.name
+        requirement_level: recommended
+      - ref: cloudflare.dns.query.type
+        requirement_level: recommended
+      - ref: cloudflare.dns.response.code
+        requirement_level: recommended
+      - ref: cloudflare.dns.response.cached
+        requirement_level: recommended
+      - ref: cloudflare.dns.response.stale
+        requirement_level: recommended
+      - ref: cloudflare.dns.protocol
+        requirement_level: recommended
+      - ref: cloudflare.dns.colo
+        requirement_level: recommended
+      - ref: cloudflare.dns.source.ip
+        requirement_level: recommended
+      - ref: cloudflare.dns.destination.ip
+        requirement_level: recommended
+      - ref: cloudflare.dns.upstream.ip
+        requirement_level: recommended
+      - ref: cloudflare.dns.ip.version
+        requirement_level: recommended
+      - ref: cloudflare.dns.sample.interval
+        requirement_level: recommended
+      - ref: cloudflare.dns.query.size
+        requirement_level: recommended
+      - ref: cloudflare.dns.response.size
+        requirement_level: recommended
+
+  - id: event.cloudflare.firewall.event
+    type: event
+    name: cloudflare.firewall.event
+    stability: development
+    brief: "Cloudflare WAF and security event from firewallEventsAdaptive."
+    attributes:
+      - ref: cloudflare.firewall.zone
+        requirement_level: required
+      - ref: cloudflare.firewall.action
+        requirement_level: recommended
+      - ref: cloudflare.firewall.source
+        requirement_level: recommended
+      - ref: cloudflare.firewall.kind
+        requirement_level: recommended
+      - ref: cloudflare.firewall.client.ip
+        requirement_level: recommended
+      - ref: cloudflare.firewall.client.country
+        requirement_level: recommended
+      - ref: cloudflare.firewall.client.asn
+        requirement_level: recommended
+      - ref: cloudflare.firewall.client.asn_description
+        requirement_level: recommended
+      - ref: cloudflare.firewall.host
+        requirement_level: recommended
+      - ref: cloudflare.firewall.method
+        requirement_level: recommended
+      - ref: cloudflare.firewall.path
+        requirement_level: recommended
+      - ref: cloudflare.firewall.query
+        requirement_level: recommended
+      - ref: cloudflare.firewall.protocol
+        requirement_level: recommended
+      - ref: cloudflare.firewall.edge_status_code
+        requirement_level: recommended
+      - ref: cloudflare.firewall.origin_status_code
+        requirement_level: recommended
+      - ref: cloudflare.firewall.waf_attack_score_class
+        requirement_level: recommended
+      - ref: cloudflare.firewall.rule_id
+        requirement_level: recommended
+      - ref: cloudflare.firewall.ruleset_id
+        requirement_level: recommended
+      - ref: cloudflare.firewall.ray_id
+        requirement_level: recommended
+      - ref: cloudflare.firewall.colo
+        requirement_level: recommended
+      - ref: cloudflare.firewall.user_agent
+        requirement_level: recommended
+
+  - id: event.cloudflare.http.request
+    type: event
+    name: cloudflare.http.request
+    stability: development
+    brief: "Per-request Cloudflare HTTP event from httpRequestsAdaptive."
+    attributes:
+      - ref: cloudflare.http.zone
+        requirement_level: required
+      - ref: cloudflare.http.host
+        requirement_level: recommended
+      - ref: cloudflare.http.method
+        requirement_level: recommended
+      - ref: cloudflare.http.path
+        requirement_level: recommended
+      - ref: cloudflare.http.query
+        requirement_level: recommended
+      - ref: cloudflare.http.status_code
+        requirement_level: recommended
+      - ref: cloudflare.http.origin_status_code
+        requirement_level: recommended
+      - ref: cloudflare.http.client_ip
+        requirement_level: recommended
+      - ref: cloudflare.http.user_agent
+        requirement_level: recommended
+      - ref: cloudflare.http.ray_id
+        requirement_level: recommended
+      - ref: cloudflare.http.cache_status
+        requirement_level: recommended
+      - ref: cloudflare.http.security_action
+        requirement_level: recommended
+      - ref: cloudflare.http.colo
+        requirement_level: recommended
+      - ref: cloudflare.access.user.email
+        requirement_level: recommended
+      - ref: cloudflare.access.identity.inferred
+        requirement_level: recommended
+      - ref: cloudflare.access.identity.login_ray_id
+        requirement_level: recommended
+
+  - id: event.cloudflare.status.incident.update
+    type: event
+    name: cloudflare.status.incident.update
+    stability: development
+    brief: "Public Cloudflare status page incident update log event."
+    attributes:
+      - ref: cloudflare.status.incident.id
+        requirement_level: required
+      - ref: cloudflare.status.incident.name
+        requirement_level: required
+      - ref: cloudflare.status.incident.status
+        requirement_level: required
+      - ref: cloudflare.status.incident.impact
+        requirement_level: required
+      - ref: cloudflare.status.update.id
+        requirement_level: required
+      - ref: cloudflare.status.update.status
+        requirement_level: required
+      - ref: cloudflare.status.update.truncated
+        requirement_level: recommended
+
+  - id: event.cloudflare.tunnel.status_change
+    type: event
+    name: cloudflare.tunnel.status_change
+    stability: development
+    brief: "Cloudflare Tunnel status transition log event."
+    attributes:
+      - ref: cloudflare.tunnel.id
+        requirement_level: required
+      - ref: cloudflare.tunnel.name
+        requirement_level: required
+      - ref: cloudflare.tunnel.status
+        requirement_level: required
+      - ref: cloudflare.tunnel.previous_status
+        requirement_level: required
+
+  - id: event.gen_ai.client.inference.operation.details
+    type: event
+    name: gen_ai.client.inference.operation.details
+    stability: development
+    brief: "Opt-in AI Gateway inference content event and correlated body log."
+    attributes:
+      - ref: cloudflare.ai_gateway.gateway.name
+        requirement_level: required
+      - ref: cloudflare.ai_gateway.log.id
+        requirement_level: required
+      - ref: gen_ai.operation.name
+        requirement_level: required
+      - ref: gen_ai.request.model
+        requirement_level: recommended
+      - ref: gen_ai.provider.name
+        requirement_level: recommended
+      - ref: gen_ai.input.messages
+        requirement_level: recommended
+      - ref: gen_ai.output.messages
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.content.side
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.content.length
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.request.body
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.response.body
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.request.body_truncated
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.response.body_truncated
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.request.body_unavailable
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.response.body_unavailable
+        requirement_level: recommended

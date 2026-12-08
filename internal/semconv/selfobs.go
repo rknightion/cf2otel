@@ -1,58 +1,62 @@
 package semconv
 
+import (
+	gensemconv "github.com/rknightion/cf2otel/internal/telemetry/semconv"
+)
+
 const (
-	SpanPoll                   = "cf2otel.poll"
-	EventPoll                  = "cf2otel.poll.completed"
-	AttrPollOutcome            = "cf2otel.poll.outcome"
-	AttrPollPhase              = "cf2otel.poll.phase"
-	MetricPollPhaseDuration    = "cf2otel.poll.phase.duration"
-	MetricPollCommitted        = "cf2otel.poll.committed.items"
-	AttrErrorClass             = "cf2otel.error.class"
-	AttrIdentityOutcome        = "cf2otel.identity.outcome"
-	MetricCardinalityOverflows = "cf2otel.metric.cardinality_overflows"
-	MetricIdentityOutcomes     = "cf2otel.identity.outcomes"
-	AttrInstrument             = "cf2otel.instrument"
+	SpanPoll                   = gensemconv.PollSpan
+	EventPoll                  = gensemconv.PollCompletedEvent
+	AttrPollOutcome            = string(gensemconv.PollOutcomeKey)
+	AttrPollPhase              = string(gensemconv.PollPhaseKey)
+	MetricPollPhaseDuration    = gensemconv.PollPhaseDurationName
+	MetricPollCommitted        = gensemconv.PollCommittedItemsName
+	AttrErrorClass             = string(gensemconv.ErrorClassKey)
+	AttrIdentityOutcome        = string(gensemconv.IdentityOutcomeKey)
+	MetricCardinalityOverflows = gensemconv.MetricCardinalityOverflowsName
+	MetricIdentityOutcomes     = gensemconv.IdentityOutcomesName
+	AttrInstrument             = string(gensemconv.InstrumentKey)
 
-	MetricScrapeSuccess        = "cf2otel.scrape.success"
-	EventWindowGap             = "cf2otel.window.gap"
-	EventProcessLog            = "cf2otel.process.log"
-	MetricWindowGap            = "cf2otel.window.gap"
-	MetricWindowCommitFailures = "cf2otel.window.commit_failures"
-	MetricWindowCatchupWindows = "cf2otel.window.catchup_windows" // #nosec G101 -- fixed telemetry name, not a credential
-	AttrWindowFrom             = "cf2otel.window.from"
-	AttrWindowFloor            = "cf2otel.window.floor"
-	AttrWindowGapSeconds       = "cf2otel.window.gap_seconds"
-	AttrWindowOutcome          = "outcome"
-	MetricScrapeDuration       = "cf2otel.scrape.duration"
-	MetricScrapeErrors         = "cf2otel.scrape.errors"
-	MetricScrapeLastSuccess    = "cf2otel.scrape.last_success_timestamp"
-	MetricExportSuccess        = "cf2otel.export.success"
-	MetricExportErrors         = "cf2otel.export.errors"
-	MetricBuildInfo            = "cf2otel.build.info"
-	MetricProcessStartTime     = "cf2otel.process.start_time"
-	AttrCollector              = "cf2otel.collector"
-	AttrVersion                = "cf2otel.version"
-	AttrCommit                 = "cf2otel.commit"
-	AttrExportSignal           = "cf2otel.export.signal"
-	AttrBuildVersion           = "cf2otel.build.version"
-	AttrBuildCommit            = "cf2otel.build.commit"
-	MetricScrapeInterval       = "cf2otel.scrape.interval"
-	MetricScrapeElapsed        = "cf2otel.scrape.elapsed"
-	MetricCheckpointBacklog    = "cf2otel.checkpoint.backlog"
-	MetricCheckpointAge        = "cf2otel.checkpoint.age"
-	MetricAPIRequests          = "cf2otel.api.requests"
-	MetricAPIEnvelopeErrors    = "cf2otel.api.envelope_errors"
-	MetricAPIDuration          = "cf2otel.api.duration"
-	MetricAPILimiterWait       = "cf2otel.api.limiter_wait"
-	MetricAPIRetries           = "cf2otel.api.retries"
-	SpanAPIRequest             = "cf2otel.api.request"
-	AttrAPIMethod              = "cf2otel.api.method"
+	MetricScrapeSuccess        = gensemconv.ScrapeSuccessName
+	EventWindowGap             = gensemconv.WindowGapEvent
+	EventProcessLog            = gensemconv.ProcessLogEvent
+	MetricWindowGap            = gensemconv.WindowGapName
+	MetricWindowCommitFailures = gensemconv.WindowCommitFailuresName
+	MetricWindowCatchupWindows = gensemconv.WindowCatchupWindowsName // #nosec G101 -- fixed telemetry name, not a credential
+	AttrWindowFrom             = string(gensemconv.WindowFromKey)
+	AttrWindowFloor            = string(gensemconv.WindowFloorKey)
+	AttrWindowGapSeconds       = string(gensemconv.WindowGapSecondsKey)
+	AttrWindowOutcome          = string(gensemconv.OutcomeKey)
+	MetricScrapeDuration       = gensemconv.ScrapeDurationName
+	MetricScrapeErrors         = gensemconv.ScrapeErrorsName
+	MetricScrapeLastSuccess    = gensemconv.ScrapeLastSuccessTimestampName
+	MetricExportSuccess        = gensemconv.ExportSuccessName
+	MetricExportErrors         = gensemconv.ExportErrorsName
+	MetricBuildInfo            = gensemconv.BuildInfoName
+	MetricProcessStartTime     = gensemconv.ProcessStartTimeName
+	AttrCollector              = string(gensemconv.CollectorKey)
+	AttrVersion                = string(gensemconv.VersionKey)
+	AttrCommit                 = string(gensemconv.CommitKey)
+	AttrExportSignal           = string(gensemconv.ExportSignalKey)
+	AttrBuildVersion           = string(gensemconv.BuildVersionKey)
+	AttrBuildCommit            = string(gensemconv.BuildCommitKey)
+	MetricScrapeInterval       = gensemconv.ScrapeIntervalName
+	MetricScrapeElapsed        = gensemconv.ScrapeElapsedName
+	MetricCheckpointBacklog    = gensemconv.CheckpointBacklogName
+	MetricCheckpointAge        = gensemconv.CheckpointAgeName
+	MetricAPIRequests          = gensemconv.APIRequestsName
+	MetricAPIEnvelopeErrors    = gensemconv.APIEnvelopeErrorsName
+	MetricAPIDuration          = gensemconv.APIDurationName
+	MetricAPILimiterWait       = gensemconv.APILimiterWaitName
+	MetricAPIRetries           = gensemconv.APIRetriesName
+	SpanAPIRequest             = gensemconv.APIRequestSpan
+	AttrAPIMethod              = string(gensemconv.APIMethodKey)
 
-	MetricHTTPLatencyHostVariants = "cf2otel.http.latency.host_variants"
+	MetricHTTPLatencyHostVariants = gensemconv.HTTPLatencyHostVariantsName
 
-	MetricZonesDiscovered = "cf2otel.zones.discovered"
-	MetricZonesFiltered   = "cf2otel.zones.filtered"
-	MetricZonesProcessed  = "cf2otel.zones.processed"
-	MetricZonesSkipped    = "cf2otel.zones.skipped"
-	AttrZoneReason        = "cf2otel.zone.reason"
+	MetricZonesDiscovered = gensemconv.ZonesDiscoveredName
+	MetricZonesFiltered   = gensemconv.ZonesFilteredName
+	MetricZonesProcessed  = gensemconv.ZonesProcessedName
+	MetricZonesSkipped    = gensemconv.ZonesSkippedName
+	AttrZoneReason        = string(gensemconv.ZoneReasonKey)
 )

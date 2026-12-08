@@ -1,39 +1,43 @@
 package semconv
 
+import (
+	gensemconv "github.com/rknightion/cf2otel/internal/telemetry/semconv"
+)
+
 const (
 	CollectorNameAccessSeats = "access.seats"
-	MetricAccessSeats        = "cloudflare.access.seats"
+	MetricAccessSeats        = gensemconv.CloudflareAccessSeatsName
 	// AttrAccessSeatType is the bounded string enum access or gateway, never a user identity.
-	AttrAccessSeatType           = "cloudflare.access.seat.type"
-	EventAccessLogin             = "cloudflare.access.login"
-	EventAccessSCIM              = "cloudflare.access.scim_update"
-	MetricAccessLogins           = "cloudflare.access.logins"
-	MetricAccessIdentityLogins   = "cloudflare.access.identity_logins"
-	MetricAccessRequests         = "cloudflare.access.requests"
-	MetricAccessApps             = "cloudflare.access.apps"
-	MetricAccessUsers            = "cloudflare.access.users"
-	AttrAccessUserEmail          = "cloudflare.access.user.email"
-	AttrAccessUserID             = "cloudflare.access.user.id"
-	AttrAccessUserIPAddress      = "cloudflare.access.user.ip_address"
-	AttrAccessIdentityInferred   = "cloudflare.access.identity.inferred"
-	AttrAccessIdentityLoginRayID = "cloudflare.access.identity.login_ray_id"
-	AttrAccessRayID              = "cloudflare.access.ray_id"
-	AttrAccessApp                = "cloudflare.access.app"
-	AttrAccessAppID              = "cloudflare.access.app.id"
-	AttrAccessAppType            = "cloudflare.access.app.type"
-	AttrAccessConnection         = "cloudflare.access.connection"
-	AttrAccessHost               = "cloudflare.access.host"
-	AttrAccessPath               = "cloudflare.access.path"
-	AttrAccessAction             = "cloudflare.access.action"
-	AttrAccessAllowed            = "cloudflare.access.allowed"
-	AttrAccessCountry            = "cloudflare.access.country"
-	AttrAccessLoginType          = "cloudflare.access.login_type"
-	AttrAccessIdentityProvider   = "cloudflare.access.identity_provider"
-	AttrAccessServiceToken       = "cloudflare.access.service_token" //nolint:gosec // Attribute name, not a credential.
-	AttrAccessSCIMResourceType   = "cloudflare.access.scim.resource_type"
-	AttrAccessSCIMMethod         = "cloudflare.access.scim.method"
-	AttrAccessSCIMStatus         = "cloudflare.access.scim.status"
-	AttrAccessSCIMIDPID          = "cloudflare.access.scim.idp_id"
-	AttrAccessSCIMResourceID     = "cloudflare.access.scim.resource_id"
-	AttrAccessSCIMUserEmail      = "cloudflare.access.scim.user_email"
+	AttrAccessSeatType           = string(gensemconv.CloudflareAccessSeatTypeKey)
+	EventAccessLogin             = gensemconv.CloudflareAccessLoginEvent
+	EventAccessSCIM              = gensemconv.CloudflareAccessScimUpdateEvent
+	MetricAccessLogins           = gensemconv.CloudflareAccessLoginsName
+	MetricAccessIdentityLogins   = gensemconv.CloudflareAccessIdentityLoginsName
+	MetricAccessRequests         = gensemconv.CloudflareAccessRequestsName
+	MetricAccessApps             = gensemconv.CloudflareAccessAppsName
+	MetricAccessUsers            = gensemconv.CloudflareAccessUsersName
+	AttrAccessUserEmail          = string(gensemconv.CloudflareAccessUserEmailKey)
+	AttrAccessUserID             = string(gensemconv.CloudflareAccessUserIDKey)
+	AttrAccessUserIPAddress      = string(gensemconv.CloudflareAccessUserIpAddressKey)
+	AttrAccessIdentityInferred   = string(gensemconv.CloudflareAccessIdentityInferredKey)
+	AttrAccessIdentityLoginRayID = string(gensemconv.CloudflareAccessIdentityLoginRayIDKey)
+	AttrAccessRayID              = string(gensemconv.CloudflareAccessRayIDKey)
+	AttrAccessApp                = string(gensemconv.CloudflareAccessAppKey)
+	AttrAccessAppID              = string(gensemconv.CloudflareAccessAppIDKey)
+	AttrAccessAppType            = string(gensemconv.CloudflareAccessAppTypeKey)
+	AttrAccessConnection         = string(gensemconv.CloudflareAccessConnectionKey)
+	AttrAccessHost               = string(gensemconv.CloudflareAccessHostKey)
+	AttrAccessPath               = string(gensemconv.CloudflareAccessPathKey)
+	AttrAccessAction             = string(gensemconv.CloudflareAccessActionKey)
+	AttrAccessAllowed            = string(gensemconv.CloudflareAccessAllowedKey)
+	AttrAccessCountry            = string(gensemconv.CloudflareAccessCountryKey)
+	AttrAccessLoginType          = string(gensemconv.CloudflareAccessLoginTypeKey)
+	AttrAccessIdentityProvider   = string(gensemconv.CloudflareAccessIdentityProviderKey)
+	AttrAccessServiceToken       = string(gensemconv.CloudflareAccessServiceTokenKey) //nolint:gosec // Attribute name, not a credential.
+	AttrAccessSCIMResourceType   = string(gensemconv.CloudflareAccessScimResourceTypeKey)
+	AttrAccessSCIMMethod         = string(gensemconv.CloudflareAccessScimMethodKey)
+	AttrAccessSCIMStatus         = string(gensemconv.CloudflareAccessScimStatusKey)
+	AttrAccessSCIMIDPID          = string(gensemconv.CloudflareAccessScimIdpIDKey)
+	AttrAccessSCIMResourceID     = string(gensemconv.CloudflareAccessScimResourceIDKey)
+	AttrAccessSCIMUserEmail      = string(gensemconv.CloudflareAccessScimUserEmailKey)
 )

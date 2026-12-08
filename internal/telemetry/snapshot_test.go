@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/rknightion/cf2otel/internal/semconv"
+	"go.opentelemetry.io/otel/attribute"
 	lognoop "go.opentelemetry.io/otel/log/noop"
 	"go.opentelemetry.io/otel/metric"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
@@ -210,7 +211,7 @@ func TestGaugeSnapshotsFailedPublicationAtomic(t *testing.T) {
 			for _, sm := range data.ScopeMetrics {
 				for _, m := range sm.Metrics {
 					for _, dp := range m.Data.(metricdata.Gauge[float64]).DataPoints {
-						status, _ := dp.Attributes.Value(semconv.AttrCertificateStatus)
+						status, _ := dp.Attributes.Value(attribute.Key(semconv.AttrCertificateStatus))
 						if status.AsString() != "active" {
 							t.Fatalf("failed publication exported %s", status.AsString())
 						}

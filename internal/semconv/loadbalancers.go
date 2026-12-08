@@ -1,16 +1,20 @@
 package semconv
 
+import (
+	gensemconv "github.com/rknightion/cf2otel/internal/telemetry/semconv"
+)
+
 const (
 	CollectorNameLBHealth = "loadbalancers.health"
-	MetricLBPoolHealth    = "cloudflare.loadbalancers.pool.health"
-	MetricLBPoolRequests  = "cloudflare.loadbalancers.pool.requests"
+	MetricLBPoolHealth    = gensemconv.CloudflareLoadbalancersPoolHealthName
+	MetricLBPoolRequests  = gensemconv.CloudflareLoadbalancersPoolRequestsName
 	// MetricLBPoolRegionHealth and MetricLBPoolRTT come from GraphQL
 	// loadBalancingRequestsAdaptiveGroups, not the REST pool-health route.
-	MetricLBPoolRegionHealth = "cloudflare.loadbalancers.pool.region.health"
-	MetricLBPoolRTT          = "cloudflare.loadbalancers.pool.rtt"
-	AttrLBPoolName           = "cloudflare.loadbalancers.pool.name"
+	MetricLBPoolRegionHealth = gensemconv.CloudflareLoadbalancersPoolRegionHealthName
+	MetricLBPoolRTT          = gensemconv.CloudflareLoadbalancersPoolRttName
+	AttrLBPoolName           = string(gensemconv.CloudflareLoadbalancersPoolNameKey)
 	// AttrLBRegion is a bounded Cloudflare region code; AttrLBOriginName is an
 	// opt-in, capped origin name. Neither is ever an unbounded value.
-	AttrLBRegion     = "cloudflare.loadbalancers.region"
-	AttrLBOriginName = "cloudflare.loadbalancers.origin.name"
+	AttrLBRegion     = string(gensemconv.CloudflareLoadbalancersRegionKey)
+	AttrLBOriginName = string(gensemconv.CloudflareLoadbalancersOriginNameKey)
 )

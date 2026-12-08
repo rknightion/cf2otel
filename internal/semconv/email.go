@@ -1,6 +1,10 @@
 package semconv
 
+import (
+	gensemconv "github.com/rknightion/cf2otel/internal/telemetry/semconv"
+)
+
 const (
-	MetricEmailRoutingEvents = "cloudflare.email.routing.events"
-	MetricEmailSendingEvents = "cloudflare.email.sending.events"
+	MetricEmailRoutingEvents = gensemconv.CloudflareEmailRoutingEventsName
+	MetricEmailSendingEvents = gensemconv.CloudflareEmailSendingEventsName
 )

@@ -49,7 +49,7 @@ func TestProcessLogsTeeToOTLPAtTheConfiguredLevel(t *testing.T) {
 	}
 	event := ""
 	r.WalkAttributes(func(kv attribute.KeyValue) bool {
-		if kv.Key == semconv.AttrEventName {
+		if string(kv.Key) == semconv.AttrEventName {
 			event = kv.Value.AsString()
 		}
 		return true

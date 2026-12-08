@@ -1,0 +1,151 @@
+groups:
+  - id: span.cf2otel.poll
+    type: span
+    span_kind: internal
+    stability: development
+    brief: "One collector poll cycle on the operational trace pipeline."
+    attributes:
+      - ref: cf2otel.collector
+        requirement_level: required
+      - ref: cf2otel.poll.outcome
+        requirement_level: required
+
+  - id: span.cf2otel.api.request
+    type: span
+    span_kind: client
+    stability: development
+    brief: "One physical Cloudflare REST or GraphQL HTTP exchange."
+    attributes:
+      - ref: cf2otel.collector
+        requirement_level: required
+      - ref: cf2otel.api.method
+        requirement_level: required
+      - ref: cf2otel.status_class
+        requirement_level: required
+
+  - id: span.cloudflare.ai_gateway.inference
+    type: span
+    span_kind: client
+    stability: development
+    brief: "Historical AI Gateway inference span named `{gen_ai.operation.name} {gen_ai.request.model}` (or `{gen_ai.operation.name}` when model is absent)."
+    note: "Follows spec/genai-mapping.md and retains Cloudflare attributes where no upstream GenAI convention exists."
+    attributes:
+      - ref: gen_ai.operation.name
+        requirement_level: required
+      - ref: cloudflare.ai_gateway.gateway.name
+        requirement_level: required
+      - ref: cloudflare.ai_gateway.log.id
+        requirement_level: required
+      - ref: gen_ai.provider.name
+        requirement_level: recommended
+      - ref: gen_ai.request.model
+        requirement_level: recommended
+      - ref: gen_ai.usage.input_tokens
+        requirement_level: recommended
+      - ref: gen_ai.usage.output_tokens
+        requirement_level: recommended
+      - ref: gen_ai.usage.cache_read.input_tokens
+        requirement_level: recommended
+      - ref: gen_ai.usage.reasoning.output_tokens
+        requirement_level: recommended
+      - ref: gen_ai.usage.cost
+        requirement_level: recommended
+      - ref: gen_ai.input.messages
+        requirement_level: recommended
+      - ref: gen_ai.output.messages
+        requirement_level: recommended
+      - ref: error.type
+        requirement_level:
+          conditionally_required: "when the AI Gateway request failed"
+      - ref: cloudflare.ai_gateway.event.id
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.provider
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.model.type
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.path
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.operation
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.duration_ms
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.request.type
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.status_code
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.success
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.cached
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.usage_source
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.usage.total_tokens
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.timings.total_ms
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.timings.latency_ms
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.location.region
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.location.colo
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.cost
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.custom_cost
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.metadata
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.step
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.feedback
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.score
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.prompts
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.guardrails
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.authentication.present
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.wholesale
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.byok
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.user_agent
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.dlp.action
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.dlp.profiles
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.dlp.direction
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.dlp.policy.id
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.dlp.profile.id
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.request.head
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.response.head
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.request.head_complete
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.response.head_complete
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.request.size
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.response.size
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.request.content_type
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.request.body_non_json
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.response.body_non_json
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.request.body_truncated
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.response.body_truncated
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.request.body_unavailable
+        requirement_level: recommended
+      - ref: cloudflare.ai_gateway.response.body_unavailable
+        requirement_level: recommended
