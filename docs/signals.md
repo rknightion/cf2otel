@@ -1,6 +1,6 @@
 # Signals
 
-All signals carry `service.name=cf2otel`. Cloudflare-specific names begin `cloudflare.*`; GenAI names follow `gen_ai.*`; the poller's own measurements begin `cf2otel.*`. Names are generated from `telemetry/registry` into `internal/telemetry/semconv` and re-exported by `internal/semconv`; see the [generated telemetry reference](telemetry.md) for the schema table and this page for collector semantics.
+All signals carry `service.name=cf2otel`. Cloudflare-specific names begin `cloudflare.*`; GenAI names follow `gen_ai.*`; the poller's own measurements begin `cf2otel.*`. The [generated telemetry reference](telemetry.md) lists the registry schema. Its `cf2otel.poll.outcome` and `cf2otel.export.signal` values differ from the emitted values; see [completed poll diagnostics](#completed-poll-diagnostics) for those values.
 
 ## Cloudflare physical-request self-metrics
 
