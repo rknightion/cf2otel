@@ -17,7 +17,6 @@ from build_dashboard import (
     CERT_FRESH,
     CERTS_PACKS_FRESHNESS_SECONDS,
     CERTS_PACKS_INTERVAL_SECONDS,
-    DAILY_JEV_INPUT_TOKENS,
     WARP_INTERVAL_SECONDS,
     last_success_or_start,
     render,
@@ -417,17 +416,17 @@ def resource(
 
 
 LOKI = "grafanacloud-logs"
-# jev uses one outer Workers AI response per source log, shared with its daily
-# reconciliation panel; every other model keeps the gateway's own count.
-DAILY_INPUT_TOKENS = (
-    "(" + DAILY_JEV_INPUT_TOKENS + " or vector(0)) + "
+# Gateway-reported USD cost per request log. Token volume is a poor spend proxy
+# because ~95% of input tokens are cheap cache reads. Baseline days peak near
+# $3; the 2026-12-09/10 burst was about $40.
+DAILY_COST = (
     '(sum(sum_over_time({service_name="cf2otel"} | event_name="cloudflare.ai_gateway.request" '
-    '| gen_ai_request_model!="jev" | unwrap gen_ai_usage_input_tokens [24h])) or vector(0))'
+    "| unwrap gen_ai_usage_cost [24h])) or vector(0))"
 )
-DAILY_INPUT_TOKENS_THRESHOLD = 150_000_000
+DAILY_COST_THRESHOLD_USD = 20
 
 
-def daily_input_tokens_rule() -> dict:
+def daily_cost_rule() -> dict:
     """AI Gateway spend alert: a Loki rule outside the collector-health shape.
 
     No `for` and Ok error states match the rule as first created; the verify
@@ -443,7 +442,7 @@ def daily_input_tokens_rule() -> dict:
             "labels": {"grafana.app/folder": FOLDER},
         },
         "spec": {
-            "title": "AIGatewayDailyInputTokensHigh",
+            "title": "AIGatewayDailyCostHigh",
             "trigger": {"interval": "15m"},
             "paused": False,
             "noDataState": "Ok",
@@ -458,13 +457,12 @@ def daily_input_tokens_rule() -> dict:
                 "source": "cf2otel",
             },
             "annotations": {
-                "summary": "AI Gateway input tokens over the last 24h: {{ humanize $values.B.Value }} (threshold 150M)",
-                "description": "Rolling 24h input tokens by source-log timestamp. jev uses captured result.usage.input_tokens from the outer "
-                "Workers AI response leg, once per gateway/log ID, excluding the paired provider leg and replay copies. "
-                "Missing bodies or invalid usage are omitted. Every other model keeps its request-log gen_ai.usage.input_tokens sum. "
-                "This model-specific reconciliation is not universal billable accounting. "
-                "Normal days are 15-40M. The 2026-10-19 spike was 355M, almost all from jg calls in loop lanes. "
-                "Check which loops are running jg heavily, using the agent-history catalogue.",
+                "summary": "AI Gateway spend over the last 24h: ${{ humanize $values.B.Value }} (threshold $20)",
+                "description": "Rolling 24h sum of gen_ai.usage.cost (USD, as reported by AI Gateway) across all request logs. "
+                "Cost replaces the earlier input-token threshold, which counted mostly cheap cache-read tokens. "
+                "Normal days peak near $3; the 2026-12-09/10 burst was about $40. "
+                "Check which models and callers drive it with sum by (gen_ai_request_model) on the same query, "
+                "then look for heavy loops using the agent-history catalogue.",
             },
             "expressions": {
                 "A": {
@@ -473,7 +471,7 @@ def daily_input_tokens_rule() -> dict:
                     "relativeTimeRange": {"from": "24h", "to": "0s"},
                     "model": {
                         "refId": "A",
-                        "expr": DAILY_INPUT_TOKENS,
+                        "expr": DAILY_COST,
                         "queryType": "instant",
                         "datasource": {"type": "loki", "uid": LOKI},
                     },
@@ -497,7 +495,7 @@ def daily_input_tokens_rule() -> dict:
                         "expression": "B",
                         "datasource": expr_ds,
                         "conditions": [
-                            {"evaluator": {"type": "gt", "params": [DAILY_INPUT_TOKENS_THRESHOLD]}}
+                            {"evaluator": {"type": "gt", "params": [DAILY_COST_THRESHOLD_USD]}}
                         ],
                     },
                 },
@@ -1328,7 +1326,7 @@ def main() -> None:
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     artifacts = [(OUT / f"{rule[0]}.json", resource(*rule)) for rule in RULES]
-    artifacts.append((OUT / "ai-gateway-daily-input-tokens.json", daily_input_tokens_rule()))
+    artifacts.append((OUT / "ai-gateway-daily-input-tokens.json", daily_cost_rule()))
     artifacts.append((OUT / "fixtures" / "certificates.test.yaml", certificate_fixtures()))
     artifacts.append((OUT / "fixtures" / "collector-stale.test.yaml", collector_stale_fixtures()))
     artifacts.append((OUT / "fixtures" / "polling-health.test.yaml", polling_health_fixtures()))
