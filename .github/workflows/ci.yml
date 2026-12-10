@@ -65,7 +65,7 @@ jobs:
         with:
           just-version: "1.59.0"
       # Go dashboard tests render a fixture with the locked Python helpers.
-      - uses: rknightion/.github/.github/actions/setup-uv@2598123943ffb06a4cc8943d7d1cb1a9fa2bec0a # v1.48.1
+      - uses: rknightion/.github/.github/actions/setup-uv@4de9217bb119d9ea1d9df2e2eef4254fd1571a29 # v1.48.2
       - run: uv sync --locked </dev/null
       # The Go slice of `just check`. Other jobs cover Python, golangci-lint (including govet)
       # and govulncheck. `go test -race ./...` compiles every package.
@@ -85,7 +85,7 @@ jobs:
       - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
         with:
           just-version: "1.59.0"
-      - uses: rknightion/.github/.github/actions/setup-uv@2598123943ffb06a4cc8943d7d1cb1a9fa2bec0a # v1.48.1
+      - uses: rknightion/.github/.github/actions/setup-uv@4de9217bb119d9ea1d9df2e2eef4254fd1571a29 # v1.48.2
       - run: uv sync --locked </dev/null
       - run: just python-check </dev/null
 
