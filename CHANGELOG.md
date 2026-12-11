@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.22.0](https://github.com/rknightion/cf2otel/compare/v0.21.0...v0.22.0) (2026-12-11)
+
+
+### Features
+
+* **otel:** adopt Go OTel Weaver registry, codegen and semconv-check ([#443](https://github.com/rknightion/cf2otel/issues/443)) ([f380782](https://github.com/rknightion/cf2otel/commit/f3807823f5f3e090880c42f76b17f7a57c78be08))
+
+
+### Bug Fixes
+
+* **alerts:** alert on AI Gateway daily cost instead of input tokens ([#467](https://github.com/rknightion/cf2otel/issues/467)) ([b13e1cf](https://github.com/rknightion/cf2otel/commit/b13e1cfd09219bc0f6535f0ca3df01c566c92c69))
+* **deps:** update module go.opentelemetry.io/proto/otlp to v1.12.0 ([#451](https://github.com/rknightion/cf2otel/issues/451)) ([74c2e76](https://github.com/rknightion/cf2otel/commit/74c2e76a47591ca0c420cdf05915633b5548d255))
+
 ## [0.21.0](https://github.com/rknightion/cf2otel/compare/v0.20.1...v0.21.0) (2026-12-03)
 
 
