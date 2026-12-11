@@ -86,6 +86,17 @@ Per-request Cloudflare HTTP events have no Access identity. Enable `identity.ena
 
 The log list response normally has empty `request` and `response` strings. Body capture is off by default and needs the AI Gateway Read permission, `capture_bodies: true`, and separate body fetches. Review [Security and PII](security.md) before enabling it.
 
+## AI Gateway daily cost alert
+
+The bundled **AIGatewayDailyCostHigh** Grafana alert checks every `15m` and fires when the
+rolling `24h` sum of AI Gateway-reported `gen_ai.usage.cost` on request logs exceeds $20 USD.
+To investigate, group the same Loki cost query by `gen_ai_request_model` to find the models
+driving the total.
+
+Logs without a cost are omitted, and [delivery retries](configuration.md#delivery-semantics) can
+repeat logs, so the sum is not an exact bill. No matching data is treated as zero, and query errors
+are treated as OK. Check log delivery and Loki query health independently.
+
 ## Container is unhealthy
 
 The health listener is loopback-only. Confirm that the config file and persistent state directory are readable or writable respectively by UID 65532, and that both secrets and the required account and OTLP settings are present.
