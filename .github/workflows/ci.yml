@@ -24,7 +24,7 @@ jobs:
   changes:
     permissions:
       contents: read
-    uses: rknightion/.github/.github/workflows/changes.yml@4de9217bb119d9ea1d9df2e2eef4254fd1571a29 # v1.48.2
+    uses: rknightion/.github/.github/workflows/changes.yml@f06dc2911dfd57732c804fd5716333e4bacd9331 # v1.48.3
     with:
       version-files: |
         charts/cf2otel/Chart.yaml:$.version
@@ -225,7 +225,7 @@ jobs:
     if: github.event_name == 'pull_request'
     permissions:
       contents: read
-    uses: rknightion/.github/.github/workflows/privacy-sweep.yml@4de9217bb119d9ea1d9df2e2eef4254fd1571a29 # v1.48.2
+    uses: rknightion/.github/.github/workflows/privacy-sweep.yml@f06dc2911dfd57732c804fd5716333e4bacd9331 # v1.48.3
 
   # The Backlog.md board is retired: issues are the queue. A pull request may delete files under
   # backlog/ or move them out, never add or change one there. Reads the file list from the API, so
@@ -325,7 +325,7 @@ jobs:
       contents: read
       security-events: write
       actions: read
-    uses: rknightion/.github/.github/workflows/zizmor.yml@4de9217bb119d9ea1d9df2e2eef4254fd1571a29 # v1.48.2
+    uses: rknightion/.github/.github/workflows/zizmor.yml@f06dc2911dfd57732c804fd5716333e4bacd9331 # v1.48.3
     with:
       enforce: true
 
