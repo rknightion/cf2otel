@@ -17,13 +17,10 @@ Tracker model: `~/repos/agent-docs/docs/github-tracker.md` (maintainers only).
 
 ## Queue
 
-- The queue is open issues labelled `ready` (`gh issue list --state open --label ready`).
-  `.github/tracker/history/` is never a queue.
+- `.github/tracker/history/` is never a queue.
 - A charter selects among ready issues by kind, area, repo-local labels and priority (`p1` to `p3`).
   Never queue a `needs-triage` issue, the Dependency
   Dashboard (#1) or a release-please pull request.
-- Only the root writes issues and labels, using `gh`; a lane returns the status and
-  AC ticks it wants.
 - A queue row names the issue as `#N`. `CFO-0001` resolves with `just issue <ID>`
   (`.github/tracker/id-map.json`). A bare `#N` of 110 or below is a pull request or the Dashboard.
 
