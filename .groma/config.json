@@ -2,7 +2,7 @@
   "scanners": [
     {
       "id": "go",
-      "source": "@groma/scanner-go@0.2.4",
+      "source": "@groma/scanner-go@0.2.5",
       "include": [
         "cmd/**/*.go",
         "internal/**/*.go",
