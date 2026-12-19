@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.1](https://github.com/rknightion/cf2otel/compare/v0.22.0...v0.22.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **deps:** update opentelemetry ([#413](https://github.com/rknightion/cf2otel/issues/413)) ([0a5da6a](https://github.com/rknightion/cf2otel/commit/0a5da6a155a9d1df87dbdf50a31df3a5c7f744bf))
+
 ## [0.22.0](https://github.com/rknightion/cf2otel/compare/v0.21.0...v0.22.0) (2026-12-11)
 
 
