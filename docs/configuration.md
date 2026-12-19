@@ -196,7 +196,7 @@ add standard unit and counter suffixes (for example, `cf2otel.api.requests` beco
 `cf2otel_api_requests_total`). OTLP names stay unchanged. The private registry does
 not add Go/process metrics, `target_info`, scope metadata or resource labels.
 Configure scrape job/instance identity in the scraper. The exporter dependency is
-experimental (`go.opentelemetry.io/otel/exporters/prometheus` v0.68.0).
+experimental (`go.opentelemetry.io/otel/exporters/prometheus` v0.70.0).
 
 The endpoint has **no authentication or TLS** and exposes existing signal attributes,
 which may be sensitive. Restrict access with network policy or an authenticated
@@ -353,7 +353,7 @@ separate span.
 ### Metric HTTP partial-success reporting
 
 An offline reproduction through `NewProviders`, metric emission, `Shutdown` and the CLI's
-self-observability callback verifies the pinned `otlpmetrichttp` v1.46.0 contract. The fake
+self-observability callback verifies the pinned `otlpmetrichttp` v1.48.0 contract. The fake
 OTLP endpoint decodes an actual protobuf request containing at least two datapoints and returns
 HTTP 200 with `Content-Type: application/x-protobuf`. A full-acceptance response produces no
 caller or observer error and increments `cf2otel.export.success` for `signal=metrics`. A valid
