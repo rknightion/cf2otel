@@ -11,7 +11,8 @@
       "extra-files": [
         {"type":"yaml","path":"charts/cf2otel/Chart.yaml","jsonpath":"$.version"},
         {"type":"yaml","path":"charts/cf2otel/Chart.yaml","jsonpath":"$.appVersion"},
-        {"type":"generic","path":"charts/cf2otel/README.md"}
+        {"type":"generic","path":"charts/cf2otel/README.md"},
+        {"type":"generic","path":"deploy/docker-compose.yaml"}
       ]
     }
   },
