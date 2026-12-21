@@ -203,9 +203,12 @@ func otlpHTTPClient(signal string) *http.Client {
 			break
 		}
 	}
+	// The configured endpoint is the only destination for exports and their
+	// headers, so a redirect response fails the export.
+	noRedirect := func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	base, ok := http.DefaultTransport.(*http.Transport)
 	if !ok {
-		return &http.Client{Transport: http.DefaultTransport, Timeout: timeout}
+		return &http.Client{Transport: http.DefaultTransport, Timeout: timeout, CheckRedirect: noRedirect}
 	}
 	transport := base.Clone()
 	transport.HTTP2 = &http.HTTP2Config{SendPingTimeout: 10 * time.Second, PingTimeout: 5 * time.Second}
@@ -220,7 +223,7 @@ func otlpHTTPClient(signal string) *http.Client {
 			transport.TLSClientConfig.Certificates = certs
 		}
 	}
-	return &http.Client{Transport: transport, Timeout: timeout}
+	return &http.Client{Transport: transport, Timeout: timeout, CheckRedirect: noRedirect}
 }
 
 func otlpEnvTLS(signal string) (*x509.CertPool, []tls.Certificate) {
