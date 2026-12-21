@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.22.2](https://github.com/rknightion/cf2otel/compare/v0.22.1...v0.22.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** update module github.com/go-viper/mapstructure/v2 to v2.6.0 ([#522](https://github.com/rknightion/cf2otel/issues/522)) ([e066b98](https://github.com/rknightion/cf2otel/commit/e066b982eb599aa6562796407505532e68515aa1))
+* keep HTTP requests to their configured destination and path ([#540](https://github.com/rknightion/cf2otel/issues/540)) ([9932455](https://github.com/rknightion/cf2otel/commit/993245571df51bdb9071ca8faf3e8e47243147a1))
+
 ## [0.22.1](https://github.com/rknightion/cf2otel/compare/v0.22.0...v0.22.1) (2026-12-19)
 
 
