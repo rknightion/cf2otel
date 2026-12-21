@@ -89,7 +89,7 @@ func (c *HTTPClient) do(ctx context.Context, method, path string, query url.Valu
 	if method != http.MethodGet && (method != http.MethodPost || path != "/graphql") {
 		return nil, fmt.Errorf("cloudflare client refuses %s %s", method, path)
 	}
-	if !strings.HasPrefix(path, "/") || strings.HasPrefix(path, "//") {
+	if !validPath(path) {
 		return nil, errors.New("invalid API path")
 	}
 	u, err := url.Parse(c.base + path)
@@ -163,6 +163,29 @@ func (c *HTTPClient) do(ctx context.Context, method, path string, query url.Valu
 		return raw, nil
 	}
 	return nil, errors.New("cloudflare retries exhausted")
+}
+
+// validPath reports whether every segment of an already escaped API path names
+// exactly one resource. url.PathEscape leaves dot segments as they are, and
+// query values are passed separately, so both are checked here for all callers.
+// An escaped slash inside an opaque ID is allowed unless it forms a dot segment.
+func validPath(path string) bool {
+	rest, ok := strings.CutPrefix(path, "/")
+	if !ok || strings.ContainsAny(path, "?#") {
+		return false
+	}
+	for _, segment := range strings.Split(rest, "/") {
+		value, err := url.PathUnescape(segment)
+		if err != nil || value == "" || strings.Contains(value, `\`) {
+			return false
+		}
+		for part := range strings.SplitSeq(value, "/") {
+			if part == "." || part == ".." {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // Each redirect is a separate timed HTTP exchange. Keeping the standard client

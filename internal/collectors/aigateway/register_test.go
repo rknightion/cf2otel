@@ -126,7 +126,7 @@ func TestRegisterIndividualPOSTTimeoutDoesNotSubdivide(t *testing.T) {
 		_ = providers.Shutdown(ctx)
 	}()
 	cfg := config.Default()
-	cfg.Cloudflare = config.CloudflareConfig{APIBase: apiServer.URL, APIToken: "fixture", Timeout: time.Second, MaxResponseBytes: 4096}
+	cfg.Cloudflare = config.CloudflareConfig{APIBase: apiServer.URL, AccountID: "fixture-account", APIToken: "fixture", Timeout: time.Second, MaxResponseBytes: 4096}
 	cfg.Collectors = map[string]config.CollectorConfig{"aigateway.logs": {Enabled: true, InitialLookback: 15 * time.Minute, MaxWindow: 15 * time.Minute}}
 	cfg.AIGateway = config.AIGatewayConfig{Gateways: []string{"fixture-gateway"}, CaptureBodies: true, MaxBodyBytes: 163840}
 	registry := collector.NewRegistry()
@@ -288,7 +288,7 @@ func TestRegisterAdaptiveDeliveryBudget(t *testing.T) {
 		}
 	})
 	cfg := config.Default()
-	cfg.Cloudflare = config.CloudflareConfig{APIBase: source.URL, APIToken: "fixture", Timeout: 5 * time.Second, MaxResponseBytes: 1024 * 1024}
+	cfg.Cloudflare = config.CloudflareConfig{APIBase: source.URL, AccountID: "fixture-account", APIToken: "fixture", Timeout: 5 * time.Second, MaxResponseBytes: 1024 * 1024}
 	cfg.Collectors = map[string]config.CollectorConfig{"aigateway.logs": {Enabled: true, Interval: time.Minute, InitialLookback: 15 * time.Minute, MaxWindow: 3 * time.Hour}}
 	cfg.AIGateway = config.AIGatewayConfig{Gateways: []string{"fixture-gateway"}, CaptureBodies: true, MaxBodyBytes: 163840}
 	registry := collector.NewRegistry()

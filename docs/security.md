@@ -4,6 +4,10 @@ cf2otel's Cloudflare client is read-only by construction: REST `GET` and GraphQL
 
 Cloudflare and Grafana Cloud tokens (the latter only when sending to Grafana Cloud) must be supplied through environment variables. Configuration rejects `cloudflare.api_token`, `otlp.grafana_cloud.token`, and `otlp.headers.*` in YAML. Keep the configuration and state volume accessible only to the container user and administrators. Avoid printing the environment or copying token values into issue reports.
 
+## OTLP/HTTP destination
+
+Telemetry over OTLP/HTTP is sent only to `otlp.endpoint`. A redirect response is an export failure, so set the endpoint to the collector's final URL.
+
 ## Prometheus endpoint
 
 The optional `/metrics` listener is disabled by default and binds `127.0.0.1:9465`
