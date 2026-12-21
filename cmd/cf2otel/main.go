@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net/url"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -428,11 +429,12 @@ func archiveCheckpoint(path string) error {
 }
 func explore(ctx context.Context, api cfapi.Client, cfg *config.Config, kind string) error {
 	var path string
+	account := url.PathEscape(cfg.Cloudflare.AccountID)
 	switch strings.ToLower(kind) {
 	case "access":
-		path = "/accounts/" + cfg.Cloudflare.AccountID + "/access/apps"
+		path = "/accounts/" + account + "/access/apps"
 	case "ai_gateway":
-		path = "/accounts/" + cfg.Cloudflare.AccountID + "/ai-gateway/gateways"
+		path = "/accounts/" + account + "/ai-gateway/gateways"
 	case "http":
 		_, err := api.Zones(ctx)
 		if err != nil {
