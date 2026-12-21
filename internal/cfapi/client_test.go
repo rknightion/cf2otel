@@ -400,7 +400,7 @@ func TestPathSegmentGuard(t *testing.T) {
 	if calls.Load() != 0 {
 		t.Fatalf("guard made %d requests", calls.Load())
 	}
-	for _, path := range []string{"/zones", "/accounts/0123abcd/ai-gateway/gateways/my.gateway/logs/01ABC", "/accounts/a%20b/apps"} {
+	for _, path := range []string{"/zones", "/accounts/0123abcd/ai-gateway/gateways/my.gateway/logs/01ABC", "/accounts/a%20b/apps", "/accounts/opaque%2Faccount/apps"} {
 		if err := c.Get(context.Background(), path, nil, &out); err != nil {
 			t.Errorf("rejected %s: %v", path, err)
 		}

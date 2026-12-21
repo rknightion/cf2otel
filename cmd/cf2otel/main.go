@@ -429,6 +429,9 @@ func archiveCheckpoint(path string) error {
 }
 func explore(ctx context.Context, api cfapi.Client, cfg *config.Config, kind string) error {
 	var path string
+	if strings.Contains(cfg.Cloudflare.AccountID, "/") {
+		return errors.New("cloudflare.account_id must not contain a slash")
+	}
 	account := url.PathEscape(cfg.Cloudflare.AccountID)
 	switch strings.ToLower(kind) {
 	case "access":

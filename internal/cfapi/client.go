@@ -168,6 +168,7 @@ func (c *HTTPClient) do(ctx context.Context, method, path string, query url.Valu
 // validPath reports whether every segment of an already escaped API path names
 // exactly one resource. url.PathEscape leaves dot segments as they are, and
 // query values are passed separately, so both are checked here for all callers.
+// An escaped slash inside an opaque ID is allowed unless it forms a dot segment.
 func validPath(path string) bool {
 	rest, ok := strings.CutPrefix(path, "/")
 	if !ok || strings.ContainsAny(path, "?#") {
@@ -175,8 +176,13 @@ func validPath(path string) bool {
 	}
 	for _, segment := range strings.Split(rest, "/") {
 		value, err := url.PathUnescape(segment)
-		if err != nil || value == "" || value == "." || value == ".." || strings.ContainsAny(value, `/\`) {
+		if err != nil || value == "" || strings.Contains(value, `\`) {
 			return false
+		}
+		for part := range strings.SplitSeq(value, "/") {
+			if part == "." || part == ".." {
+				return false
+			}
 		}
 	}
 	return true
