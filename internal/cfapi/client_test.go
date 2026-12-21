@@ -376,3 +376,33 @@ func TestOverCapResponseIsTypedError(t *testing.T) {
 		t.Fatalf("message changed: %q", err)
 	}
 }
+
+// A path whose segments would resolve to another endpoint is rejected before
+// the request is sent.
+func TestPathSegmentGuard(t *testing.T) {
+	var calls atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls.Add(1)
+		_, _ = w.Write([]byte(`{"success":true,"result":[]}`))
+	}))
+	defer srv.Close()
+	c := New(config.CloudflareConfig{APIBase: srv.URL, APIToken: "test", Timeout: time.Second, MaxResponseBytes: 1024})
+	var out any
+	for _, path := range []string{
+		"/accounts/a/pools/../health", "/accounts/a/pools/./health", "/accounts/a/rulesets/..",
+		"/accounts/%2e%2E/tokens", "/accounts/a%2F..%2Fb/apps", "/accounts/a%5C/apps", "/accounts//apps",
+		"/accounts/a#/apps", "/accounts/a?x=/apps", "/accounts/%zz/apps",
+	} {
+		if err := c.Get(context.Background(), path, nil, &out); err == nil {
+			t.Errorf("accepted %s", path)
+		}
+	}
+	if calls.Load() != 0 {
+		t.Fatalf("guard made %d requests", calls.Load())
+	}
+	for _, path := range []string{"/zones", "/accounts/0123abcd/ai-gateway/gateways/my.gateway/logs/01ABC", "/accounts/a%20b/apps"} {
+		if err := c.Get(context.Background(), path, nil, &out); err != nil {
+			t.Errorf("rejected %s: %v", path, err)
+		}
+	}
+}

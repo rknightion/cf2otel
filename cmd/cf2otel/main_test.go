@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -13,6 +14,9 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/rknightion/cf2otel/internal/cfapi"
+	"github.com/rknightion/cf2otel/internal/config"
 )
 
 func TestDryRunKeepsCheckpointBytesAndDoesNotExport(t *testing.T) {
@@ -138,5 +142,27 @@ func TestCaptureStdoutDrainsWhileCommandWrites(t *testing.T) {
 	})
 	if err != nil || got != want {
 		t.Fatalf("large command output was not captured completely: bytes=%d err=%v", len(got), err)
+	}
+}
+
+func TestExploreKeepsAccountIDInOneSegment(t *testing.T) {
+	var requests atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests.Add(1)
+		_, _ = w.Write([]byte(`{"success":true,"result":[]}`))
+	}))
+	defer srv.Close()
+	cfg := &config.Config{Cloudflare: config.CloudflareConfig{APIBase: srv.URL, APIToken: "test", Timeout: time.Second, MaxResponseBytes: 1024}}
+	api := cfapi.New(cfg.Cloudflare)
+	for _, id := range []string{"../other#", "one/two"} {
+		cfg.Cloudflare.AccountID = id
+		for _, kind := range []string{"access", "ai_gateway"} {
+			if err := explore(context.Background(), api, cfg, kind); err == nil {
+				t.Errorf("explore %s accepted account id %q", kind, id)
+			}
+		}
+	}
+	if got := requests.Load(); got != 0 {
+		t.Fatalf("made %d requests", got)
 	}
 }
