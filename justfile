@@ -13,7 +13,7 @@ golangci_lint_version := "v2.16.0"
 # renovate: datasource=go depName=golang.org/x/vuln
 govulncheck_version := "v1.11.0"
 # renovate: datasource=go depName=github.com/goreleaser/goreleaser/v2
-goreleaser_version := "v2.20.6"
+goreleaser_version := "v2.20.7"
 # renovate: datasource=npm depName=groma.md
 groma_version := "1.0.0"
 cloud_helm_version := "v4.2.2"
