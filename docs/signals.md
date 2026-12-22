@@ -211,9 +211,9 @@ panels and live canary/proof delivery are separate root-owned work.
 
 Loki stores the OTLP log attributes as structured metadata. Filter from `{service_name="cf2otel"}`, then use `| event_name="cloudflare.http.request"` or another event value. Paths, IPs, emails, user agents and ray IDs stay on logs or spans, never on metric series.
 
-## Extension declarations (collector implementations pending)
+## Additional signals
 
-These declarations reserve the following signals; this seam-only change does not emit them. Existing outputs remain unchanged. Every selection uses advertised `settings.availableFields` names in `part_field` form and respects field budgets, `maxDuration` and `notOlderThan`. Health checks are disabled on Free and enabled on the verified Pro plan; disabled scopes are skipped, not queried. HTTP visits are available on Free/Pro adaptive Groups. Threat rollups have observed retention of about three days on Free and seven days on Pro, with a three-day maximum query duration on both. Account adaptive HTTP settings permit 32 days, sufficient for a 31-day UTC month. Zone Logpush settings permit one day on Free and seven on Pro (retention includes about one extra hour); account Logpush permits about 30 days. Account DO/D1/Queue settings permit 32-day windows and 90-day retention. These are observed plan settings, not universal guarantees; runtime settings remain authoritative. No new permission or resource is provisioned.
+Availability of these signals depends on collector configuration, field budgets and source entitlements. Every selection uses advertised `settings.availableFields` names in `part_field` form and respects field budgets, `maxDuration` and `notOlderThan`. Health checks are disabled on Free and enabled on the verified Pro plan; disabled scopes are skipped, not queried. HTTP visits are available on Free/Pro adaptive Groups. Threat rollups have observed retention of about three days on Free and seven days on Pro, with a three-day maximum query duration on both. Account adaptive HTTP settings permit 32 days, sufficient for a 31-day UTC month. Zone Logpush settings permit one day on Free and seven on Pro (retention includes about one extra hour); account Logpush permits about 30 days. Account DO/D1/Queue settings permit 32-day windows and 90-day retention. These are observed plan settings, not universal guarantees; runtime settings remain authoritative. No new permission or resource is provisioned.
 
 | Name | Kind / unit | Meaning |
 | --- | --- | --- |
@@ -312,10 +312,10 @@ The seat source is `GET /accounts/{account}/access/users`. Cloudflare's [officia
 | `cloudflare.d1.read_queries` | `1` | D1 read query sum from `d1AnalyticsAdaptiveGroups`, by bounded database name. |
 | `cloudflare.d1.write_queries` | `1` | D1 write query sum from `d1AnalyticsAdaptiveGroups`, by bounded database name. |
 | `cloudflare.d1.queries` | `1` | D1 query count from `d1QueriesAdaptiveGroups` by bounded database name; query text is not selected. |
-| `cloudflare.d1.storage.max_database_bytes` | `By` | Maximum D1 database size across databases in the latest complete bucket, `By`. |
+| `cloudflare.d1.storage.max_database_bytes` | `By` | Maximum D1 database size by bounded database name in the latest complete bucket, `By`. |
 | `cloudflare.kv.requests` | `{request}` | KV operation request sum from `kvOperationsAdaptiveGroups`, by bounded namespace name. |
-| `cloudflare.kv.storage.max_namespace_bytes` | `By` | Maximum KV namespace bytes in the latest complete bucket, `By`. |
-| `cloudflare.kv.storage.max_namespace_keys` | `{key}` | Maximum KV namespace key count in the latest complete bucket. |
+| `cloudflare.kv.storage.max_namespace_bytes` | `By` | Maximum KV namespace bytes by bounded namespace name in the latest complete bucket, `By`. |
+| `cloudflare.kv.storage.max_namespace_keys` | `{key}` | Maximum KV namespace key count by bounded namespace name in the latest complete bucket. |
 | `cloudflare.r2.bandwidth.download.bytes` | `By` | R2 download byte sum, optionally by bounded bucket name, `By`. |
 | `cloudflare.r2.bandwidth.upload.bytes` | `By` | R2 upload byte sum, optionally by bounded bucket name, `By`. |
 | `cloudflare.r2.catalog.data.operations` | `1` | R2 catalog data operation count, optionally by bounded namespace name. |
@@ -326,12 +326,12 @@ The seat source is `GET /accounts/{account}/access/users`. Cloudflare's [officia
 | `cloudflare.r2sql.queries` | `1` | R2 SQL query count, optionally by bounded bucket name; table names are omitted. |
 | `cloudflare.durableobjects.requests` | `{request}` | Durable Objects invocation request sum by bounded namespace name. |
 | `cloudflare.durableobjects.subrequests` | `{request}` | Durable Objects periodic subrequest sum by bounded namespace name. |
-| `cloudflare.durableobjects.sql_storage.max_namespace_bytes` | `By` | Maximum Durable Objects SQL storage across namespaces in the latest complete bucket, `By`. |
+| `cloudflare.durableobjects.sql_storage.max_namespace_bytes` | `By` | Maximum Durable Objects SQL storage by bounded namespace name in the latest complete bucket, `By`. |
 | `cloudflare.durableobjects.subrequests.request_body.bytes` | `By` | Durable Objects uncached request-body byte sum by bounded namespace name, `By`. |
-| `cloudflare.queues.backlog.max_queue_avg_messages` | `{message}` | Maximum per-queue average backlog messages in the latest complete bucket. |
-| `cloudflare.queues.backlog.max_queue_avg_bytes` | `By` | Maximum per-queue average backlog bytes in the latest complete bucket, `By`. |
-| `cloudflare.queues.consumer.max_queue_avg_concurrency` | `{consumer}` | Maximum per-queue average consumer concurrency in the latest complete bucket. |
-| `cloudflare.queues.delayed_backlog.max_queue_avg_messages` | `{message}` | Maximum per-queue average delayed backlog messages in the latest complete bucket. |
+| `cloudflare.queues.backlog.max_queue_avg_messages` | `{message}` | Maximum per-queue average backlog messages by bounded queue name in the latest complete bucket. |
+| `cloudflare.queues.backlog.max_queue_avg_bytes` | `By` | Maximum per-queue average backlog bytes by bounded queue name in the latest complete bucket, `By`. |
+| `cloudflare.queues.consumer.max_queue_avg_concurrency` | `{consumer}` | Maximum per-queue average consumer concurrency by bounded queue name in the latest complete bucket. |
+| `cloudflare.queues.delayed_backlog.max_queue_avg_messages` | `{message}` | Maximum per-queue average delayed backlog messages by bounded queue name in the latest complete bucket. |
 | `cloudflare.queues.message.operations` | `1` | Queue message operation count by bounded resolved queue name. |
 | `cloudflare.queues.message.billable_operations` | `1` | Queue billable operation sum by bounded resolved queue name. |
 | `cloudflare.email.routing.events` | `1` | Email Routing Groups count summed across account-owned zones, account aggregate. |
