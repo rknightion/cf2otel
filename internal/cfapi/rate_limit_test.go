@@ -12,6 +12,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/rknightion/cf2otel/internal/config"
@@ -54,6 +55,7 @@ func TestProcessMaxPauseConfigurationIdentity(t *testing.T) {
 // accept a different active configuration.
 func TestProcessRateLimitReviewIntegerCollision(t *testing.T) {
 	if os.Getenv("LOOP_TEST_COLLISION_CHILD") != "1" {
+		t.Parallel()
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestProcessRateLimitReviewIntegerCollision$", "-test.v")
@@ -113,6 +115,7 @@ func TestProcessRateLimitReviewIntegerCollision(t *testing.T) {
 
 func TestProcessRateLimitRepeatedConfiguration(t *testing.T) {
 	if os.Getenv("CF2OTEL_TEST_LIFECYCLE_CHILD") != "1" {
+		t.Parallel()
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestProcessRateLimitRepeatedConfiguration$", "-test.v")
@@ -154,6 +157,7 @@ func TestProcessRateLimitRepeatedConfiguration(t *testing.T) {
 
 func TestConfiguredLimiterPublicPaths(t *testing.T) {
 	if os.Getenv("CF2OTEL_TEST_LIMITER_CHILD") != "1" {
+		t.Parallel()
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestConfiguredLimiterPublicPaths$", "-test.v")
@@ -271,6 +275,9 @@ func runDefaultBudgetProcess(t *testing.T) bool {
 	if os.Getenv("CF2OTEL_TEST_DEFAULT_CHILD") == "1" {
 		return false
 	}
+	// The child owns every global it touches, so parents can wait together. A
+	// race-built child sleeps for a second at exit, which adds up when serial.
+	t.Parallel()
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^"+t.Name()+"$", "-test.v")
@@ -279,6 +286,27 @@ func runDefaultBudgetProcess(t *testing.T) bool {
 		t.Fatalf("default process: %v\n%s", err, output)
 	}
 	return true
+}
+
+// virtualDefaultBudgetProcess runs body in a fresh default-budget process on
+// the synctest clock: every limiter wait, pause and timeout applies in full and
+// costs no wall time. Servers must come from serveInMemory.
+func virtualDefaultBudgetProcess(t *testing.T, body func(t *testing.T)) {
+	t.Helper()
+	if runDefaultBudgetProcess(t) {
+		return
+	}
+	synctest.Test(t, body)
+}
+
+// serveInMemory points clients created afterwards at handler over the
+// in-memory network and returns its base URL. Only a child process may call it:
+// it replaces the default transport for good.
+func serveInMemory(t *testing.T, handler http.HandlerFunc) string {
+	t.Helper()
+	server := httptest.NewTestServer(t, handler)
+	http.DefaultTransport = server.Client().Transport
+	return server.URL
 }
 
 func TestReviewSharedBudgetPublicBoundary(t *testing.T) {
@@ -309,43 +337,41 @@ func TestReviewSharedBudgetPublicBoundary(t *testing.T) {
 }
 
 func TestReviewRedirectQueueOutsideNetworkTimeout(t *testing.T) {
-	if runDefaultBudgetProcess(t) {
-		return
-	}
-	// Exhaust the real REST burst before redirecting; quota waits remain outside HTTP timeout.
-	var calls atomic.Int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		calls.Add(1)
-		if r.URL.Path == "/redirect" {
-			http.Redirect(w, r, "/zones", http.StatusFound)
-			return
-		}
-		_, _ = w.Write([]byte(`{"success":true,"result":[]}`))
-	}))
-	defer server.Close()
-	cfg := config.Default().Cloudflare
-	// Pin the slow class rate this timeout regression needs; defaults now let
-	// REST use spare capacity and would finish both waits in about 0.53s.
-	cfg.RateLimit.REST.RequestsPerSecond = 1.25
-	if err := ConfigureProcessRateLimit(cfg.RateLimit); err != nil {
-		t.Fatal(err)
-	}
-	cfg.APIBase = server.URL
-	cfg.Timeout = 40 * time.Millisecond
-	api := New(cfg)
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-	defer cancel()
-	var out []any
-	for range cfg.RateLimit.REST.Burst {
-		if err := api.Get(ctx, "/zones", nil, &out); err != nil {
+	virtualDefaultBudgetProcess(t, func(t *testing.T) {
+		// Exhaust the real REST burst before redirecting; quota waits remain outside HTTP timeout.
+		var calls atomic.Int32
+		url := serveInMemory(t, func(w http.ResponseWriter, r *http.Request) {
+			calls.Add(1)
+			if r.URL.Path == "/redirect" {
+				http.Redirect(w, r, "/zones", http.StatusFound)
+				return
+			}
+			_, _ = w.Write([]byte(`{"success":true,"result":[]}`))
+		})
+		cfg := config.Default().Cloudflare
+		// Pin the slow class rate this timeout regression needs; defaults now let
+		// REST use spare capacity and would finish both waits in about 0.53s.
+		cfg.RateLimit.REST.RequestsPerSecond = 1.25
+		if err := ConfigureProcessRateLimit(cfg.RateLimit); err != nil {
 			t.Fatal(err)
 		}
-	}
-	started := time.Now()
-	err := api.Get(ctx, "/redirect", nil, &out)
-	if err != nil || calls.Load() != int32(cfg.RateLimit.REST.Burst+2) || time.Since(started) < 600*time.Millisecond {
-		t.Fatalf("quota waiting consumed network timeout: err=%v attempts=%d elapsed=%s callerContext=%v; want successful paced redirect within caller deadline", err, calls.Load(), time.Since(started), ctx.Err())
-	}
+		cfg.APIBase = url
+		cfg.Timeout = 40 * time.Millisecond
+		api := New(cfg)
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		defer cancel()
+		var out []any
+		for range cfg.RateLimit.REST.Burst {
+			if err := api.Get(ctx, "/zones", nil, &out); err != nil {
+				t.Fatal(err)
+			}
+		}
+		started := time.Now()
+		err := api.Get(ctx, "/redirect", nil, &out)
+		if err != nil || calls.Load() != int32(cfg.RateLimit.REST.Burst+2) || time.Since(started) < 600*time.Millisecond {
+			t.Fatalf("quota waiting consumed network timeout: err=%v attempts=%d elapsed=%s callerContext=%v; want successful paced redirect within caller deadline", err, calls.Load(), time.Since(started), ctx.Err())
+		}
+	})
 }
 
 // GraphQL is the only permitted POST path. Redirecting it must never convert

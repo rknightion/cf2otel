@@ -19,94 +19,92 @@ import (
 // held to one shared 1 rps quota, a single zone is, and a budget error that
 // names one zone pauses only that zone.
 func TestAccountBasedGraphQLBudgetIsPerResource(t *testing.T) {
-	if runDefaultBudgetProcess(t) {
-		return
-	}
-	limits := config.Default().Cloudflare.RateLimit
-	// Keep the resource-isolation timing scenario independent of default tuning.
-	limits.GraphQLScope = config.BucketConfig{RequestsPerSecond: 0.9, Burst: 2}
-	if err := ConfigureProcessRateLimit(limits); err != nil {
-		t.Fatal(err)
-	}
-	var mu sync.Mutex
-	headers := map[string]int{}
-	throttledHits := 0
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		var body struct {
-			Query string `json:"query"`
+	virtualDefaultBudgetProcess(t, func(t *testing.T) {
+		limits := config.Default().Cloudflare.RateLimit
+		// Keep the resource-isolation timing scenario independent of default tuning.
+		limits.GraphQLScope = config.BucketConfig{RequestsPerSecond: 0.9, Burst: 2}
+		if err := ConfigureProcessRateLimit(limits); err != nil {
+			t.Fatal(err)
 		}
-		_ = json.NewDecoder(r.Body).Decode(&body)
-		mu.Lock()
-		headers[r.Header.Get("X-Rate-Limit-Type")]++
-		mu.Unlock()
-		if strings.Contains(body.Query, `"zone-throttled"`) {
+		var mu sync.Mutex
+		headers := map[string]int{}
+		throttledHits := 0
+		url := serveInMemory(t, func(w http.ResponseWriter, r *http.Request) {
+			var body struct {
+				Query string `json:"query"`
+			}
+			_ = json.NewDecoder(r.Body).Decode(&body)
 			mu.Lock()
-			throttledHits++
+			headers[r.Header.Get("X-Rate-Limit-Type")]++
 			mu.Unlock()
-			_, _ = w.Write([]byte(`{"data":null,"errors":[{"message":"Zone zone-throttled has exceeded its rate limit. Please try again after 5 minutes.","extensions":{"code":"budget"}}]}`))
-			return
+			if strings.Contains(body.Query, `"zone-throttled"`) {
+				mu.Lock()
+				throttledHits++
+				mu.Unlock()
+				_, _ = w.Write([]byte(`{"data":null,"errors":[{"message":"Zone zone-throttled has exceeded its rate limit. Please try again after 5 minutes.","extensions":{"code":"budget"}}]}`))
+				return
+			}
+			_, _ = w.Write([]byte(`{"data":{"viewer":{"zones":[{"settings":{"events":{"enabled":true,"availableFields":["count"]}}}]}}}`))
+		})
+		cfg := config.Default().Cloudflare
+		cfg.APIBase = url
+		settings := func(ctx context.Context, zone string) error {
+			_, err := New(cfg).DatasetSettings(ctx, ZoneScope, zone, "events")
+			return err
 		}
-		_, _ = w.Write([]byte(`{"data":{"viewer":{"zones":[{"settings":{"events":{"enabled":true,"availableFields":["count"]}}}]}}}`))
-	}))
-	defer server.Close()
-	cfg := config.Default().Cloudflare
-	cfg.APIBase = server.URL
-	settings := func(ctx context.Context, zone string) error {
-		_, err := New(cfg).DatasetSettings(ctx, ZoneScope, zone, "events")
-		return err
-	}
 
-	// Eight zones, one request each: well under each zone's quota, so they must
-	// not queue behind a single per-token bucket (eight requests at 0.8 rps
-	// with burst 2 need about 7.5s).
-	start := time.Now()
-	for i := range 8 {
-		if err := settings(context.Background(), "zone-"+string(rune('a'+i))); err != nil {
-			t.Fatal(err)
+		// Eight zones, one request each: well under each zone's quota, so they must
+		// not queue behind a single per-token bucket (eight requests at 0.8 rps
+		// with burst 2 need about 7.5s).
+		start := time.Now()
+		for i := range 8 {
+			if err := settings(context.Background(), "zone-"+string(rune('a'+i))); err != nil {
+				t.Fatal(err)
+			}
 		}
-	}
-	if elapsed := time.Since(start); elapsed > 3*time.Second {
-		t.Errorf("distinct zones shared one quota: 8 requests took %s", elapsed)
-	}
-
-	// Four requests to one zone are held to that zone's 0.9 rps (burst 2).
-	start = time.Now()
-	for range 4 {
-		if err := settings(context.Background(), "zone-single"); err != nil {
-			t.Fatal(err)
+		if elapsed := time.Since(start); elapsed > 3*time.Second {
+			t.Errorf("distinct zones shared one quota: 8 requests took %s", elapsed)
 		}
-	}
-	if elapsed := time.Since(start); elapsed < 2*time.Second {
-		t.Errorf("one zone was not held to its own quota: 4 requests took %s", elapsed)
-	}
 
-	// A budget error naming one zone pauses that zone, not every GraphQL caller.
-	throttled, cancel := context.WithTimeout(context.Background(), 2*time.Second)
-	defer cancel()
-	if err := settings(throttled, "zone-throttled"); err == nil {
-		t.Fatal("throttled zone succeeded")
-	}
-	sibling, stop := context.WithTimeout(context.Background(), 2*time.Second)
-	defer stop()
-	if err := settings(sibling, "zone-sibling"); err != nil {
-		t.Errorf("one zone's budget error paused another zone: %v", err)
-	}
-	again, done := context.WithTimeout(context.Background(), 200*time.Millisecond)
-	defer done()
-	if err := settings(again, "zone-throttled"); err == nil {
-		t.Error("throttled zone was not paused")
-	}
+		// Four requests to one zone are held to that zone's 0.9 rps (burst 2).
+		start = time.Now()
+		for range 4 {
+			if err := settings(context.Background(), "zone-single"); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if elapsed := time.Since(start); elapsed < 2*time.Second {
+			t.Errorf("one zone was not held to its own quota: 4 requests took %s", elapsed)
+		}
 
-	mu.Lock()
-	defer mu.Unlock()
-	// The budget error paused the zone: neither the in-call retry nor the
-	// second call reached Cloudflare again.
-	if throttledHits != 1 {
-		t.Errorf("throttled zone was requested %d times during its pause, want 1", throttledHits)
-	}
-	if len(headers) != 1 || headers["account-based"] == 0 {
-		t.Errorf("GraphQL requests must all opt into account-based rate limiting: %v", headers)
-	}
+		// A budget error naming one zone pauses that zone, not every GraphQL caller.
+		throttled, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		if err := settings(throttled, "zone-throttled"); err == nil {
+			t.Fatal("throttled zone succeeded")
+		}
+		sibling, stop := context.WithTimeout(context.Background(), 2*time.Second)
+		defer stop()
+		if err := settings(sibling, "zone-sibling"); err != nil {
+			t.Errorf("one zone's budget error paused another zone: %v", err)
+		}
+		again, done := context.WithTimeout(context.Background(), 200*time.Millisecond)
+		defer done()
+		if err := settings(again, "zone-throttled"); err == nil {
+			t.Error("throttled zone was not paused")
+		}
+
+		mu.Lock()
+		defer mu.Unlock()
+		// The budget error paused the zone: neither the in-call retry nor the
+		// second call reached Cloudflare again.
+		if throttledHits != 1 {
+			t.Errorf("throttled zone was requested %d times during its pause, want 1", throttledHits)
+		}
+		if len(headers) != 1 || headers["account-based"] == 0 {
+			t.Errorf("GraphQL requests must all opt into account-based rate limiting: %v", headers)
+		}
+	})
 }
 
 // If Cloudflare answers with a per-token budget error despite the header, the
