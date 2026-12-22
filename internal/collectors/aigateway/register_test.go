@@ -63,7 +63,7 @@ func TestRegisterCapsWindowForBoundedExport(t *testing.T) {
 // Exercise the production 90-second budget with invented, not live, traffic.
 // Fifty large records exceed it; two halvings partition complete timestamp
 // groups into successful commits without reducing the configured capture cap.
-const deliveryEdgeDelay = time.Second
+const deliveryEdgeDelay = 250 * time.Millisecond
 
 type deliveryMetrics struct {
 	telemetry.Emitter
@@ -321,9 +321,10 @@ func TestRegisterAdaptiveDeliveryBudget(t *testing.T) {
 		committed = append(committed, [2]time.Time{previous, mark})
 		previous = mark
 	}
-	// The sink answers each POST after a second, so one commit of the 8 MiB
-	// budget (about 24 capped rows) cannot fit a 15-second aggregate budget.
-	scheduler.CommitTimeout = 15 * time.Second
+	// The sink answers each POST after deliveryEdgeDelay, so one commit of the
+	// 8 MiB budget (about 24 capped rows) cannot fit an aggregate budget of 15
+	// such delays. Only that ratio matters, so both are kept short.
+	scheduler.CommitTimeout = 15 * deliveryEdgeDelay
 	scheduler.CommitBudgetBytes = 8 << 20
 	ctx, cancel := context.WithTimeout(context.Background(), 7*time.Minute)
 	defer cancel()

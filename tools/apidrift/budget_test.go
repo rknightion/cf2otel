@@ -12,6 +12,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/rknightion/cf2otel/internal/cfapi"
@@ -20,7 +21,9 @@ import (
 
 // Settings use the real HTTP client and process-wide class limiter. The existing
 // shape fixture supplies REST rows: this witness isolates the dominant settings
-// workload without calling Cloudflare or accelerating the production clock.
+// workload without calling Cloudflare. The child runs on the synctest clock with
+// an in-memory server, so the default pacing applies in full but costs no wall
+// time.
 type pacedContractAPI struct {
 	fakeAPI
 	client *cfapi.HTTPClient
@@ -54,12 +57,18 @@ func TestBudgetDefaultLimiterContract(t *testing.T) {
 		}
 		return
 	}
+	// Only the child enters a bubble: it has its own process-wide limiter, which
+	// no other test has touched.
+	synctest.Test(t, budgetDefaultLimiterWitness)
+}
+
+func budgetDefaultLimiterWitness(t *testing.T) {
 	c, err := loadContract("../../spec/cloudflare/contract.json")
 	if err != nil {
 		t.Fatal(err)
 	}
 	var calls atomic.Int32
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	server := httptest.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/graphql" {
 			t.Error("unexpected non-GraphQL fixture request")
 			w.WriteHeader(404)
@@ -98,7 +107,9 @@ func TestBudgetDefaultLimiterContract(t *testing.T) {
 		}
 		_ = json.NewEncoder(w).Encode(map[string]any{"data": map[string]any{"viewer": map[string]any{scope: []any{node}}}})
 	}))
-	defer server.Close()
+	// cfapi.New clones the default transport, so this routes the real client to
+	// the in-memory network. The child process exits afterwards.
+	http.DefaultTransport = server.Client().Transport
 	cfg := config.Default().Cloudflare
 	cfg.APIBase = server.URL
 	cfg.Timeout = 10 * time.Second
