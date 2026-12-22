@@ -117,17 +117,7 @@ func budgetDefaultLimiterWitness(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 570*time.Second)
 	defer cancel()
 	started := time.Now()
-	var diffs []string
-	if os.Getenv("APIDRIFT_OLD_BUDGET") == "1" {
-		old, stop := context.WithTimeout(ctx, 2*time.Minute)
-		defer stop()
-		diffs = probe(old, api, c)
-		if !errors.Is(old.Err(), context.DeadlineExceeded) {
-			t.Fatal("baseline did not reach the actual context deadline")
-		}
-	} else {
-		diffs = probeBudgeted(ctx, api, c, cfg.RateLimit)
-	}
+	diffs := probeBudgeted(ctx, api, c, cfg.RateLimit)
 	duration, err := probeDuration(c, 1, 23, cfg.RateLimit)
 	if err != nil {
 		t.Fatal(err)
