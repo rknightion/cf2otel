@@ -27,7 +27,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "expr": "max(cf2otel_checkpoint_age_seconds{service_name=\"cf2otel\",cf2otel_collector=\"access.logins\"})",
+          "expr": "max(cf2otel_checkpoint_age_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"access.logins\"})",
           "instant": true,
           "range": false,
           "refId": "A"

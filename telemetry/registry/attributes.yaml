@@ -18,11 +18,6 @@ groups:
         stability: development
         brief: "Telemetry attribute `cf2otel.build.version`."
         examples: ["0.1.0"]
-      - id: cf2otel.collector
-        type: string
-        stability: development
-        brief: "Telemetry attribute `cf2otel.collector`."
-        examples: ["http.requests"]
       - id: cf2otel.collector.name
         type: string
         stability: development

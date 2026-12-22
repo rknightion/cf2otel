@@ -7,7 +7,7 @@ groups:
     attributes:
       - ref: event_name
         requirement_level: required
-      - ref: cf2otel.collector
+      - ref: io.m7kni.exporter.collector.name
         requirement_level: required
       - ref: cf2otel.poll.outcome
         requirement_level: required
@@ -27,7 +27,7 @@ groups:
     stability: development
     brief: "Warning log emitted when source retention forces a collector window advance."
     attributes:
-      - ref: cf2otel.collector
+      - ref: io.m7kni.exporter.collector.name
         requirement_level: required
       - ref: cf2otel.window.from
         requirement_level: required

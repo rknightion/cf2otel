@@ -46,11 +46,11 @@ Tracker model: `~/repos/agent-docs/docs/github-tracker.md` (maintainers only).
 - `GET /accounts/{a}/cfd_tunnel` without Cloudflare Tunnel Read returns 200 with an empty list.
   Treat an empty tunnel list as unproven until the token's permissions are confirmed.
 - Live proof for a collector is 60 continuous minutes in which the increase of
-  `cf2otel_scrape_duration_seconds_count` equals the increase of `cf2otel_scrape_success_total`
+  `io_m7kni_exporter_collector_duration_seconds_count` equals the increase of `cf2otel_scrape_success_total`
   (at least one attempt, one exporter instance, no counter reset), per collector, using
-  `codex/live-hour.py` unchanged. A series that exists or a checkpoint that advanced is not proof.
-  A counter that never incremented has no series: an absent `cf2otel_scrape_errors_total` is not a
-  gap. Before closeout read `time() - cf2otel_scrape_last_success_timestamp_seconds` per collector.
+  `codex/live-hour.py` (it must query these names). A series that exists or a checkpoint that advanced is not proof.
+  A counter that never incremented has no series: an absent `io_m7kni_exporter_collector_errors_total` is not a
+  gap. Before closeout read `time() - io_m7kni_exporter_collector_last_success_timestamp_seconds` per collector.
 - After a start, the first cycle may fail once on account-scoped collectors; begin an hour proof
   after the first complete cycle and never revert a healthy deploy for it.
 - The scheduled "Cloudflare API drift" workflow is not a required check (`ci-success` is). Read

@@ -3,7 +3,7 @@
 package semconv
 
 // APIDuration is the histogram cf2otel.api.duration: Physical Cloudflare HTTP request duration through response headers, excluding limiter wait, by collector and REST/GraphQL method.
-// Attributes: cf2otel.api.method, cf2otel.collector, cf2otel.error.class.
+// Attributes: cf2otel.api.method, cf2otel.error.class, io.m7kni.exporter.collector.name.
 const (
 	APIDurationName        = "cf2otel.api.duration"
 	APIDurationUnit        = "s"
@@ -11,7 +11,7 @@ const (
 )
 
 // APIEnvelopeErrors is the counter cf2otel.api.envelope_errors: Unsuccessful Cloudflare API envelopes returned with successful HTTP status.
-// Attributes: cf2otel.collector, cf2otel.status_class.
+// Attributes: cf2otel.status_class, io.m7kni.exporter.collector.name.
 const (
 	APIEnvelopeErrorsName        = "cf2otel.api.envelope_errors"
 	APIEnvelopeErrorsUnit        = "{error}"
@@ -19,7 +19,7 @@ const (
 )
 
 // APILimiterWait is the histogram cf2otel.api.limiter_wait: Process limiter acquisition time for each physical Cloudflare HTTP request, by collector and REST/GraphQL method.
-// Attributes: cf2otel.api.method, cf2otel.collector, cf2otel.error.class.
+// Attributes: cf2otel.api.method, cf2otel.error.class, io.m7kni.exporter.collector.name.
 const (
 	APILimiterWaitName        = "cf2otel.api.limiter_wait"
 	APILimiterWaitUnit        = "s"
@@ -27,7 +27,7 @@ const (
 )
 
 // APIRequests is the counter cf2otel.api.requests: Physical Cloudflare HTTP requests by collector, REST/GraphQL method and failure-only error class.
-// Attributes: cf2otel.api.method, cf2otel.collector, cf2otel.error.class.
+// Attributes: cf2otel.api.method, cf2otel.error.class, io.m7kni.exporter.collector.name.
 const (
 	APIRequestsName        = "cf2otel.api.requests"
 	APIRequestsUnit        = "{request}"
@@ -51,7 +51,7 @@ const (
 )
 
 // CheckpointAge is the gauge cf2otel.checkpoint.age: Age of the oldest collector checkpoint.
-// Attributes: cf2otel.collector.
+// Attributes: io.m7kni.exporter.collector.name.
 const (
 	CheckpointAgeName        = "cf2otel.checkpoint.age"
 	CheckpointAgeUnit        = "s"
@@ -59,7 +59,7 @@ const (
 )
 
 // CheckpointBacklog is the gauge cf2otel.checkpoint.backlog: Checkpoint age beyond the current source holdback.
-// Attributes: cf2otel.collector.
+// Attributes: io.m7kni.exporter.collector.name.
 const (
 	CheckpointBacklogName        = "cf2otel.checkpoint.backlog"
 	CheckpointBacklogUnit        = "s"
@@ -107,7 +107,7 @@ const (
 )
 
 // PollCommittedItems is the counter cf2otel.poll.committed.items: Checkpointed windows, logs and spans after successful delivery and checkpoint persistence.
-// Attributes: cf2otel.collector, cf2otel.export.signal.
+// Attributes: cf2otel.export.signal, io.m7kni.exporter.collector.name.
 const (
 	PollCommittedItemsName        = "cf2otel.poll.committed.items"
 	PollCommittedItemsUnit        = "{item}"
@@ -115,7 +115,7 @@ const (
 )
 
 // PollPhaseDuration is the histogram cf2otel.poll.phase.duration: Poll wall time in collection, commit-lock wait and commit delivery; excludes overlapping aggregate HTTP times.
-// Attributes: cf2otel.collector, cf2otel.poll.phase.
+// Attributes: cf2otel.poll.phase, io.m7kni.exporter.collector.name.
 const (
 	PollPhaseDurationName        = "cf2otel.poll.phase.duration"
 	PollPhaseDurationUnit        = "s"
@@ -129,48 +129,24 @@ const (
 	ProcessStartTimeDescription = "Unix time the cf2otel process started."
 )
 
-// ScrapeDuration is the histogram cf2otel.scrape.duration: Collector scrape duration.
-// Attributes: cf2otel.collector.
-const (
-	ScrapeDurationName        = "cf2otel.scrape.duration"
-	ScrapeDurationUnit        = "s"
-	ScrapeDurationDescription = "Collector scrape duration."
-)
-
 // ScrapeElapsed is the gauge cf2otel.scrape.elapsed: Maximum of active elapsed time and last completed poll duration.
-// Attributes: cf2otel.collector.
+// Attributes: io.m7kni.exporter.collector.name.
 const (
 	ScrapeElapsedName        = "cf2otel.scrape.elapsed"
 	ScrapeElapsedUnit        = "s"
 	ScrapeElapsedDescription = "Maximum of active elapsed time and last completed poll duration."
 )
 
-// ScrapeErrors is the counter cf2otel.scrape.errors: Collector scrape errors.
-// Attributes: cf2otel.collector, cf2otel.error.class.
-const (
-	ScrapeErrorsName        = "cf2otel.scrape.errors"
-	ScrapeErrorsUnit        = "1"
-	ScrapeErrorsDescription = "Collector scrape errors."
-)
-
 // ScrapeInterval is the gauge cf2otel.scrape.interval: Actual registered collector polling interval.
-// Attributes: cf2otel.collector.
+// Attributes: io.m7kni.exporter.collector.name.
 const (
 	ScrapeIntervalName        = "cf2otel.scrape.interval"
 	ScrapeIntervalUnit        = "s"
 	ScrapeIntervalDescription = "Actual registered collector polling interval."
 )
 
-// ScrapeLastSuccessTimestamp is the gauge cf2otel.scrape.last_success_timestamp: Time of last successful collector scrape.
-// Attributes: cf2otel.collector.
-const (
-	ScrapeLastSuccessTimestampName        = "cf2otel.scrape.last_success_timestamp"
-	ScrapeLastSuccessTimestampUnit        = "s"
-	ScrapeLastSuccessTimestampDescription = "Time of last successful collector scrape."
-)
-
 // ScrapeSuccess is the counter cf2otel.scrape.success: Collector scrape success state.
-// Attributes: cf2otel.collector.
+// Attributes: io.m7kni.exporter.collector.name.
 const (
 	ScrapeSuccessName        = "cf2otel.scrape.success"
 	ScrapeSuccessUnit        = "1"
@@ -178,7 +154,7 @@ const (
 )
 
 // WindowCatchupWindows is the counter cf2otel.window.catchup_windows: Additional bounded collector windows committed in one scheduler tick.
-// Attributes: cf2otel.collector.
+// Attributes: io.m7kni.exporter.collector.name.
 const (
 	WindowCatchupWindowsName        = "cf2otel.window.catchup_windows"
 	WindowCatchupWindowsUnit        = "1"
@@ -186,7 +162,7 @@ const (
 )
 
 // WindowCommitFailures is the counter cf2otel.window.commit_failures: Failed window commits by retry or dropped outcome.
-// Attributes: cf2otel.collector, cf2otel.export.signal, outcome.
+// Attributes: cf2otel.export.signal, io.m7kni.exporter.collector.name, outcome.
 const (
 	WindowCommitFailuresName        = "cf2otel.window.commit_failures"
 	WindowCommitFailuresUnit        = "1"
@@ -194,7 +170,7 @@ const (
 )
 
 // WindowGap is the counter cf2otel.window.gap: Skipped retention-gap seconds by collector.
-// Attributes: cf2otel.collector.
+// Attributes: io.m7kni.exporter.collector.name.
 const (
 	WindowGapName        = "cf2otel.window.gap"
 	WindowGapUnit        = "s"
@@ -202,7 +178,7 @@ const (
 )
 
 // ZonesDiscovered is the gauge cf2otel.zones.discovered: Zones returned by discovery for a complete collector poll.
-// Attributes: cf2otel.collector.
+// Attributes: io.m7kni.exporter.collector.name.
 const (
 	ZonesDiscoveredName        = "cf2otel.zones.discovered"
 	ZonesDiscoveredUnit        = "{zone}"
@@ -210,7 +186,7 @@ const (
 )
 
 // ZonesFiltered is the gauge cf2otel.zones.filtered: Zones removed by include, ownership or exclusion selection, by reason.
-// Attributes: cf2otel.collector, cf2otel.zone.reason.
+// Attributes: cf2otel.zone.reason, io.m7kni.exporter.collector.name.
 const (
 	ZonesFilteredName        = "cf2otel.zones.filtered"
 	ZonesFilteredUnit        = "{zone}"
@@ -218,7 +194,7 @@ const (
 )
 
 // ZonesProcessed is the gauge cf2otel.zones.processed: Distinct eligible zones queried in a complete collector poll.
-// Attributes: cf2otel.collector.
+// Attributes: io.m7kni.exporter.collector.name.
 const (
 	ZonesProcessedName        = "cf2otel.zones.processed"
 	ZonesProcessedUnit        = "{zone}"
@@ -226,7 +202,7 @@ const (
 )
 
 // ZonesSkipped is the gauge cf2otel.zones.skipped: Eligible zones not queried in a complete collector poll, by reason.
-// Attributes: cf2otel.collector, cf2otel.zone.reason.
+// Attributes: cf2otel.zone.reason, io.m7kni.exporter.collector.name.
 const (
 	ZonesSkippedName        = "cf2otel.zones.skipped"
 	ZonesSkippedUnit        = "{zone}"
@@ -1199,4 +1175,28 @@ const (
 	GenAiClientOperationDurationName        = "gen_ai.client.operation.duration"
 	GenAiClientOperationDurationUnit        = "s"
 	GenAiClientOperationDurationDescription = "GenAI operation duration."
+)
+
+// IoM7kniExporterCollectorDuration is the histogram io.m7kni.exporter.collector.duration: Time one collection took, whether it succeeded or failed.
+// Attributes: error.type, io.m7kni.exporter.collector.name.
+const (
+	IoM7kniExporterCollectorDurationName        = "io.m7kni.exporter.collector.duration"
+	IoM7kniExporterCollectorDurationUnit        = "s"
+	IoM7kniExporterCollectorDurationDescription = "Time one collection took, whether it succeeded or failed."
+)
+
+// IoM7kniExporterCollectorErrors is the counter io.m7kni.exporter.collector.errors: Errors a collector met, including those that did not fail the whole collection.
+// Attributes: error.type, io.m7kni.exporter.collector.name.
+const (
+	IoM7kniExporterCollectorErrorsName        = "io.m7kni.exporter.collector.errors"
+	IoM7kniExporterCollectorErrorsUnit        = "{error}"
+	IoM7kniExporterCollectorErrorsDescription = "Errors a collector met, including those that did not fail the whole collection."
+)
+
+// IoM7kniExporterCollectorLastSuccessTimestamp is the gauge io.m7kni.exporter.collector.last_success.timestamp: Unix time at which the collector last finished a collection without failing.
+// Attributes: io.m7kni.exporter.collector.name.
+const (
+	IoM7kniExporterCollectorLastSuccessTimestampName        = "io.m7kni.exporter.collector.last_success.timestamp"
+	IoM7kniExporterCollectorLastSuccessTimestampUnit        = "s"
+	IoM7kniExporterCollectorLastSuccessTimestampDescription = "Unix time at which the collector last finished a collection without failing."
 )

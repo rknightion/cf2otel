@@ -166,7 +166,6 @@ func TestRegisteredIdentityOutcomeCounterDeltas(t *testing.T) {
 func TestPollAndCollect(t *testing.T) {
 	e := &fakeEmitter{}
 	s := New(e, "0.1.0", "abc")
-	s.Expect("httpreq.events")
 	s.SetIdentityStats(func() identity.Stats { return identity.Stats{Matched: 2, Unmatched: 3, Ambiguous: 1} })
 	now := time.Date(2026, 9, 23, 10, 0, 0, 0, time.UTC)
 	if err := s.Poll(context.Background(), "access.logins", 250*time.Millisecond, nil, now); err != nil {
@@ -188,7 +187,7 @@ func TestPollAndCollect(t *testing.T) {
 	if len(e.counters) != 7 || len(e.histograms) != 2 {
 		t.Fatalf("counters=%d histograms=%d", len(e.counters), len(e.histograms))
 	}
-	if len(e.gauges) != 5 {
+	if len(e.gauges) != 4 {
 		t.Fatalf("gauges=%d", len(e.gauges))
 	}
 	start := e.gauges[len(e.gauges)-1]
@@ -204,13 +203,14 @@ func TestPollAndCollect(t *testing.T) {
 	if identityValues["matched"] != 2 || identityValues["unmatched"] != 3 || identityValues["ambiguous"] != 1 {
 		t.Fatalf("identity outcome counters: %+v", identityValues)
 	}
-	missing := false
+	// httpreq.events has only failed, so it has no last success at all.
+	var succeeded []string
 	for _, g := range e.gauges {
-		if g.name == "cf2otel.scrape.last_success_timestamp" && g.value == 0 && len(g.attrs) == 1 && g.attrs[0].Value == "httpreq.events" {
-			missing = true
+		if g.name == semconv.MetricCollectorLastSuccess && len(g.attrs) == 1 {
+			succeeded = append(succeeded, g.attrs[0].Value)
 		}
 	}
-	if !missing {
-		t.Fatal("missing collector did not produce sentinel last-success gauge")
+	if len(succeeded) != 1 || succeeded[0] != "access.logins" {
+		t.Fatalf("collectors with a last success = %q, want only access.logins", succeeded)
 	}
 }

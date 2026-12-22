@@ -1,6 +1,32 @@
 # Signals
 
-All signals carry `service.name=cf2otel`. Cloudflare-specific names begin `cloudflare.*`; GenAI names follow `gen_ai.*`; the poller's own measurements begin `cf2otel.*`. The [generated telemetry reference](telemetry.md) lists the registry schema. Its `cf2otel.poll.outcome` and `cf2otel.export.signal` values differ from the emitted values; see [completed poll diagnostics](#completed-poll-diagnostics) for those values.
+All signals carry `service.name=cf2otel`. Cloudflare-specific names begin `cloudflare.*`; GenAI names follow `gen_ai.*`; the poller's own measurements begin `cf2otel.*`, apart from the [names every exporter shares](#names-shared-with-other-exporters), which begin `io.m7kni.exporter.*`. The [generated telemetry reference](telemetry.md) lists the registry schema. Its `cf2otel.poll.outcome` and `cf2otel.export.signal` values differ from the emitted values; see [completed poll diagnostics](#completed-poll-diagnostics) for those values.
+
+## Names shared with other exporters
+
+The collector's last success, duration and errors, and the attribute that names the collector, come from
+the [shared exporter registry](https://github.com/rknightion/.github/tree/main/telemetry/registry), so that
+one dashboard and one alert work for every exporter. `io.m7kni.exporter.collector.name` is on every signal
+that names a collector, including the `cf2otel.*` metrics, logs and spans.
+
+A collector reports no last success until its first successful collection since the exporter started.
+Every collection records its duration, with `error.type` only when it failed.
+
+### Upgrading from the old names
+
+This is a breaking change. The old and new names are never emitted together, so update queries, alerts,
+recording rules and `otlp.metric_denylist` or `otlp.attribute_denylist` entries with the upgrade. An old
+name in either list stops the exporter at start-up. Checkpoints are unaffected.
+
+| Old OTLP name | New OTLP name | Old Prometheus name | New Prometheus name |
+| --- | --- | --- | --- |
+| `cf2otel.scrape.last_success_timestamp` | `io.m7kni.exporter.collector.last_success.timestamp` | `cf2otel_scrape_last_success_timestamp_seconds` | `io_m7kni_exporter_collector_last_success_timestamp_seconds` |
+| `cf2otel.scrape.duration` | `io.m7kni.exporter.collector.duration` | `cf2otel_scrape_duration_seconds` | `io_m7kni_exporter_collector_duration_seconds` |
+| `cf2otel.scrape.errors` | `io.m7kni.exporter.collector.errors` | `cf2otel_scrape_errors_total` | `io_m7kni_exporter_collector_errors_total` |
+| attribute `cf2otel.collector` | attribute `io.m7kni.exporter.collector.name` | label `cf2otel_collector` | label `io_m7kni_exporter_collector_name` |
+| attribute `cf2otel.error.class` on the errors counter | attribute `error.type` | label `cf2otel_error_class` | label `error_type` |
+
+The `cf2otel.api.*` metrics keep `cf2otel.error.class`.
 
 ## Cloudflare physical-request self-metrics
 
@@ -13,7 +39,7 @@ and records nothing. Cancellation while acquiring quota also records nothing.
 The existing read-only guard, limiter rate, retries and collector cadence are
 unchanged.
 
-These three metrics carry only `cf2otel.collector` (the scheduler's registered
+These three metrics carry only `io.m7kni.exporter.collector.name` (the scheduler's registered
 collector name, or `unattributed` outside scheduled/one-shot/range collection),
 `cf2otel.api.method` (`rest` or `graphql`) and, only on a failed HTTP exchange,
 `cf2otel.error.class`. HTTP 429 is `rate_limited`, HTTP 401/403 is `auth`,
@@ -75,7 +101,7 @@ unmatched exclusion is ignored; an unmatched include still has its existing
 behavior. A valid selection entirely removed by exclusions is a successful empty
 zone poll. Account-level queries, including Logpush's account scope, are unchanged.
 
-The four `cf2otel.zones.*` gauges use only `cf2otel.collector`; filtered and skipped
+The four `cf2otel.zones.*` gauges use only `io.m7kni.exporter.collector.name`; filtered and skipped
 also use `cf2otel.zone.reason`. Reasons are bounded to `include`, `exclude`,
 `unentitled`, `no_account`, and `other`. Discovered counts the API discovery result;
 filtered counts zones removed by selection; processed counts distinct zones
@@ -355,9 +381,9 @@ The seat source is `GET /accounts/{account}/access/users`. Cloudflare's [officia
 | `cf2otel.zones.filtered` | `{zone}` | Zones removed by include, ownership or exclusion selection, by reason. |
 | `cf2otel.zones.processed` | `{zone}` | Distinct eligible zones queried in a complete collector poll. |
 | `cf2otel.zones.skipped` | `{zone}` | Eligible zones not queried in a complete collector poll, by reason. `unentitled` includes disabled/absent zone datasets during `cloudflare.entitlement_backoff`; no zone or dataset ID labels. |
-| `cf2otel.scrape.duration` | `s` | Collector scrape duration. Explicit histogram boundaries in seconds: 0.25, 0.5, 1, 1.5, 2, 3, 4, 5, 7.5, 10, 15, 20, 30, 45, 60, 90, 120. |
-| `cf2otel.scrape.errors` | `1` | Collector scrape errors. |
-| `cf2otel.scrape.last_success_timestamp` | `s` | Time of last successful collector scrape. |
+| `io.m7kni.exporter.collector.duration` | `s` | Time one collection took; failed collections carry `error.type`. Explicit histogram boundaries in seconds: 0.25, 0.5, 1, 1.5, 2, 3, 4, 5, 7.5, 10, 15, 20, 30, 45, 60, 90, 120. |
+| `io.m7kni.exporter.collector.errors` | `{error}` | Errors a collector met, by `error.type`. |
+| `io.m7kni.exporter.collector.last_success.timestamp` | `s` | Unix time of the last successful collection. Absent until the first success. |
 | `cf2otel.export.success` | `1` | Successful OTLP exports. |
 | `cf2otel.export.errors` | `1` | Failed OTLP exports. |
 | `cf2otel.build.info` | `1` | Build identity. |
@@ -424,7 +450,7 @@ The retired AI Gateway dashboard's **Data boundaries** panel was static provenan
 | R2 operations | `cloudflare.r2.action_type`; string action type, selected only when advertised. |
 | RUM | `cloudflare.rum.country`, `cloudflare.rum.device_type`, `cloudflare.rum.site_tag`; gauges use device and optional site tag. Web-vitals quantiles that are absent, null or negative emit no point, including when a previous window had a value; genuine zero measurements remain zero. |
 | Window delivery | `cf2otel.window.*` describes retention gaps and commit outcomes. |
-| Poller | `cf2otel.collector`, `cf2otel.version`, `cf2otel.commit`, `cf2otel.export.signal`, `cf2otel.build.version`, `cf2otel.build.commit` |
+| Poller | `io.m7kni.exporter.collector.name`, `cf2otel.version`, `cf2otel.commit`, `cf2otel.export.signal`, `cf2otel.build.version`, `cf2otel.build.commit` |
 
 D1/KV/Queue/Durable Objects base metrics resolve IDs through read-only account list endpoints. Successful and failed name lookups are cached for one hour, shared within each domain. Requests start at 50 rows per page and follow server-capped page sizes, up to 100 pages and 5000 rows. Only a complete, consistent list is published; a later-page or refresh failure replaces any expired mapping with a failed state, yielding `other` for one hour rather than retaining stale names indefinitely. Blank, invalid UTF-8, over-128-character, reserved `other`, unknown and ambiguous names yield `other`; IDs never become a fallback label. Optional unavailable grouping fields yield a safe remainder; required Queue statistics fields remain mandatory.
 
@@ -464,9 +490,10 @@ This exhaustive inventory is keyed to the `internal/semconv` declarations. It in
 | Metric | `cf2otel.process.start_time` |
 | Attribute | `cf2otel.identity.outcome` |
 | Attribute | `cf2otel.error.class` |
-| Metric | `cf2otel.scrape.duration` |
-| Metric | `cf2otel.scrape.errors` |
-| Metric | `cf2otel.scrape.last_success_timestamp` |
+| Attribute | `error.type` |
+| Metric | `io.m7kni.exporter.collector.duration` |
+| Metric | `io.m7kni.exporter.collector.errors` |
+| Metric | `io.m7kni.exporter.collector.last_success.timestamp` |
 | Metric | `cf2otel.scrape.success` |
 | Metric | `cf2otel.zones.discovered` |
 | Metric | `cf2otel.zones.filtered` |
@@ -553,7 +580,7 @@ This exhaustive inventory is keyed to the `internal/semconv` declarations. It in
 | Attribute | `cf2otel.api.method` |
 | Attribute | `cf2otel.build.commit` |
 | Attribute | `cf2otel.build.version` |
-| Attribute | `cf2otel.collector` |
+| Attribute | `io.m7kni.exporter.collector.name` |
 | Attribute | `cf2otel.collector.name` |
 | Attribute | `cf2otel.commit` |
 | Attribute | `cf2otel.export.signal` |
@@ -759,25 +786,25 @@ This exhaustive inventory is keyed to the `internal/semconv` declarations. It in
 | `cloudflare.tunnel.connector.version` | Tunnel connector.version. (CFO-0048.01) |
 
 
-## Collector scrape error classes
+## Collector error types
 
-Registration seeds `cf2otel.scrape.errors` with one zero-valued point per
-registered, enabled collector, using `cf2otel.error.class="other"`. This makes
+Registration seeds `io.m7kni.exporter.collector.errors` with one zero-valued point per
+registered, enabled collector, using `error.type="other"`. This makes
 never-failing collectors visible without recording a failure. Window collectors
 also receive a zero-valued `cf2otel.window.commit_failures` point with only
-`cf2otel.collector`; actual commit failures continue to carry their existing
+`io.m7kni.exporter.collector.name`; actual commit failures continue to carry their existing
 signal and retry/dropped outcome dimensions. Disabled collectors get no seed,
 and disabling periodic self-observability snapshots does not disable these
 registration points. Dry-run does not export or persist them.
 
-`cf2otel.scrape.errors` remains a monotonic counter with unit `1`: each failed
-collector attempt adds one, grouped by `cf2otel.collector` and the bounded
-`cf2otel.error.class` attribute. Successful attempts do not add an error. No raw
+`io.m7kni.exporter.collector.errors` remains a monotonic counter with unit `{error}`: each failed
+collector attempt adds one, grouped by `io.m7kni.exporter.collector.name` and the bounded
+`error.type` attribute. Successful attempts do not add an error. No raw
 error message, upstream field name, response body or HTTP code becomes an attribute.
 
 | Attribute | Values |
 | --- | --- |
-| `cf2otel.error.class` | `rate_limited`, `auth`, `unentitled`, `timeout`, `schema`, `other` |
+| `error.type` | `rate_limited`, `auth`, `unentitled`, `timeout`, `schema`, `other` |
 
 Classification follows typed errors through wrappers. Explicit typed entitlement
 errors take precedence over HTTP status: unavailable GraphQL fields or disabled
@@ -953,7 +980,7 @@ reports a partly advertised optional group (for example health without the check
 
 `cf2otel.poll.completed` is one structured process-pipeline log per scheduler run,
 including successful, failed and shutdown-canceled runs. `cf2otel.poll.outcome` is
-`success`, `error` or `canceled`; `cf2otel.collector` is a registered collector name.
+`success`, `error` or `canceled`; `io.m7kni.exporter.collector.name` is a registered collector name.
 Its JSON body includes wall durations (`duration_seconds`, `collect_seconds`,
 `commit_lock_seconds`, `commit_seconds`), `committed_windows`, `committed_logs`,
 `committed_spans`, and `api` request totals split into `list_requests`,

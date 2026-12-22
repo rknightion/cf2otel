@@ -123,7 +123,7 @@ func assertZoneGauge(t *testing.T, out *telemetry.Buffer, domain, name, reason s
 		for _, a := range m.Attrs {
 			attrs[a.Key] = a.Value
 		}
-		if attrs["cf2otel.collector"] != domain || attrs["cf2otel.zone.reason"] != reason {
+		if attrs["io.m7kni.exporter.collector.name"] != domain || attrs["cf2otel.zone.reason"] != reason {
 			continue
 		}
 		if len(attrs) != 1 && (reason == "" || len(attrs) != 2) {

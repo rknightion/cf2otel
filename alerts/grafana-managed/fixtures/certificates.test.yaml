@@ -9,7 +9,7 @@
           "values": "1 1"
         },
         {
-          "series": "cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"}",
+          "series": "io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}",
           "values": "300 300"
         },
         {
@@ -28,7 +28,7 @@
               "value": 1
             }
           ],
-          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
+          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
         },
         {
           "eval_time": "5m",
@@ -38,7 +38,7 @@
               "value": 0
             }
           ],
-          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
+          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
         }
       ]
     },
@@ -49,7 +49,7 @@
           "values": "1 1"
         },
         {
-          "series": "cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"}",
+          "series": "io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}",
           "values": "300 300"
         },
         {
@@ -68,7 +68,7 @@
               "value": 0
             }
           ],
-          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
+          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
         },
         {
           "eval_time": "5m",
@@ -78,7 +78,7 @@
               "value": 0
             }
           ],
-          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
+          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
         }
       ]
     },
@@ -89,7 +89,7 @@
           "values": "1 1"
         },
         {
-          "series": "cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"}",
+          "series": "io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}",
           "values": "300 300"
         },
         {
@@ -108,7 +108,7 @@
               "value": 1
             }
           ],
-          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
+          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
         },
         {
           "eval_time": "5m",
@@ -118,7 +118,7 @@
               "value": 0
             }
           ],
-          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
+          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
         }
       ]
     },
@@ -129,7 +129,7 @@
           "values": "1 1"
         },
         {
-          "series": "cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"}",
+          "series": "io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}",
           "values": "300 300"
         }
       ],
@@ -139,7 +139,7 @@
         {
           "eval_time": "5m",
           "exp_samples": [],
-          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
+          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
         },
         {
           "eval_time": "5m",
@@ -149,7 +149,7 @@
               "value": 1
             }
           ],
-          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
+          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
         }
       ]
     },
@@ -160,7 +160,7 @@
           "values": "1 1"
         },
         {
-          "series": "cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"}",
+          "series": "io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}",
           "values": "300 300"
         },
         {
@@ -174,7 +174,7 @@
         {
           "eval_time": "5m",
           "exp_samples": [],
-          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
+          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
         },
         {
           "eval_time": "5m",
@@ -184,7 +184,7 @@
               "value": 0
             }
           ],
-          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
+          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
         }
       ]
     },
@@ -195,7 +195,7 @@
           "values": "1 1"
         },
         {
-          "series": "cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"}",
+          "series": "io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}",
           "values": "300 300"
         },
         {
@@ -209,7 +209,7 @@
         {
           "eval_time": "5m",
           "exp_samples": [],
-          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
+          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
         },
         {
           "eval_time": "5m",
@@ -219,7 +219,7 @@
               "value": 0
             }
           ],
-          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
+          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
         }
       ]
     },
@@ -230,7 +230,7 @@
           "values": "1 1"
         },
         {
-          "series": "cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"}",
+          "series": "io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}",
           "values": "300 300"
         },
         {
@@ -249,7 +249,7 @@
               "value": 0
             }
           ],
-          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
+          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
         },
         {
           "eval_time": "5m",
@@ -259,7 +259,7 @@
               "value": 1
             }
           ],
-          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
+          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
         }
       ]
     },
@@ -270,7 +270,7 @@
           "values": "1 1"
         },
         {
-          "series": "cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"}",
+          "series": "io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}",
           "values": "-10499 -10499"
         },
         {
@@ -289,7 +289,7 @@
               "value": 1
             }
           ],
-          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
+          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
         },
         {
           "eval_time": "5m",
@@ -299,7 +299,7 @@
               "value": 1
             }
           ],
-          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
+          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
         }
       ]
     },
@@ -310,7 +310,7 @@
           "values": "1 1"
         },
         {
-          "series": "cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"}",
+          "series": "io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}",
           "values": "-10500 -10500"
         },
         {
@@ -324,12 +324,12 @@
         {
           "eval_time": "5m",
           "exp_samples": [],
-          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
+          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
         },
         {
           "eval_time": "5m",
           "exp_samples": [],
-          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
+          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
         }
       ]
     },
@@ -340,7 +340,7 @@
           "values": "1 1"
         },
         {
-          "series": "cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"}",
+          "series": "io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}",
           "values": "-10501 -10501"
         },
         {
@@ -354,12 +354,12 @@
         {
           "eval_time": "5m",
           "exp_samples": [],
-          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
+          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
         },
         {
           "eval_time": "5m",
           "exp_samples": [],
-          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
+          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
         }
       ]
     },
@@ -374,7 +374,7 @@
           "values": "100 stale"
         },
         {
-          "series": "cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"}",
+          "series": "io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}",
           "values": "-1 60"
         },
         {
@@ -397,7 +397,7 @@
               "value": 1
             }
           ],
-          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
+          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
         },
         {
           "eval_time": "1m",
@@ -407,7 +407,7 @@
               "value": 0
             }
           ],
-          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
+          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
         },
         {
           "eval_time": "0s",
@@ -417,7 +417,7 @@
               "value": 1
             }
           ],
-          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
+          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
         },
         {
           "eval_time": "1m",
@@ -427,7 +427,7 @@
               "value": 0
             }
           ],
-          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
+          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
         }
       ]
     },
@@ -442,7 +442,7 @@
           "values": "100 stale"
         },
         {
-          "series": "cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"}",
+          "series": "io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}",
           "values": "-1 60"
         }
       ],
@@ -457,12 +457,12 @@
               "value": 1
             }
           ],
-          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
+          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
         },
         {
           "eval_time": "1m",
           "exp_samples": [],
-          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
+          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
         },
         {
           "eval_time": "0s",
@@ -472,12 +472,12 @@
               "value": 1
             }
           ],
-          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
+          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
         },
         {
           "eval_time": "1m",
           "exp_samples": [],
-          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
+          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
         }
       ]
     },
@@ -492,8 +492,8 @@
           "values": "2000000x240"
         },
         {
-          "series": "cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\",instance=\"new-demo\"}",
-          "values": "0x240"
+          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\",instance=\"new-demo\"}",
+          "values": "3600x240"
         },
         {
           "series": "cf2otel_process_start_time_seconds{service_name=\"cf2otel\",instance=\"new-demo\"}",
@@ -511,7 +511,7 @@
               "value": 0
             }
           ],
-          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
+          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
         },
         {
           "eval_time": "14400s",
@@ -521,7 +521,7 @@
               "value": 0
             }
           ],
-          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
+          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
         }
       ]
     },
@@ -536,8 +536,8 @@
           "values": "2000000x240"
         },
         {
-          "series": "cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\",instance=\"new-demo\"}",
-          "values": "0x240"
+          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\",instance=\"new-demo\"}",
+          "values": "3600x240"
         },
         {
           "series": "cf2otel_process_start_time_seconds{service_name=\"cf2otel\",instance=\"new-demo\"}",
@@ -550,12 +550,12 @@
         {
           "eval_time": "14400s",
           "exp_samples": [],
-          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
+          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
         },
         {
           "eval_time": "14400s",
           "exp_samples": [],
-          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
+          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
         }
       ]
     },
@@ -570,7 +570,7 @@
           "values": "100"
         },
         {
-          "series": "cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\",instance=\"stale-demo\"}",
+          "series": "io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\",instance=\"stale-demo\"}",
           "values": "-10800"
         },
         {
@@ -582,7 +582,7 @@
           "values": "2000000"
         },
         {
-          "series": "cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\",instance=\"fresh-demo\"}",
+          "series": "io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\",instance=\"fresh-demo\"}",
           "values": "-1"
         }
       ],
@@ -597,7 +597,7 @@
               "value": 0
             }
           ],
-          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
+          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
         },
         {
           "eval_time": "0s",
@@ -607,7 +607,7 @@
               "value": 0
             }
           ],
-          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
+          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
         }
       ]
     },
@@ -628,12 +628,12 @@
         {
           "eval_time": "0s",
           "exp_samples": [],
-          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
+          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))"
         },
         {
           "eval_time": "0s",
           "exp_samples": [],
-          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
+          "expr": "(max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_status!~\"active|backup_issued\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)) or on (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (0 * max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) ((cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))))"
         }
       ]
     }

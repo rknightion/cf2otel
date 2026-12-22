@@ -343,7 +343,7 @@ span; its content logs use the content side to distinguish request and response 
 | `EventStatusIncidentUpdate` | Log | `cloudflare.status.update.id` and source `updated_at` (record timestamp); edited updates retain their ID with a new timestamp. |
 | `EventPoll` | Log | None: one diagnostic summary per scheduler run, outside checkpoint commits. Correlate with its operational trace ID; retries are separate polls, not duplicate source events. |
 | `EventProcessLog` | Log | None: diagnostic process log, not source data. Records are batched outside checkpoint commits and may be lost or repeated across restarts; a commit never re-emits one. |
-| `EventWindowGap` | Log | `cf2otel.collector`, `cf2otel.window.from`, `cf2otel.window.floor` and `cloudflare.dns.zone` when present. |
+| `EventWindowGap` | Log | `io.m7kni.exporter.collector.name`, `cf2otel.window.from`, `cf2otel.window.floor` and `cloudflare.dns.zone` when present. |
 
 cf2otel also emits two span families. Deduplicate the AI Gateway request span by
 `cloudflare.ai_gateway.gateway.name` and `cloudflare.ai_gateway.log.id`. Deduplicate the

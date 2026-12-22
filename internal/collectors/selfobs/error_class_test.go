@@ -162,12 +162,12 @@ func TestRegisteredScrapeErrorClasses(t *testing.T) {
 				found := false
 				for _, scope := range data.ScopeMetrics {
 					for _, metric := range scope.Metrics {
-						if metric.Name != semconv.MetricScrapeErrors {
+						if metric.Name != semconv.MetricCollectorErrors {
 							continue
 						}
 						found = true
 						sum, ok := metric.Data.(metricdata.Sum[float64])
-						if !ok || !sum.IsMonotonic || metric.Unit != "1" {
+						if !ok || !sum.IsMonotonic || metric.Unit != "{error}" {
 							t.Fatalf("scrape errors counter contract: %+v", metric)
 						}
 						if len(sum.DataPoints) != 2 {
@@ -188,7 +188,7 @@ func TestRegisteredScrapeErrorClasses(t *testing.T) {
 							default:
 								t.Fatalf("unexpected error point: %+v", point)
 							}
-							class, ok := point.Attributes.Value(attribute.Key(semconv.AttrErrorClass))
+							class, ok := point.Attributes.Value(attribute.Key(semconv.AttrErrorType))
 							if !ok || class.AsString() != wantClass || point.Value != wantValue {
 								t.Fatalf("error point = %+v, want class %q value %v", point, wantClass, wantValue)
 							}

@@ -5,67 +5,67 @@
     {
       "input_series": [
         {
-          "series": "cf2otel_zones_discovered{service_name=\"cf2otel\",instance=\"fresh-fixture\",cf2otel_collector=\"fixture-collector\"}",
+          "series": "cf2otel_zones_discovered{service_name=\"cf2otel\",instance=\"fresh-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\"}",
           "values": "8+0x5"
         },
         {
-          "series": "cf2otel_zones_discovered{service_name=\"cf2otel\",instance=\"replica-fixture\",cf2otel_collector=\"fixture-collector\"}",
+          "series": "cf2otel_zones_discovered{service_name=\"cf2otel\",instance=\"replica-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\"}",
           "values": "8+0x5"
         },
         {
-          "series": "cf2otel_zones_discovered{service_name=\"cf2otel\",instance=\"old-fixture\",cf2otel_collector=\"fixture-collector\"}",
+          "series": "cf2otel_zones_discovered{service_name=\"cf2otel\",instance=\"old-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\"}",
           "values": "8+0x5"
         },
         {
-          "series": "cf2otel_zones_filtered{service_name=\"cf2otel\",instance=\"fresh-fixture\",cf2otel_collector=\"fixture-collector\",cf2otel_zone_reason=\"exclude\"}",
+          "series": "cf2otel_zones_filtered{service_name=\"cf2otel\",instance=\"fresh-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\",cf2otel_zone_reason=\"exclude\"}",
           "values": "2+0x5"
         },
         {
-          "series": "cf2otel_zones_filtered{service_name=\"cf2otel\",instance=\"replica-fixture\",cf2otel_collector=\"fixture-collector\",cf2otel_zone_reason=\"exclude\"}",
+          "series": "cf2otel_zones_filtered{service_name=\"cf2otel\",instance=\"replica-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\",cf2otel_zone_reason=\"exclude\"}",
           "values": "2+0x5"
         },
         {
-          "series": "cf2otel_zones_filtered{service_name=\"cf2otel\",instance=\"old-fixture\",cf2otel_collector=\"fixture-collector\",cf2otel_zone_reason=\"exclude\"}",
+          "series": "cf2otel_zones_filtered{service_name=\"cf2otel\",instance=\"old-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\",cf2otel_zone_reason=\"exclude\"}",
           "values": "2+0x5"
         },
         {
-          "series": "cf2otel_zones_processed{service_name=\"cf2otel\",instance=\"fresh-fixture\",cf2otel_collector=\"fixture-collector\"}",
+          "series": "cf2otel_zones_processed{service_name=\"cf2otel\",instance=\"fresh-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\"}",
           "values": "6+0x5"
         },
         {
-          "series": "cf2otel_zones_processed{service_name=\"cf2otel\",instance=\"replica-fixture\",cf2otel_collector=\"fixture-collector\"}",
+          "series": "cf2otel_zones_processed{service_name=\"cf2otel\",instance=\"replica-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\"}",
           "values": "6+0x5"
         },
         {
-          "series": "cf2otel_zones_processed{service_name=\"cf2otel\",instance=\"old-fixture\",cf2otel_collector=\"fixture-collector\"}",
+          "series": "cf2otel_zones_processed{service_name=\"cf2otel\",instance=\"old-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\"}",
           "values": "6+0x5"
         },
         {
-          "series": "cf2otel_zones_skipped{service_name=\"cf2otel\",instance=\"fresh-fixture\",cf2otel_collector=\"fixture-collector\",cf2otel_zone_reason=\"unentitled\"}",
+          "series": "cf2otel_zones_skipped{service_name=\"cf2otel\",instance=\"fresh-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\",cf2otel_zone_reason=\"unentitled\"}",
           "values": "0+0x5"
         },
         {
-          "series": "cf2otel_zones_skipped{service_name=\"cf2otel\",instance=\"replica-fixture\",cf2otel_collector=\"fixture-collector\",cf2otel_zone_reason=\"unentitled\"}",
+          "series": "cf2otel_zones_skipped{service_name=\"cf2otel\",instance=\"replica-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\",cf2otel_zone_reason=\"unentitled\"}",
           "values": "0+0x5"
         },
         {
-          "series": "cf2otel_zones_skipped{service_name=\"cf2otel\",instance=\"old-fixture\",cf2otel_collector=\"fixture-collector\",cf2otel_zone_reason=\"unentitled\"}",
+          "series": "cf2otel_zones_skipped{service_name=\"cf2otel\",instance=\"old-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\",cf2otel_zone_reason=\"unentitled\"}",
           "values": "0+0x5"
         },
         {
-          "series": "cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",instance=\"fresh-fixture\",cf2otel_collector=\"fixture-collector\"}",
+          "series": "io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",instance=\"fresh-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\"}",
           "values": "300+0x5"
         },
         {
-          "series": "cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",instance=\"replica-fixture\",cf2otel_collector=\"fixture-collector\"}",
+          "series": "io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",instance=\"replica-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\"}",
           "values": "300+0x5"
         },
         {
-          "series": "cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",instance=\"old-fixture\",cf2otel_collector=\"fixture-collector\"}",
+          "series": "io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",instance=\"old-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\"}",
           "values": "-900+0x5"
         },
         {
-          "series": "cf2otel_zones_discovered{service_name=\"cf2otel\",instance=\"unknown-fixture\",cf2otel_collector=\"fixture-collector\"}",
+          "series": "cf2otel_zones_discovered{service_name=\"cf2otel\",instance=\"unknown-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\"}",
           "values": "99+0x5"
         }
       ],
@@ -76,72 +76,72 @@
           "eval_time": "5m",
           "exp_samples": [
             {
-              "labels": "{instance=\"fresh-fixture\",cf2otel_collector=\"fixture-collector\"}",
+              "labels": "{instance=\"fresh-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\"}",
               "value": 8
             },
             {
-              "labels": "{instance=\"replica-fixture\",cf2otel_collector=\"fixture-collector\"}",
+              "labels": "{instance=\"replica-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\"}",
               "value": 8
             }
           ],
-          "expr": "max by (instance, cf2otel_collector, cf2otel_zone_reason) (cf2otel_zones_discovered{service_name=\"cf2otel\"}) and on (instance, cf2otel_collector) (time() - max by (instance, cf2otel_collector) (cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\"}) < 900)"
+          "expr": "max by (instance, io_m7kni_exporter_collector_name, cf2otel_zone_reason) (cf2otel_zones_discovered{service_name=\"cf2otel\"}) and on (instance, io_m7kni_exporter_collector_name) (time() - max by (instance, io_m7kni_exporter_collector_name) (io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\"}) < 900)"
         },
         {
           "eval_time": "5m",
           "exp_samples": [
             {
-              "labels": "{instance=\"fresh-fixture\",cf2otel_collector=\"fixture-collector\",cf2otel_zone_reason=\"exclude\"}",
+              "labels": "{instance=\"fresh-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\",cf2otel_zone_reason=\"exclude\"}",
               "value": 2
             },
             {
-              "labels": "{instance=\"replica-fixture\",cf2otel_collector=\"fixture-collector\",cf2otel_zone_reason=\"exclude\"}",
+              "labels": "{instance=\"replica-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\",cf2otel_zone_reason=\"exclude\"}",
               "value": 2
             }
           ],
-          "expr": "max by (instance, cf2otel_collector, cf2otel_zone_reason) (cf2otel_zones_filtered{service_name=\"cf2otel\"}) and on (instance, cf2otel_collector) (time() - max by (instance, cf2otel_collector) (cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\"}) < 900)"
+          "expr": "max by (instance, io_m7kni_exporter_collector_name, cf2otel_zone_reason) (cf2otel_zones_filtered{service_name=\"cf2otel\"}) and on (instance, io_m7kni_exporter_collector_name) (time() - max by (instance, io_m7kni_exporter_collector_name) (io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\"}) < 900)"
         },
         {
           "eval_time": "5m",
           "exp_samples": [
             {
-              "labels": "{instance=\"fresh-fixture\",cf2otel_collector=\"fixture-collector\"}",
+              "labels": "{instance=\"fresh-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\"}",
               "value": 6
             },
             {
-              "labels": "{instance=\"replica-fixture\",cf2otel_collector=\"fixture-collector\"}",
+              "labels": "{instance=\"replica-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\"}",
               "value": 6
             }
           ],
-          "expr": "max by (instance, cf2otel_collector, cf2otel_zone_reason) (cf2otel_zones_processed{service_name=\"cf2otel\"}) and on (instance, cf2otel_collector) (time() - max by (instance, cf2otel_collector) (cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\"}) < 900)"
+          "expr": "max by (instance, io_m7kni_exporter_collector_name, cf2otel_zone_reason) (cf2otel_zones_processed{service_name=\"cf2otel\"}) and on (instance, io_m7kni_exporter_collector_name) (time() - max by (instance, io_m7kni_exporter_collector_name) (io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\"}) < 900)"
         },
         {
           "eval_time": "5m",
           "exp_samples": [
             {
-              "labels": "{instance=\"fresh-fixture\",cf2otel_collector=\"fixture-collector\",cf2otel_zone_reason=\"unentitled\"}",
+              "labels": "{instance=\"fresh-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\",cf2otel_zone_reason=\"unentitled\"}",
               "value": 0
             },
             {
-              "labels": "{instance=\"replica-fixture\",cf2otel_collector=\"fixture-collector\",cf2otel_zone_reason=\"unentitled\"}",
+              "labels": "{instance=\"replica-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\",cf2otel_zone_reason=\"unentitled\"}",
               "value": 0
             }
           ],
-          "expr": "max by (instance, cf2otel_collector, cf2otel_zone_reason) (cf2otel_zones_skipped{service_name=\"cf2otel\"}) and on (instance, cf2otel_collector) (time() - max by (instance, cf2otel_collector) (cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\"}) < 900)"
+          "expr": "max by (instance, io_m7kni_exporter_collector_name, cf2otel_zone_reason) (cf2otel_zones_skipped{service_name=\"cf2otel\"}) and on (instance, io_m7kni_exporter_collector_name) (time() - max by (instance, io_m7kni_exporter_collector_name) (io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\"}) < 900)"
         }
       ]
     },
     {
       "input_series": [
         {
-          "series": "cf2otel_scrape_errors_total{service_name=\"cf2otel\",instance=\"fresh-fixture\",cf2otel_collector=\"fixture-collector\",cf2otel_error_class=\"auth\"}",
+          "series": "io_m7kni_exporter_collector_errors_total{service_name=\"cf2otel\",instance=\"fresh-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\",error_type=\"auth\"}",
           "values": "0+1x5"
         },
         {
-          "series": "cf2otel_scrape_errors_total{service_name=\"cf2otel\",instance=\"fresh-fixture\",cf2otel_collector=\"fixture-collector\",cf2otel_error_class=\"timeout\"}",
+          "series": "io_m7kni_exporter_collector_errors_total{service_name=\"cf2otel\",instance=\"fresh-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\",error_type=\"timeout\"}",
           "values": "0+2x5"
         },
         {
-          "series": "cf2otel_scrape_errors_total{service_name=\"cf2otel\",instance=\"fresh-fixture\",cf2otel_collector=\"fixture-collector\",cf2otel_error_class=\"other\"}",
+          "series": "io_m7kni_exporter_collector_errors_total{service_name=\"cf2otel\",instance=\"fresh-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\",error_type=\"other\"}",
           "values": "0+0x5"
         }
       ],
@@ -152,19 +152,19 @@
           "eval_time": "5m",
           "exp_samples": [
             {
-              "labels": "{instance=\"fresh-fixture\",cf2otel_collector=\"fixture-collector\",cf2otel_error_class=\"auth\"}",
+              "labels": "{instance=\"fresh-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\",error_type=\"auth\"}",
               "value": 5
             },
             {
-              "labels": "{instance=\"fresh-fixture\",cf2otel_collector=\"fixture-collector\",cf2otel_error_class=\"timeout\"}",
+              "labels": "{instance=\"fresh-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\",error_type=\"timeout\"}",
               "value": 10
             },
             {
-              "labels": "{instance=\"fresh-fixture\",cf2otel_collector=\"fixture-collector\",cf2otel_error_class=\"other\"}",
+              "labels": "{instance=\"fresh-fixture\",io_m7kni_exporter_collector_name=\"fixture-collector\",error_type=\"other\"}",
               "value": 0
             }
           ],
-          "expr": "sum by (instance, cf2otel_collector, cf2otel_error_class) (increase(cf2otel_scrape_errors_total{service_name=\"cf2otel\"}[5m]))"
+          "expr": "sum by (instance, io_m7kni_exporter_collector_name, error_type) (increase(io_m7kni_exporter_collector_errors_total{service_name=\"cf2otel\"}[5m]))"
         }
       ]
     },
@@ -176,7 +176,7 @@
         {
           "eval_time": "5m",
           "exp_samples": [],
-          "expr": "sum by (instance, cf2otel_collector, cf2otel_error_class) (increase(cf2otel_scrape_errors_total{service_name=\"cf2otel\"}[5m]))"
+          "expr": "sum by (instance, io_m7kni_exporter_collector_name, error_type) (increase(io_m7kni_exporter_collector_errors_total{service_name=\"cf2otel\"}[5m]))"
         }
       ]
     },

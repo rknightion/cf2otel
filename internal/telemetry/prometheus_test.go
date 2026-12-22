@@ -80,7 +80,7 @@ func TestPrometheusAlongsideOTLP(t *testing.T) {
 	if err := p.Emitter.Counter(ctx, semconv.MetricAPIRequests, 3, attrs...); err != nil {
 		t.Fatal(err)
 	}
-	if err := p.Emitter.Gauge(ctx, semconv.MetricScrapeLastSuccess, 42); err != nil {
+	if err := p.Emitter.Gauge(ctx, semconv.MetricCollectorLastSuccess, 42); err != nil {
 		t.Fatal(err)
 	}
 	if err := p.Emitter.Histogram(ctx, semconv.MetricAPIDuration, .5, attrs...); err != nil {
@@ -113,7 +113,7 @@ func TestPrometheusAlongsideOTLP(t *testing.T) {
 	}
 	for range 3 {
 		text := scrape()
-		for _, want := range []string{"cf2otel_api_requests_total", "cf2otel_scrape_last_success_timestamp_seconds", "cf2otel_api_duration_seconds_bucket", `"2xx"`} {
+		for _, want := range []string{"cf2otel_api_requests_total", "io_m7kni_exporter_collector_last_success_timestamp_seconds", "cf2otel_api_duration_seconds_bucket", `"2xx"`} {
 			if !strings.Contains(text, want) {
 				t.Fatalf("missing %s in %s", want, text)
 			}

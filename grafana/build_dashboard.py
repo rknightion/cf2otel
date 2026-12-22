@@ -26,6 +26,7 @@ TEMPO = "${ds_tempo}"
 VIZ_VERSION = "12.1.0"
 
 S = 'service_name="cf2otel"'
+ANY_COLLECTOR = 'io_m7kni_exporter_collector_name!=""'
 # Entity filters. A variable's "All" value is ".*", which also matches series without the label.
 HTTP = S + ',cloudflare_http_zone=~"$zone",cloudflare_http_host=~"$host"'
 HTTP_ZONE = S + ',cloudflare_http_zone=~"$zone"'
@@ -90,7 +91,7 @@ HIGH_HTTP_INTERVAL_SECONDS = warp_deployment_seconds(
 )
 HIGH_HTTP_FRESHNESS_SECONDS = 3 * HIGH_HTTP_INTERVAL_SECONDS
 HIGH_HTTP_FRESH = (
-    '(time() - max by (instance) (cf2otel_scrape_last_success_timestamp_seconds{service_name="cf2otel",cf2otel_collector="httpreq.metrics"}) < '
+    '(time() - max by (instance) (io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name="cf2otel",io_m7kni_exporter_collector_name="httpreq.metrics"}) < '
     + str(HIGH_HTTP_FRESHNESS_SECONDS)
     + ")"
 )
@@ -101,7 +102,7 @@ WARP_LAST_SEEN_WINDOW_SECONDS = warp_deployment_seconds(
 )
 WARP_FRESHNESS_SECONDS = 3 * WARP_INTERVAL_SECONDS
 WARP_FRESH = (
-    '(time() - max by (instance) (cf2otel_scrape_last_success_timestamp_seconds{service_name="cf2otel",cf2otel_collector="warp.fleet"}) < '
+    '(time() - max by (instance) (io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name="cf2otel",io_m7kni_exporter_collector_name="warp.fleet"}) < '
     + str(WARP_FRESHNESS_SECONDS)
     + ")"
 )
@@ -109,7 +110,7 @@ WARP_FRESH = (
 ACCESS_SEATS_INTERVAL_SECONDS = access_seats_interval_seconds()
 ACCESS_SEATS_FRESHNESS_SECONDS = 3 * ACCESS_SEATS_INTERVAL_SECONDS
 ACCESS_SEATS_FRESH = (
-    '(time() - max by (instance) (cf2otel_scrape_last_success_timestamp_seconds{service_name="cf2otel",cf2otel_collector="access.seats"}) < '
+    '(time() - max by (instance) (io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name="cf2otel",io_m7kni_exporter_collector_name="access.seats"}) < '
     + str(ACCESS_SEATS_FRESHNESS_SECONDS)
     + ")"
 )
@@ -119,17 +120,19 @@ CERTS_PACKS_FRESHNESS_SECONDS = 3 * CERTS_PACKS_INTERVAL_SECONDS
 
 
 def last_success_or_start(selector: str) -> str:
-    """Per-replica last-success series, with the never-succeeded placeholder replaced.
+    """Per-replica last-success series, with process start standing in before one exists.
 
-    The exporter reports a last success of 0 until a collector's first successful
-    poll after start reaches a self-observability report. A restarted replica's
-    previous series age out first, so that replica's process start time stands in:
-    a restart stays fresh, and a collector that never succeeds still goes stale
-    one threshold after the process started.
+    A collector has no last-success series until its first successful poll after
+    start reaches a self-observability report. A restarted replica's previous
+    series age out first, so that replica's process start time stands in for
+    every registered collector (the interval gauge lists them): a restart stays
+    fresh, and a collector that never succeeds still goes stale one threshold
+    after the process started.
     """
-    series = f'cf2otel_scrape_last_success_timestamp_seconds{{service_name="cf2otel",{selector}}}'
+    series = f'io_m7kni_exporter_collector_last_success_timestamp_seconds{{service_name="cf2otel",{selector}}}'
+    registered = f'cf2otel_scrape_interval_seconds{{service_name="cf2otel",{selector}}}'
     return (
-        f"({series} != 0) or (({series} == 0) + on (instance) group_left () "
+        f"({series}) or on (instance, io_m7kni_exporter_collector_name) ((0 * {registered}) + on (instance) group_left () "
         'max by (instance) (cf2otel_process_start_time_seconds{service_name="cf2otel"}))'
     )
 
@@ -137,7 +140,7 @@ def last_success_or_start(selector: str) -> str:
 # OTLP service.instance.id translates to the Prometheus instance label.
 CERT_FRESH = (
     "(time() - max by (instance) ("
-    + last_success_or_start('cf2otel_collector="certs.packs"')
+    + last_success_or_start('io_m7kni_exporter_collector_name="certs.packs"')
     + ") < "
     + str(CERTS_PACKS_FRESHNESS_SECONDS)
     + ")"
@@ -1006,11 +1009,11 @@ def overview(d: Dashboard) -> dict:
     d.stat(
         1001,
         "Collectors reporting",
-        "Distinct collectors that exported a last-success timestamp in the latest sample. "
+        "Distinct registered collectors in the latest sample. "
         "Compare with the collectors you enabled; a missing collector never registered.",
         [
             prom(
-                f"count(max by (cf2otel_collector) (cf2otel_scrape_last_success_timestamp_seconds{{{S}}}))",
+                f"count(max by (io_m7kni_exporter_collector_name) (cf2otel_scrape_interval_seconds{{{S}}}))",
                 instant=True,
             )
         ],
@@ -1023,7 +1026,7 @@ def overview(d: Dashboard) -> dict:
         "Matches the cf2otel collector-stale alert threshold. Zero is healthy.",
         [
             prom(
-                f"count((time() - max by (cf2otel_collector) (cf2otel_scrape_last_success_timestamp_seconds{{{S}}})) > 900) or vector(0)",
+                f"count((time() - max by (io_m7kni_exporter_collector_name) ({last_success_or_start(ANY_COLLECTOR)})) > 900) or vector(0)",
                 instant=True,
             )
         ],
@@ -1037,7 +1040,7 @@ def overview(d: Dashboard) -> dict:
         "so errors alone are not data loss.",
         [
             prom(
-                f"sum(increase(cf2otel_scrape_errors_total{{{S}}}[$__range])) or vector(0)",
+                f"sum(increase(io_m7kni_exporter_collector_errors_total{{{S}}}[$__range])) or vector(0)",
                 instant=True,
             )
         ],
@@ -4692,14 +4695,13 @@ def platform_tab(d: Dashboard) -> dict:
 
 
 def collector_tab(d: Dashboard) -> dict:
-    never = [mapping_range(1e9, 1e12, "never succeeded", RED)]
     d.stat(
         2701,
         "Collectors reporting",
-        "Distinct collectors with a last-success timestamp in the latest sample.",
+        "Distinct registered collectors in the latest sample.",
         [
             prom(
-                f"count(max by (cf2otel_collector) (cf2otel_scrape_last_success_timestamp_seconds{{{S}}}))",
+                f"count(max by (io_m7kni_exporter_collector_name) (cf2otel_scrape_interval_seconds{{{S}}}))",
                 instant=True,
             )
         ],
@@ -4710,7 +4712,7 @@ def collector_tab(d: Dashboard) -> dict:
         "Collectors whose last successful poll is older than 15 minutes, or that never succeeded. Zero is healthy.",
         [
             prom(
-                f"count((time() - max by (cf2otel_collector) (cf2otel_scrape_last_success_timestamp_seconds{{{S}}})) > 900) or vector(0)",
+                f"count((time() - max by (io_m7kni_exporter_collector_name) ({last_success_or_start(ANY_COLLECTOR)})) > 900) or vector(0)",
                 instant=True,
             )
         ],
@@ -4773,43 +4775,52 @@ def collector_tab(d: Dashboard) -> dict:
         401,
         "Collector last-success age",
         "Seconds since each collector last succeeded, with checkpoint age, poll outcomes and p95 poll duration over the "
-        "selected range. An absent series needs investigation too. Ages over 15 minutes are stale (the collector-stale alert fires); "
+        "selected range. A blank age means no success since the exporter started. Ages over 15 minutes are stale (the collector-stale alert fires); "
         "checkpoint ages over 12 hours risk the Access log's one-day reach.",
         [
             table_q(
-                f"max by (cf2otel_collector) (time() - cf2otel_scrape_last_success_timestamp_seconds{{{S}}})",
+                f"max by (io_m7kni_exporter_collector_name) (time() - io_m7kni_exporter_collector_last_success_timestamp_seconds{{{S}}})",
                 "A",
             ),
-            table_q(f"max by (cf2otel_collector) (cf2otel_checkpoint_age_seconds{{{S}}})", "B"),
             table_q(
-                f"sum by (cf2otel_collector) (increase(cf2otel_scrape_success_total{{{S}}}[$__range]))",
+                f"max by (io_m7kni_exporter_collector_name) (cf2otel_checkpoint_age_seconds{{{S}}})",
+                "B",
+            ),
+            table_q(
+                f"sum by (io_m7kni_exporter_collector_name) (increase(cf2otel_scrape_success_total{{{S}}}[$__range]))",
                 "C",
             ),
             table_q(
-                f"sum by (cf2otel_collector) (increase(cf2otel_scrape_errors_total{{{S}}}[$__range]))",
+                f"sum by (io_m7kni_exporter_collector_name) (increase(io_m7kni_exporter_collector_errors_total{{{S}}}[$__range]))",
                 "D",
             ),
             table_q(
-                f"histogram_quantile(0.95, sum by (cf2otel_collector, le) (rate(cf2otel_scrape_duration_seconds_bucket{{{S}}}[$__range])))",
+                f"histogram_quantile(0.95, sum by (io_m7kni_exporter_collector_name, le) (rate(io_m7kni_exporter_collector_duration_seconds_bucket{{{S}}}[$__range])))",
                 "E",
             ),
         ],
         columns={
-            "cf2otel_collector": "Collector",
+            "io_m7kni_exporter_collector_name": "Collector",
             "Value #A": "Last success",
             "Value #B": "Checkpoint age",
             "Value #C": "Successful polls",
             "Value #D": "Failed polls",
             "Value #E": "Poll p95",
         },
-        order=["cf2otel_collector", "Value #A", "Value #B", "Value #C", "Value #D", "Value #E"],
+        order=[
+            "io_m7kni_exporter_collector_name",
+            "Value #A",
+            "Value #B",
+            "Value #C",
+            "Value #D",
+            "Value #E",
+        ],
         sort_by="Last success",
         overrides=[
             by_name(
                 "Last success",
                 unit="s",
                 decimals=0,
-                mappings=never,
                 thresholds=steps((GREEN, None), (YELLOW, 600), (RED, 900)),
                 custom={
                     "cellOptions": {"type": "color-background", "mode": "basic"},
@@ -4840,13 +4851,12 @@ def collector_tab(d: Dashboard) -> dict:
         "red is stale (over 15 minutes, the alert threshold).",
         [
             prom(
-                f"max by (cf2otel_collector) (time() - cf2otel_scrape_last_success_timestamp_seconds{{{S}}})",
-                "{{cf2otel_collector}}",
+                f"max by (io_m7kni_exporter_collector_name) (time() - io_m7kni_exporter_collector_last_success_timestamp_seconds{{{S}}})",
+                "{{io_m7kni_exporter_collector_name}}",
             )
         ],
         unit="s",
         thresholds=steps((GREEN, None), (YELLOW, 600), (RED, 900)),
-        mappings=never,
     )
 
     d.ts(
@@ -4855,8 +4865,8 @@ def collector_tab(d: Dashboard) -> dict:
         "Failed polls by collector. Only collectors with at least one failure appear; empty means no failures.",
         [
             prom(
-                f"sum by (cf2otel_collector) (increase(cf2otel_scrape_errors_total{{{S}}}[$__interval])) > 0",
-                "{{cf2otel_collector}}",
+                f"sum by (io_m7kni_exporter_collector_name) (increase(io_m7kni_exporter_collector_errors_total{{{S}}}[$__interval])) > 0",
+                "{{io_m7kni_exporter_collector_name}}",
             )
         ],
         unit="short",
@@ -4875,9 +4885,9 @@ def collector_tab(d: Dashboard) -> dict:
         "A counter first seen inside the interval may be undercounted.",
         [
             prom(
-                f"sum by (instance, cf2otel_collector, cf2otel_error_class) "
-                f"(increase(cf2otel_scrape_errors_total{{{S}}}[$__interval]))",
-                "{{cf2otel_collector}} / {{instance}} / {{cf2otel_error_class}}",
+                f"sum by (instance, io_m7kni_exporter_collector_name, error_type) "
+                f"(increase(io_m7kni_exporter_collector_errors_total{{{S}}}[$__interval]))",
+                "{{io_m7kni_exporter_collector_name}} / {{instance}} / {{error_type}}",
             )
         ],
         unit="short",
@@ -4887,7 +4897,7 @@ def collector_tab(d: Dashboard) -> dict:
         no_value="No error series",
     )
 
-    zone_fresh = f"(time() - max by (instance, cf2otel_collector) (cf2otel_scrape_last_success_timestamp_seconds{{{S}}}) < 900)"
+    zone_fresh = f"(time() - max by (instance, io_m7kni_exporter_collector_name) (io_m7kni_exporter_collector_last_success_timestamp_seconds{{{S}}}) < 900)"
     d.ts(
         2715,
         "Zone selection by collector",
@@ -4899,9 +4909,10 @@ def collector_tab(d: Dashboard) -> dict:
         "No zone or host filter applies to these per-collector counts.",
         [
             prom(
-                f"max by (instance, cf2otel_collector, cf2otel_zone_reason) (cf2otel_zones_{stage}{{{S}}}) "
-                f"and on (instance, cf2otel_collector) {zone_fresh}",
-                stage + " / {{cf2otel_collector}} / {{instance}} / {{cf2otel_zone_reason}}",
+                f"max by (instance, io_m7kni_exporter_collector_name, cf2otel_zone_reason) (cf2otel_zones_{stage}{{{S}}}) "
+                f"and on (instance, io_m7kni_exporter_collector_name) {zone_fresh}",
+                stage
+                + " / {{io_m7kni_exporter_collector_name}} / {{instance}} / {{cf2otel_zone_reason}}",
                 ref=ref,
             )
             for ref, stage in (
@@ -4923,8 +4934,8 @@ def collector_tab(d: Dashboard) -> dict:
         "approaches the Access REST log's roughly one-day reach.",
         [
             prom(
-                f"sort_desc(max by (cf2otel_collector) (cf2otel_checkpoint_age_seconds{{{S}}}))",
-                "{{cf2otel_collector}}",
+                f"sort_desc(max by (io_m7kni_exporter_collector_name) (cf2otel_checkpoint_age_seconds{{{S}}}))",
+                "{{io_m7kni_exporter_collector_name}}",
                 instant=True,
             )
         ],
@@ -4939,8 +4950,8 @@ def collector_tab(d: Dashboard) -> dict:
         "Empty is healthy.",
         [
             prom(
-                f"sum by (cf2otel_collector) (increase(cf2otel_window_gap_seconds_total{{{S}}}[$__interval])) > 0",
-                "{{cf2otel_collector}}",
+                f"sum by (io_m7kni_exporter_collector_name) (increase(cf2otel_window_gap_seconds_total{{{S}}}[$__interval])) > 0",
+                "{{io_m7kni_exporter_collector_name}}",
             )
         ],
         unit="s",
@@ -4956,8 +4967,8 @@ def collector_tab(d: Dashboard) -> dict:
         "Empty is healthy.",
         [
             prom(
-                f"sum by (cf2otel_collector, outcome) (increase(cf2otel_window_commit_failures_total{{{S}}}[$__interval])) > 0",
-                "{{cf2otel_collector}} {{outcome}}",
+                f"sum by (io_m7kni_exporter_collector_name, outcome) (increase(cf2otel_window_commit_failures_total{{{S}}}[$__interval])) > 0",
+                "{{io_m7kni_exporter_collector_name}} {{outcome}}",
             )
         ],
         unit="short",
@@ -4974,8 +4985,8 @@ def collector_tab(d: Dashboard) -> dict:
         "Extra bounded windows committed in one scheduler tick while a collector catches up after an outage or at start-up.",
         [
             prom(
-                f"sum by (cf2otel_collector) (increase(cf2otel_window_catchup_windows_total{{{S}}}[$__interval])) > 0",
-                "{{cf2otel_collector}}",
+                f"sum by (io_m7kni_exporter_collector_name) (increase(cf2otel_window_catchup_windows_total{{{S}}}[$__interval])) > 0",
+                "{{io_m7kni_exporter_collector_name}}",
             )
         ],
         unit="short",
@@ -4992,8 +5003,8 @@ def collector_tab(d: Dashboard) -> dict:
         "The histogram has finite buckets through 7200 s; these are bucket-bound estimates, not exact timings.",
         [
             prom(
-                f"sort_desc(topk(10, histogram_quantile(0.95, sum by (cf2otel_collector, le) (rate(cf2otel_scrape_duration_seconds_bucket{{{S}}}[$__range])))))",
-                "{{cf2otel_collector}}",
+                f"sort_desc(topk(10, histogram_quantile(0.95, sum by (io_m7kni_exporter_collector_name, le) (rate(io_m7kni_exporter_collector_duration_seconds_bucket{{{S}}}[$__range])))))",
+                "{{io_m7kni_exporter_collector_name}}",
                 instant=True,
             )
         ],
@@ -5100,8 +5111,8 @@ def collector_tab(d: Dashboard) -> dict:
         "Mean wall time per completed poll phase, including failed polls. Collection includes upstream body download and processing. API header and limiter sums overlap concurrent work and must not be added to these phases.",
         [
             prom(
-                f"sum by (cf2otel_collector, cf2otel_poll_phase) (rate(cf2otel_poll_phase_duration_seconds_sum{{{S}}}[$__rate_interval])) / sum by (cf2otel_collector, cf2otel_poll_phase) (rate(cf2otel_poll_phase_duration_seconds_count{{{S}}}[$__rate_interval]))",
-                "{{cf2otel_collector}} {{cf2otel_poll_phase}}",
+                f"sum by (io_m7kni_exporter_collector_name, cf2otel_poll_phase) (rate(cf2otel_poll_phase_duration_seconds_sum{{{S}}}[$__rate_interval])) / sum by (io_m7kni_exporter_collector_name, cf2otel_poll_phase) (rate(cf2otel_poll_phase_duration_seconds_count{{{S}}}[$__rate_interval]))",
+                "{{io_m7kni_exporter_collector_name}} {{cf2otel_poll_phase}}",
             )
         ],
         unit="s",

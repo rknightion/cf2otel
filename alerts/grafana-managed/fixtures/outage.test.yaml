@@ -5,11 +5,11 @@
     {
       "input_series": [
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\"}",
           "values": "100+0x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
           "values": "0+2x20"
         }
       ],
@@ -31,11 +31,11 @@
     {
       "input_series": [
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\"}",
           "values": "100+1x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
           "values": "0+24x20"
         }
       ],
@@ -57,11 +57,11 @@
     {
       "input_series": [
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\"}",
           "values": "100+1x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
           "values": "0+2x20"
         }
       ],
@@ -78,11 +78,11 @@
     {
       "input_series": [
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\"}",
           "values": "100+0x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
           "values": "0+0x20"
         }
       ],
@@ -99,15 +99,15 @@
     {
       "input_series": [
         {
-          "series": "cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"access.logins\"}",
+          "series": "io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"access.logins\"}",
           "values": "-600+0x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\"}",
           "values": "100+0x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
           "values": "0+2x20"
         }
       ],
@@ -118,26 +118,26 @@
           "eval_time": "10m",
           "exp_samples": [
             {
-              "labels": "{cf2otel_collector=\"access.logins\"}",
+              "labels": "{io_m7kni_exporter_collector_name=\"access.logins\"}",
               "value": 0
             }
           ],
-          "expr": "((((time() - max by (cf2otel_collector) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector!~\"access.seats|certs.packs|httpreq.threats|httpreq.transfer\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector!~\"access.seats|certs.packs|httpreq.threats|httpreq.transfer\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 900) or ((time() - max by (cf2otel_collector) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=~\"access.seats\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=~\"access.seats\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 2700) or ((time() - max by (cf2otel_collector) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=~\"certs.packs|httpreq.threats|httpreq.transfer\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=~\"certs.packs|httpreq.threats|httpreq.transfer\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 10800)) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((((time() - max by (cf2otel_collector) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector!~\"access.seats|certs.packs|httpreq.threats|httpreq.transfer\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector!~\"access.seats|certs.packs|httpreq.threats|httpreq.transfer\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 900) or ((time() - max by (cf2otel_collector) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=~\"access.seats\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=~\"access.seats\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 2700) or ((time() - max by (cf2otel_collector) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=~\"certs.packs|httpreq.threats|httpreq.transfer\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=~\"certs.packs|httpreq.threats|httpreq.transfer\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 10800)), 0)"
+          "expr": "((((time() - max by (io_m7kni_exporter_collector_name) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name!~\"access.seats|certs.packs|httpreq.threats|httpreq.transfer\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name!~\"access.seats|certs.packs|httpreq.threats|httpreq.transfer\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 900) or ((time() - max by (io_m7kni_exporter_collector_name) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=~\"access.seats\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=~\"access.seats\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 2700) or ((time() - max by (io_m7kni_exporter_collector_name) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=~\"certs.packs|httpreq.threats|httpreq.transfer\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=~\"certs.packs|httpreq.threats|httpreq.transfer\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 10800)) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((((time() - max by (io_m7kni_exporter_collector_name) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name!~\"access.seats|certs.packs|httpreq.threats|httpreq.transfer\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name!~\"access.seats|certs.packs|httpreq.threats|httpreq.transfer\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 900) or ((time() - max by (io_m7kni_exporter_collector_name) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=~\"access.seats\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=~\"access.seats\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 2700) or ((time() - max by (io_m7kni_exporter_collector_name) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=~\"certs.packs|httpreq.threats|httpreq.transfer\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=~\"certs.packs|httpreq.threats|httpreq.transfer\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 10800)), 0)"
         }
       ]
     },
     {
       "input_series": [
         {
-          "series": "cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"access.logins\"}",
+          "series": "io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"access.logins\"}",
           "values": "-600+0x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\"}",
           "values": "100+1x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
           "values": "0+24x20"
         }
       ],
@@ -148,26 +148,26 @@
           "eval_time": "10m",
           "exp_samples": [
             {
-              "labels": "{cf2otel_collector=\"access.logins\"}",
+              "labels": "{io_m7kni_exporter_collector_name=\"access.logins\"}",
               "value": 0
             }
           ],
-          "expr": "((((time() - max by (cf2otel_collector) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector!~\"access.seats|certs.packs|httpreq.threats|httpreq.transfer\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector!~\"access.seats|certs.packs|httpreq.threats|httpreq.transfer\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 900) or ((time() - max by (cf2otel_collector) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=~\"access.seats\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=~\"access.seats\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 2700) or ((time() - max by (cf2otel_collector) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=~\"certs.packs|httpreq.threats|httpreq.transfer\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=~\"certs.packs|httpreq.threats|httpreq.transfer\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 10800)) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((((time() - max by (cf2otel_collector) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector!~\"access.seats|certs.packs|httpreq.threats|httpreq.transfer\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector!~\"access.seats|certs.packs|httpreq.threats|httpreq.transfer\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 900) or ((time() - max by (cf2otel_collector) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=~\"access.seats\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=~\"access.seats\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 2700) or ((time() - max by (cf2otel_collector) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=~\"certs.packs|httpreq.threats|httpreq.transfer\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=~\"certs.packs|httpreq.threats|httpreq.transfer\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 10800)), 0)"
+          "expr": "((((time() - max by (io_m7kni_exporter_collector_name) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name!~\"access.seats|certs.packs|httpreq.threats|httpreq.transfer\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name!~\"access.seats|certs.packs|httpreq.threats|httpreq.transfer\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 900) or ((time() - max by (io_m7kni_exporter_collector_name) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=~\"access.seats\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=~\"access.seats\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 2700) or ((time() - max by (io_m7kni_exporter_collector_name) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=~\"certs.packs|httpreq.threats|httpreq.transfer\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=~\"certs.packs|httpreq.threats|httpreq.transfer\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 10800)) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((((time() - max by (io_m7kni_exporter_collector_name) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name!~\"access.seats|certs.packs|httpreq.threats|httpreq.transfer\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name!~\"access.seats|certs.packs|httpreq.threats|httpreq.transfer\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 900) or ((time() - max by (io_m7kni_exporter_collector_name) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=~\"access.seats\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=~\"access.seats\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 2700) or ((time() - max by (io_m7kni_exporter_collector_name) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=~\"certs.packs|httpreq.threats|httpreq.transfer\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=~\"certs.packs|httpreq.threats|httpreq.transfer\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 10800)), 0)"
         }
       ]
     },
     {
       "input_series": [
         {
-          "series": "cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"access.logins\"}",
+          "series": "io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"access.logins\"}",
           "values": "-600+0x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\"}",
           "values": "100+1x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
           "values": "0+2x20"
         }
       ],
@@ -178,30 +178,30 @@
           "eval_time": "10m",
           "exp_samples": [
             {
-              "labels": "{cf2otel_collector=\"access.logins\"}",
+              "labels": "{io_m7kni_exporter_collector_name=\"access.logins\"}",
               "value": 300
             }
           ],
-          "expr": "((((time() - max by (cf2otel_collector) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector!~\"access.seats|certs.packs|httpreq.threats|httpreq.transfer\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector!~\"access.seats|certs.packs|httpreq.threats|httpreq.transfer\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 900) or ((time() - max by (cf2otel_collector) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=~\"access.seats\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=~\"access.seats\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 2700) or ((time() - max by (cf2otel_collector) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=~\"certs.packs|httpreq.threats|httpreq.transfer\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=~\"certs.packs|httpreq.threats|httpreq.transfer\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 10800)) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((((time() - max by (cf2otel_collector) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector!~\"access.seats|certs.packs|httpreq.threats|httpreq.transfer\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector!~\"access.seats|certs.packs|httpreq.threats|httpreq.transfer\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 900) or ((time() - max by (cf2otel_collector) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=~\"access.seats\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=~\"access.seats\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 2700) or ((time() - max by (cf2otel_collector) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=~\"certs.packs|httpreq.threats|httpreq.transfer\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=~\"certs.packs|httpreq.threats|httpreq.transfer\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 10800)), 0)"
+          "expr": "((((time() - max by (io_m7kni_exporter_collector_name) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name!~\"access.seats|certs.packs|httpreq.threats|httpreq.transfer\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name!~\"access.seats|certs.packs|httpreq.threats|httpreq.transfer\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 900) or ((time() - max by (io_m7kni_exporter_collector_name) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=~\"access.seats\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=~\"access.seats\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 2700) or ((time() - max by (io_m7kni_exporter_collector_name) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=~\"certs.packs|httpreq.threats|httpreq.transfer\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=~\"certs.packs|httpreq.threats|httpreq.transfer\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 10800)) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((((time() - max by (io_m7kni_exporter_collector_name) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name!~\"access.seats|certs.packs|httpreq.threats|httpreq.transfer\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name!~\"access.seats|certs.packs|httpreq.threats|httpreq.transfer\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 900) or ((time() - max by (io_m7kni_exporter_collector_name) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=~\"access.seats\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=~\"access.seats\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 2700) or ((time() - max by (io_m7kni_exporter_collector_name) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=~\"certs.packs|httpreq.threats|httpreq.transfer\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=~\"certs.packs|httpreq.threats|httpreq.transfer\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) - 10800)), 0)"
         }
       ]
     },
     {
       "input_series": [
         {
-          "series": "cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"aigateway.logs\"}",
+          "series": "cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
           "values": "3000-60x20"
         },
         {
-          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"aigateway.logs\"}",
+          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
           "values": "300+0x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\"}",
           "values": "100+1x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
           "values": "0+2x20"
         }
       ],
@@ -212,30 +212,30 @@
           "eval_time": "20m",
           "exp_samples": [
             {
-              "labels": "{cf2otel_collector=\"aigateway.logs\"}",
+              "labels": "{io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
               "value": 3
             }
           ],
-          "expr": "(max by (cf2otel_collector) ((cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (instance, cf2otel_collector) (max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m]) < max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m] offset 10m))) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((max by (cf2otel_collector) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0))), 3)"
+          "expr": "(max by (io_m7kni_exporter_collector_name) ((cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (instance, io_m7kni_exporter_collector_name) (max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m]) < max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m] offset 10m))) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((max by (io_m7kni_exporter_collector_name) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0))), 3)"
         }
       ]
     },
     {
       "input_series": [
         {
-          "series": "cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"aigateway.logs\"}",
+          "series": "cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
           "values": "900+60x20"
         },
         {
-          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"aigateway.logs\"}",
+          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
           "values": "300+0x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\"}",
           "values": "100+1x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
           "values": "0+2x20"
         }
       ],
@@ -246,30 +246,30 @@
           "eval_time": "20m",
           "exp_samples": [
             {
-              "labels": "{cf2otel_collector=\"aigateway.logs\"}",
+              "labels": "{io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
               "value": 7
             }
           ],
-          "expr": "(max by (cf2otel_collector) ((cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (instance, cf2otel_collector) (max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m]) < max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m] offset 10m))) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((max by (cf2otel_collector) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0))), 3)"
+          "expr": "(max by (io_m7kni_exporter_collector_name) ((cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (instance, io_m7kni_exporter_collector_name) (max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m]) < max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m] offset 10m))) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((max by (io_m7kni_exporter_collector_name) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0))), 3)"
         }
       ]
     },
     {
       "input_series": [
         {
-          "series": "cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"aigateway.logs\"}",
+          "series": "cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
           "values": "1800+0x20"
         },
         {
-          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"aigateway.logs\"}",
+          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
           "values": "300+0x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\"}",
           "values": "100+1x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
           "values": "0+2x20"
         }
       ],
@@ -280,30 +280,30 @@
           "eval_time": "20m",
           "exp_samples": [
             {
-              "labels": "{cf2otel_collector=\"aigateway.logs\"}",
+              "labels": "{io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
               "value": 6
             }
           ],
-          "expr": "(max by (cf2otel_collector) ((cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (instance, cf2otel_collector) (max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m]) < max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m] offset 10m))) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((max by (cf2otel_collector) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0))), 3)"
+          "expr": "(max by (io_m7kni_exporter_collector_name) ((cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (instance, io_m7kni_exporter_collector_name) (max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m]) < max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m] offset 10m))) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((max by (io_m7kni_exporter_collector_name) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0))), 3)"
         }
       ]
     },
     {
       "input_series": [
         {
-          "series": "cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"aigateway.logs\"}",
+          "series": "cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
           "values": "900+60x20"
         },
         {
-          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"aigateway.logs\"}",
+          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
           "values": "300+0x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\"}",
           "values": "100+0x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
           "values": "0+2x20"
         }
       ],
@@ -314,30 +314,30 @@
           "eval_time": "20m",
           "exp_samples": [
             {
-              "labels": "{cf2otel_collector=\"aigateway.logs\"}",
+              "labels": "{io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
               "value": 3
             }
           ],
-          "expr": "(max by (cf2otel_collector) ((cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (instance, cf2otel_collector) (max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m]) < max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m] offset 10m))) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((max by (cf2otel_collector) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0))), 3)"
+          "expr": "(max by (io_m7kni_exporter_collector_name) ((cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (instance, io_m7kni_exporter_collector_name) (max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m]) < max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m] offset 10m))) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((max by (io_m7kni_exporter_collector_name) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0))), 3)"
         }
       ]
     },
     {
       "input_series": [
         {
-          "series": "cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"aigateway.logs\"}",
+          "series": "cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
           "values": "900+60x20"
         },
         {
-          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"aigateway.logs\"}",
+          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
           "values": "300+0x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\"}",
           "values": "100+1x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
           "values": "0+24x20"
         }
       ],
@@ -348,38 +348,38 @@
           "eval_time": "20m",
           "exp_samples": [
             {
-              "labels": "{cf2otel_collector=\"aigateway.logs\"}",
+              "labels": "{io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
               "value": 3
             }
           ],
-          "expr": "(max by (cf2otel_collector) ((cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (instance, cf2otel_collector) (max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m]) < max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m] offset 10m))) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((max by (cf2otel_collector) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0))), 3)"
+          "expr": "(max by (io_m7kni_exporter_collector_name) ((cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (instance, io_m7kni_exporter_collector_name) (max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m]) < max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m] offset 10m))) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((max by (io_m7kni_exporter_collector_name) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0))), 3)"
         }
       ]
     },
     {
       "input_series": [
         {
-          "series": "cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"aigateway.logs\"}",
+          "series": "cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
           "values": "6000-50x20"
         },
         {
-          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"aigateway.logs\"}",
+          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
           "values": "300+0x20"
         },
         {
-          "series": "cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\",instance=\"two\",cf2otel_collector=\"aigateway.logs\"}",
+          "series": "cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\",instance=\"two\",io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
           "values": "1200+60x20"
         },
         {
-          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",instance=\"two\",cf2otel_collector=\"aigateway.logs\"}",
+          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",instance=\"two\",io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
           "values": "300+0x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\"}",
           "values": "100+1x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
           "values": "0+2x20"
         }
       ],
@@ -390,38 +390,38 @@
           "eval_time": "20m",
           "exp_samples": [
             {
-              "labels": "{cf2otel_collector=\"aigateway.logs\"}",
+              "labels": "{io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
               "value": 8
             }
           ],
-          "expr": "(max by (cf2otel_collector) ((cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (instance, cf2otel_collector) (max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m]) < max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m] offset 10m))) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((max by (cf2otel_collector) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0))), 3)"
+          "expr": "(max by (io_m7kni_exporter_collector_name) ((cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (instance, io_m7kni_exporter_collector_name) (max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m]) < max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m] offset 10m))) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((max by (io_m7kni_exporter_collector_name) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0))), 3)"
         }
       ]
     },
     {
       "input_series": [
         {
-          "series": "cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"aigateway.logs\"}",
+          "series": "cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
           "values": "6000-50x20"
         },
         {
-          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"aigateway.logs\"}",
+          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
           "values": "300+0x20"
         },
         {
-          "series": "cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\",instance=\"two\",cf2otel_collector=\"aigateway.logs\"}",
+          "series": "cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\",instance=\"two\",io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
           "values": "3000-60x20"
         },
         {
-          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",instance=\"two\",cf2otel_collector=\"aigateway.logs\"}",
+          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",instance=\"two\",io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
           "values": "300+0x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\"}",
           "values": "100+1x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
           "values": "0+2x20"
         }
       ],
@@ -432,30 +432,30 @@
           "eval_time": "20m",
           "exp_samples": [
             {
-              "labels": "{cf2otel_collector=\"aigateway.logs\"}",
+              "labels": "{io_m7kni_exporter_collector_name=\"aigateway.logs\"}",
               "value": 3
             }
           ],
-          "expr": "(max by (cf2otel_collector) ((cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (instance, cf2otel_collector) (max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m]) < max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m] offset 10m))) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((max by (cf2otel_collector) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0))), 3)"
+          "expr": "(max by (io_m7kni_exporter_collector_name) ((cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (instance, io_m7kni_exporter_collector_name) (max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m]) < max_over_time(cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"}[5m] offset 10m))) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((max by (io_m7kni_exporter_collector_name) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0))), 3)"
         }
       ]
     },
     {
       "input_series": [
         {
-          "series": "cf2otel_scrape_elapsed_seconds{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"tunnels.status\"}",
+          "series": "cf2otel_scrape_elapsed_seconds{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"tunnels.status\"}",
           "values": "600+0x20"
         },
         {
-          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"tunnels.status\"}",
+          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"tunnels.status\"}",
           "values": "300+0x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\"}",
           "values": "100+0x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
           "values": "0+2x20"
         }
       ],
@@ -466,30 +466,30 @@
           "eval_time": "10m",
           "exp_samples": [
             {
-              "labels": "{cf2otel_collector=\"tunnels.status\"}",
+              "labels": "{io_m7kni_exporter_collector_name=\"tunnels.status\"}",
               "value": 1
             }
           ],
-          "expr": "((max by (cf2otel_collector) (cf2otel_scrape_elapsed_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (cf2otel_collector) (max by (cf2otel_collector) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) > 3)) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((max by (cf2otel_collector) (cf2otel_scrape_elapsed_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (cf2otel_collector) (max by (cf2otel_collector) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) > 3)), 1)"
+          "expr": "((max by (io_m7kni_exporter_collector_name) (cf2otel_scrape_elapsed_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (io_m7kni_exporter_collector_name) (max by (io_m7kni_exporter_collector_name) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) > 3)) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((max by (io_m7kni_exporter_collector_name) (cf2otel_scrape_elapsed_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (io_m7kni_exporter_collector_name) (max by (io_m7kni_exporter_collector_name) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) > 3)), 1)"
         }
       ]
     },
     {
       "input_series": [
         {
-          "series": "cf2otel_scrape_elapsed_seconds{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"tunnels.status\"}",
+          "series": "cf2otel_scrape_elapsed_seconds{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"tunnels.status\"}",
           "values": "600+0x20"
         },
         {
-          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"tunnels.status\"}",
+          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"tunnels.status\"}",
           "values": "300+0x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\"}",
           "values": "100+1x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
           "values": "0+24x20"
         }
       ],
@@ -500,30 +500,30 @@
           "eval_time": "10m",
           "exp_samples": [
             {
-              "labels": "{cf2otel_collector=\"tunnels.status\"}",
+              "labels": "{io_m7kni_exporter_collector_name=\"tunnels.status\"}",
               "value": 1
             }
           ],
-          "expr": "((max by (cf2otel_collector) (cf2otel_scrape_elapsed_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (cf2otel_collector) (max by (cf2otel_collector) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) > 3)) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((max by (cf2otel_collector) (cf2otel_scrape_elapsed_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (cf2otel_collector) (max by (cf2otel_collector) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) > 3)), 1)"
+          "expr": "((max by (io_m7kni_exporter_collector_name) (cf2otel_scrape_elapsed_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (io_m7kni_exporter_collector_name) (max by (io_m7kni_exporter_collector_name) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) > 3)) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((max by (io_m7kni_exporter_collector_name) (cf2otel_scrape_elapsed_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (io_m7kni_exporter_collector_name) (max by (io_m7kni_exporter_collector_name) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) > 3)), 1)"
         }
       ]
     },
     {
       "input_series": [
         {
-          "series": "cf2otel_scrape_elapsed_seconds{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"tunnels.status\"}",
+          "series": "cf2otel_scrape_elapsed_seconds{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"tunnels.status\"}",
           "values": "600+0x20"
         },
         {
-          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"tunnels.status\"}",
+          "series": "cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"tunnels.status\"}",
           "values": "300+0x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\"}",
           "values": "100+1x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
           "values": "0+2x20"
         }
       ],
@@ -534,22 +534,22 @@
           "eval_time": "10m",
           "exp_samples": [
             {
-              "labels": "{cf2otel_collector=\"tunnels.status\"}",
+              "labels": "{io_m7kni_exporter_collector_name=\"tunnels.status\"}",
               "value": 2
             }
           ],
-          "expr": "((max by (cf2otel_collector) (cf2otel_scrape_elapsed_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (cf2otel_collector) (max by (cf2otel_collector) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) > 3)) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((max by (cf2otel_collector) (cf2otel_scrape_elapsed_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (cf2otel_collector) (max by (cf2otel_collector) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) > 3)), 1)"
+          "expr": "((max by (io_m7kni_exporter_collector_name) (cf2otel_scrape_elapsed_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (io_m7kni_exporter_collector_name) (max by (io_m7kni_exporter_collector_name) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) > 3)) unless on () ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9)) or clamp_max((max by (io_m7kni_exporter_collector_name) (cf2otel_scrape_elapsed_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) unless on (io_m7kni_exporter_collector_name) (max by (io_m7kni_exporter_collector_name) (cf2otel_checkpoint_backlog_seconds{service_name=\"cf2otel\"} / (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"} > 0)) > 3)), 1)"
         }
       ]
     },
     {
       "input_series": [
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\"}",
           "values": "100+1x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
           "values": "0+24x20"
         }
       ],
@@ -564,18 +564,18 @@
               "value": 0
             }
           ],
-          "expr": "((max by (cloudflare_tunnel_id, cloudflare_tunnel_name) (cloudflare_tunnel_status{service_name=\"cf2otel\",cloudflare_tunnel_status!=\"healthy\"} == 1) or on (cloudflare_tunnel_id, cloudflare_tunnel_name) (0 * max by (cloudflare_tunnel_id, cloudflare_tunnel_name) (cloudflare_tunnel_status{service_name=\"cf2otel\"} == 1))) and on() (time() - max((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"tunnels.status\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"tunnels.status\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 900)) or on () (0 * ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9))"
+          "expr": "((max by (cloudflare_tunnel_id, cloudflare_tunnel_name) (cloudflare_tunnel_status{service_name=\"cf2otel\",cloudflare_tunnel_status!=\"healthy\"} == 1) or on (cloudflare_tunnel_id, cloudflare_tunnel_name) (0 * max by (cloudflare_tunnel_id, cloudflare_tunnel_name) (cloudflare_tunnel_status{service_name=\"cf2otel\"} == 1))) and on() (time() - max((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"tunnels.status\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"tunnels.status\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 900)) or on () (0 * ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9))"
         }
       ]
     },
     {
       "input_series": [
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\"}",
           "values": "100+1x20"
         },
         {
-          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",cf2otel_collector=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
+          "series": "cf2otel_api_requests_total{service_name=\"cf2otel\",instance=\"one\",io_m7kni_exporter_collector_name=\"access.logins\",cf2otel_api_method=\"rest\",cf2otel_error_class=\"timeout\"}",
           "values": "0+2x20"
         }
       ],
@@ -585,7 +585,7 @@
         {
           "eval_time": "10m",
           "exp_samples": [],
-          "expr": "((max by (cloudflare_tunnel_id, cloudflare_tunnel_name) (cloudflare_tunnel_status{service_name=\"cf2otel\",cloudflare_tunnel_status!=\"healthy\"} == 1) or on (cloudflare_tunnel_id, cloudflare_tunnel_name) (0 * max by (cloudflare_tunnel_id, cloudflare_tunnel_name) (cloudflare_tunnel_status{service_name=\"cf2otel\"} == 1))) and on() (time() - max((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"tunnels.status\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"tunnels.status\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 900)) or on () (0 * ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9))"
+          "expr": "((max by (cloudflare_tunnel_id, cloudflare_tunnel_name) (cloudflare_tunnel_status{service_name=\"cf2otel\",cloudflare_tunnel_status!=\"healthy\"} == 1) or on (cloudflare_tunnel_id, cloudflare_tunnel_name) (0 * max by (cloudflare_tunnel_id, cloudflare_tunnel_name) (cloudflare_tunnel_status{service_name=\"cf2otel\"} == 1))) and on() (time() - max((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"tunnels.status\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"tunnels.status\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 900)) or on () (0 * ((sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\",cf2otel_error_class!=\"\"}[5m])) / sum(increase(cf2otel_api_requests_total{service_name=\"cf2otel\"}[5m]))) >= 0.9))"
         }
       ]
     }
