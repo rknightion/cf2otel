@@ -381,7 +381,7 @@ The seat source is `GET /accounts/{account}/access/users`. Cloudflare's [officia
 | `cf2otel.zones.filtered` | `{zone}` | Zones removed by include, ownership or exclusion selection, by reason. |
 | `cf2otel.zones.processed` | `{zone}` | Distinct eligible zones queried in a complete collector poll. |
 | `cf2otel.zones.skipped` | `{zone}` | Eligible zones not queried in a complete collector poll, by reason. `unentitled` includes disabled/absent zone datasets during `cloudflare.entitlement_backoff`; no zone or dataset ID labels. |
-| `io.m7kni.exporter.collector.duration` | `s` | Time one collection took; failed collections carry `error.type`. Explicit histogram boundaries in seconds: 0.25, 0.5, 1, 1.5, 2, 3, 4, 5, 7.5, 10, 15, 20, 30, 45, 60, 90, 120. |
+| `io.m7kni.exporter.collector.duration` | `s` | Time one collection took; failed collections carry `error.type`. Explicit histogram boundaries in seconds: 0.25, 0.5, 1, 1.5, 2, 3, 4, 5, 7.5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300, 450, 600, 900, 1800, 3600, 7200. |
 | `io.m7kni.exporter.collector.errors` | `{error}` | Errors a collector met, by `error.type`. |
 | `io.m7kni.exporter.collector.last_success.timestamp` | `s` | Unix time of the last successful collection. Absent until the first success. |
 | `cf2otel.export.success` | `1` | Successful OTLP exports. |
@@ -431,7 +431,7 @@ The retired AI Gateway dashboard's **Data boundaries** panel was static provenan
 
 | Group | Keys |
 | --- | --- |
-| Resource and common | `service.name`, `service.version`, `service.instance.id`, `event_name`, `cf2otel.collector.name`, `cf2otel.status_class`, `cf2otel.api.method` |
+| Resource and common | `service.name`, `service.version`, `service.instance.id`, `event_name`, `cf2otel.status_class`, `cf2otel.api.method` |
 | Access app and decision | `cloudflare.access.app`, `cloudflare.access.app.id`, `cloudflare.access.app.type`, `cloudflare.access.connection`, `cloudflare.access.host`, `cloudflare.access.path`, `cloudflare.access.action`, `cloudflare.access.allowed`, `cloudflare.access.country`, `cloudflare.access.login_type`, `cloudflare.access.identity_provider`, `cloudflare.access.service_token` |
 | Access identity | `cloudflare.access.user.email`, `cloudflare.access.user.id`, `cloudflare.access.user.ip_address`, `cloudflare.access.identity.inferred`, `cloudflare.access.identity.login_ray_id`, `cloudflare.access.ray_id` |
 | Access seats | `cloudflare.access.seat.type` (string enum `access`, `gateway`); no user, email, IP, device or account identity attributes. |
@@ -460,7 +460,7 @@ Only bounded attributes should be used to group metrics. `cloudflare.access.iden
 
 ## Declared name inventory
 
-This exhaustive inventory is keyed to the `internal/semconv` declarations. It includes attributes that may appear only when the source API returns their fields or body capture is enabled.
+This inventory is keyed to the `internal/semconv` declarations. It includes attributes that may appear only when the source API returns their fields or body capture is enabled.
 
 | Kind | Name |
 | --- | --- |
@@ -581,7 +581,6 @@ This exhaustive inventory is keyed to the `internal/semconv` declarations. It in
 | Attribute | `cf2otel.build.commit` |
 | Attribute | `cf2otel.build.version` |
 | Attribute | `io.m7kni.exporter.collector.name` |
-| Attribute | `cf2otel.collector.name` |
 | Attribute | `cf2otel.commit` |
 | Attribute | `cf2otel.export.signal` |
 | Attribute | `cf2otel.status_class` |
@@ -816,8 +815,8 @@ other HTTP failures and unknown errors are `other`; message text is never used
 to infer a class. Classification observes failures without changing retries,
 permission handling, checkpoint decisions or collector scheduling.
 
-The full classification above applies to collector scrape errors, not export
-errors or scrape duration/success metrics. Physical-request metrics use the
+The full classification above applies to collector errors and failed collection
+durations, not export errors or scrape success metrics. Physical-request metrics use the
 transport-only subset documented above. Existing aggregate queries can continue to sum scrape
 errors across classes. This is the code/documentation portion of CFO-0051.03
 (classify collector errors); the dashboard panel is delivered separately.
