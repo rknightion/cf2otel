@@ -95,6 +95,8 @@ file such as `ROADMAP.md` beside them.
 - `internal/telemetry` is the only package that touches OTLP.
 - `internal/cfapi` is the only package that talks to Cloudflare. It is read-only by construction.
 - `internal/collector` owns registration, scheduling, windows and checkpoints.
+- `internal/platformnames` owns resource-name lookup, caching and label caps for the D1, Durable
+  Objects, KV and Queues collectors. Each domain keeps its own cache and admission state.
 - Each collector domain lives in `internal/collectors/<domain>/` and exposes `Register(collector.Deps)`.
   `cmd/cf2otel/collectors_import.go` is the frozen domain call list.
 

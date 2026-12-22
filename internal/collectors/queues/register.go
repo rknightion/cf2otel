@@ -15,6 +15,7 @@ import (
 	"github.com/rknightion/cf2otel/internal/cfapi"
 	"github.com/rknightion/cf2otel/internal/collector"
 	"github.com/rknightion/cf2otel/internal/config"
+	"github.com/rknightion/cf2otel/internal/platformnames"
 	"github.com/rknightion/cf2otel/internal/semconv"
 	"github.com/rknightion/cf2otel/internal/telemetry"
 )
@@ -27,6 +28,20 @@ const (
 	queueTimestampField     = "dimensions.datetimeFiveMinutes"
 	queueIDField            = "dimensions.queueId"
 )
+
+const resourceDimension = "queueId"
+
+type resourceRow struct {
+	ID   string `json:"queue_id"`
+	Name string `json:"queue_name"`
+}
+
+func (r resourceRow) Resource() (string, string) { return r.ID, r.Name }
+
+// One cache is shared by the collectors registered in this domain.
+func newNameCache() *platformnames.Cache {
+	return platformnames.NewCache[resourceRow]("/queues")
+}
 
 type metricKind uint8
 
@@ -88,8 +103,8 @@ type groupsCollector struct {
 	cfg       *config.Config
 	api       cfapi.Client
 	spec      datasetSpec
-	names     *nameCache
-	admission nameAdmission
+	names     *platformnames.Cache
+	admission platformnames.Admission
 }
 
 type queryPlan struct {

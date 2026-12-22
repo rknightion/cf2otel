@@ -13,3 +13,4 @@ groma:
 - [Identity index (internal/identity)](../systems/cf2otel/containers/exporter/components/identity.md "identity")
 - [Semantic conventions (internal/semconv)](../systems/cf2otel/containers/exporter/components/semconv.md "semconv")
 - [Telemetry (internal/telemetry)](../systems/cf2otel/containers/exporter/components/telemetry.md "telemetry")
+- [Platform resource names](../systems/cf2otel/containers/exporter/components/platformnames.md "platformnames")

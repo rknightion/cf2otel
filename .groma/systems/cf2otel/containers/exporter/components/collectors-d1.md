@@ -16,8 +16,6 @@ groma:
     - scanner: go
       file: internal/collectors/d1/named_metrics.go
       symbol: aggregateNamed
-    - scanner: go
-      file: internal/collectors/d1/names.go
   technology: Go
 description: D1 database metrics
 ---

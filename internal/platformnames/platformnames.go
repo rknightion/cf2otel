@@ -1,9 +1,12 @@
-package queues
+// Package platformnames is the shared resource-name policy of the account-level
+// platform collectors: resolving IDs to names over paginated REST lists, caching
+// them, and bounding how many distinct names a metric can carry. Each collector
+// domain holds its own Cache and each collector its own Admission.
+package platformnames
 
 import (
 	"context"
 	"net/url"
-	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -13,43 +16,48 @@ import (
 	"github.com/rknightion/cf2otel/internal/cfapi"
 )
 
-const resourceDimension = "queueId"
-const resourceListPath = "/queues"
-
-type resourceRow struct {
-	ID   string `json:"queue_id"`
-	Name string `json:"queue_name"`
+// Row is one entry of a resource list. The implementing type's JSON tags say
+// which fields of the reply hold the ID and name.
+type Row interface {
+	Resource() (id, name string)
 }
 
-// This cache is shared only by collectors registered in this domain. A failed
-// refresh replaces the old mapping, so deleted or inaccessible names never stay
-// alive indefinitely. The clock is injectable for deterministic TTL evidence.
-type nameCache struct {
+// Cache maps resource IDs to names for one resource list, per account, for an
+// hour. A failed refresh replaces the old mapping, so deleted or inaccessible
+// names never stay alive indefinitely.
+type Cache struct {
 	mu      sync.Mutex
-	now     func() time.Time
-	entries map[string]nameEntry
+	now     func() time.Time // injectable for deterministic TTL evidence
+	path    string
+	load    func(ctx context.Context, api cfapi.Client, path string) map[string]string
+	entries map[string]entry
 }
-type nameEntry struct {
+
+type entry struct {
 	until time.Time
 	names map[string]string
 }
 
-func newNameCache() *nameCache { return &nameCache{now: time.Now, entries: map[string]nameEntry{}} }
+// NewCache returns an empty cache of the list at /accounts/{account}+listPath.
+func NewCache[R Row](listPath string) *Cache {
+	return &Cache{now: time.Now, path: listPath, load: load[R], entries: map[string]entry{}}
+}
 
-func (c *nameCache) lookup(ctx context.Context, api cfapi.Client, account string) map[string]string {
+// Lookup returns the account's ID to name mapping, or nil if the list could not
+// be read completely.
+func (c *Cache) Lookup(ctx context.Context, api cfapi.Client, account string) map[string]string {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	key := account + resourceListPath
 	now := c.now()
-	if entry, ok := c.entries[key]; ok && now.Before(entry.until) {
-		return entry.names
+	if cached, ok := c.entries[account]; ok && now.Before(cached.until) {
+		return cached.names
 	}
-	names := loadNames(ctx, api, account)
-	c.entries[key] = nameEntry{until: c.now().Add(time.Hour), names: names}
+	names := c.load(ctx, api, "/accounts/"+url.PathEscape(account)+c.path)
+	c.entries[account] = entry{until: c.now().Add(time.Hour), names: names}
 	return names
 }
 
-func loadNames(ctx context.Context, api cfapi.Client, account string) map[string]string {
+func load[R Row](ctx context.Context, api cfapi.Client, path string) map[string]string {
 	getter, ok := api.(cfapi.PageGetter)
 	if !ok {
 		return nil
@@ -62,7 +70,7 @@ func loadNames(ctx context.Context, api cfapi.Client, account string) map[string
 	size := 50
 	for page := 1; page <= 100; page++ {
 		var envelope struct {
-			Result []resourceRow `json:"result"`
+			Result []R `json:"result"`
 			Info   struct {
 				Page    int `json:"page"`
 				PerPage int `json:"per_page"`
@@ -71,7 +79,7 @@ func loadNames(ctx context.Context, api cfapi.Client, account string) map[string
 			} `json:"result_info"`
 		}
 		query := url.Values{"page": {strconv.Itoa(page)}, "per_page": {strconv.Itoa(size)}}
-		if err := getter.GetPage(ctx, "/accounts/"+url.PathEscape(account)+"/queues", query, &envelope); err != nil {
+		if err := getter.GetPage(ctx, path, query, &envelope); err != nil {
 			return nil
 		}
 		info := envelope.Info
@@ -90,7 +98,7 @@ func loadNames(ctx context.Context, api cfapi.Client, account string) map[string
 			return nil
 		}
 		for _, row := range envelope.Result {
-			id, name := row.ID, row.Name
+			id, name := row.Resource()
 			if id == "" {
 				continue
 			}
@@ -124,12 +132,13 @@ func loadNames(ctx context.Context, api cfapi.Client, account string) map[string
 // Sticky admission is per metric and full attribute set for the collector's
 // lifetime: 49 normal names plus the reserved other remainder. Missing/invalid
 // names and later unadmitted names contribute to the remainder, never disappear.
-type nameAdmission struct {
+type Admission struct {
 	mu      sync.Mutex
 	metrics map[string]map[string]bool
 }
 
-func (a *nameAdmission) admit(metric, name string) string {
+// Admit returns name if the metric has room for it, and "other" otherwise.
+func (a *Admission) Admit(metric, name string) string {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if name == "" || name == "other" {
@@ -152,7 +161,11 @@ func (a *nameAdmission) admit(metric, name string) string {
 	return name
 }
 
-func namedRows(rows []map[string]any, names map[string]string, from, to time.Time, gauge bool) map[string][]map[string]any {
+// Group buckets rows by the resolved name of the resource in the dimension field.
+// Rows with no resolved name fall under "other". Gauges keep only the rows of the
+// latest complete five-minute bucket in [from, to), and those the collector's
+// bucket parser rejects.
+func Group(rows []map[string]any, names map[string]string, dimension string, from, to time.Time, gauge bool, rowBucket func(map[string]any) (time.Time, error)) map[string][]map[string]any {
 	latest := time.Time{}
 	if gauge {
 		for _, row := range rows {
@@ -171,7 +184,7 @@ func namedRows(rows []map[string]any, names map[string]string, from, to time.Tim
 			}
 		}
 		dims, _ := row["dimensions"].(map[string]any)
-		id, _ := dims[resourceDimension].(string)
+		id, _ := dims[dimension].(string)
 		name := names[id]
 		if name == "" {
 			name = "other"
@@ -179,13 +192,4 @@ func namedRows(rows []map[string]any, names map[string]string, from, to time.Tim
 		groups[name] = append(groups[name], row)
 	}
 	return groups
-}
-
-func sortedNames(groups map[string][]map[string]any) []string {
-	keys := make([]string, 0, len(groups))
-	for key := range groups {
-		keys = append(keys, key)
-	}
-	sort.Strings(keys)
-	return keys
 }

@@ -1,4 +1,4 @@
-package d1
+package platformnames
 
 import (
 	"context"
@@ -13,22 +13,29 @@ import (
 	"github.com/rknightion/cf2otel/internal/config"
 )
 
+type fixtureRow struct {
+	ID   string `json:"uuid"`
+	Name string `json:"name"`
+}
+
+func (r fixtureRow) Resource() (string, string) { return r.ID, r.Name }
+
 func TestStickyResourceAdmissionAcrossWindows(t *testing.T) {
-	var admission nameAdmission
+	var admission Admission
 	for i := range 49 {
 		name := fmt.Sprintf("named-%02d", i)
-		if got := admission.admit("metric-fixture", name); got != name {
+		if got := admission.Admit("metric-fixture", name); got != name {
 			t.Fatalf("initial admission %q", got)
 		}
 	}
 	// A new window does not evict inactive admitted series or admit newcomers.
-	if got := admission.admit("metric-fixture", "newcomer"); got != "other" {
+	if got := admission.Admit("metric-fixture", "newcomer"); got != "other" {
 		t.Fatalf("new window newcomer = %q, want other", got)
 	}
-	if got := admission.admit("metric-fixture", "named-00"); got != "named-00" {
+	if got := admission.Admit("metric-fixture", "named-00"); got != "named-00" {
 		t.Fatalf("sticky existing series = %q", got)
 	}
-	if got := admission.admit("another-metric", "newcomer"); got != "newcomer" {
+	if got := admission.Admit("another-metric", "newcomer"); got != "newcomer" {
 		t.Fatalf("independent metric = %q", got)
 	}
 }
@@ -44,21 +51,21 @@ func TestFailedNameRefreshReplacesExpiredMapForOneHour(t *testing.T) {
 			w.WriteHeader(http.StatusForbidden)
 			return
 		}
-		row := resourceRow{ID: "opaque-one", Name: "named-one"}
+		row := fixtureRow{ID: "opaque-one", Name: "named-one"}
 		if page == "2" {
-			row = resourceRow{ID: "opaque-two", Name: "named-two"}
+			row = fixtureRow{ID: "opaque-two", Name: "named-two"}
 		}
 		number := 1
 		if page == "2" {
 			number = 2
 		}
-		_ = json.NewEncoder(w).Encode(map[string]any{"success": true, "result": []resourceRow{row}, "result_info": map[string]any{"page": number, "per_page": 1, "count": 1, "total_count": 2}})
+		_ = json.NewEncoder(w).Encode(map[string]any{"success": true, "result": []fixtureRow{row}, "result_info": map[string]any{"page": number, "per_page": 1, "count": 1, "total_count": 2}})
 	}))
 	defer server.Close()
 	api := cfapi.New(config.CloudflareConfig{APIBase: server.URL, Timeout: time.Second, MaxResponseBytes: 65536})
-	cache := newNameCache()
+	cache := NewCache[fixtureRow]("/d1/database")
 	cache.now = func() time.Time { return now }
-	lookup := func() map[string]string { return cache.lookup(context.Background(), api, "account-fixture") }
+	lookup := func() map[string]string { return cache.Lookup(context.Background(), api, "account-fixture") }
 	if names := lookup(); len(names) != 2 {
 		t.Fatalf("complete initial mapping = %v", names)
 	}

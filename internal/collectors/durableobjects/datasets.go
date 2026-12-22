@@ -15,6 +15,7 @@ import (
 	"github.com/rknightion/cf2otel/internal/cfapi"
 	"github.com/rknightion/cf2otel/internal/collector"
 	"github.com/rknightion/cf2otel/internal/config"
+	"github.com/rknightion/cf2otel/internal/platformnames"
 	"github.com/rknightion/cf2otel/internal/semconv"
 	"github.com/rknightion/cf2otel/internal/telemetry"
 )
@@ -78,8 +79,8 @@ type datasetCollector struct {
 	cfg       *config.Config
 	api       cfapi.Client
 	spec      datasetSpec
-	names     *nameCache
-	admission nameAdmission
+	names     *platformnames.Cache
+	admission platformnames.Admission
 }
 
 func newDatasetCollector(cfg *config.Config, api cfapi.Client, spec datasetSpec) *datasetCollector {

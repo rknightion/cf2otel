@@ -16,8 +16,6 @@ groma:
     - scanner: go
       file: internal/collectors/durableobjects/named_metrics.go
       symbol: aggregateNamed
-    - scanner: go
-      file: internal/collectors/durableobjects/names.go
   technology: Go
 description: Durable Objects metrics
 ---
