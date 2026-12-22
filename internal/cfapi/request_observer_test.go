@@ -62,41 +62,42 @@ func TestRequestObserverPhysicalRetriesAndRedirects(t *testing.T) {
 func TestRequestObserverHTTPAndGraphQLHeaderOutcomes(t *testing.T) {
 	for _, status := range []int{200, 401, 403, 404, 429, 500} {
 		t.Run(http.StatusText(status), func(t *testing.T) {
-			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-				w.WriteHeader(status)
-				_, _ = w.Write([]byte(`{"errors":[{"message":"private-upstream-text"}]}`))
-			}))
-			defer server.Close()
-			var events []RequestObservation
-			client := NewRequestObserved(config.CloudflareConfig{APIBase: server.URL, Timeout: time.Second}, func(ctx context.Context, o RequestObservation) {
-				if RequestCollector(ctx) != "unattributed" {
-					t.Error("outside request was attributed")
+			virtualDefaultBudgetProcess(t, func(t *testing.T) {
+				url := serveInMemory(t, func(w http.ResponseWriter, _ *http.Request) {
+					w.WriteHeader(status)
+					_, _ = w.Write([]byte(`{"errors":[{"message":"private-upstream-text"}]}`))
+				})
+				var events []RequestObservation
+				client := NewRequestObserved(config.CloudflareConfig{APIBase: url, Timeout: time.Second}, func(ctx context.Context, o RequestObservation) {
+					if RequestCollector(ctx) != "unattributed" {
+						t.Error("outside request was attributed")
+					}
+					events = append(events, o)
+				})
+				ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+				defer cancel()
+				response, err := client.graph(ctx, "", "", "{viewer{zones{settings}}}")
+				if status == 200 {
+					if err != nil || gqlErrors(response) == nil {
+						t.Fatalf("logical GraphQL error lost: %+v %v", response, err)
+					}
+				} else if err == nil {
+					t.Fatal("HTTP failure lost")
 				}
-				events = append(events, o)
+				count := 1
+				if status == 429 {
+					count = 5
+				}
+				if len(events) != count {
+					t.Fatalf("events=%d want=%d", len(events), count)
+				}
+				wantClass := map[int]string{200: "", 401: "auth", 403: "auth", 404: "other", 429: "rate_limited", 500: "other"}[status]
+				for _, o := range events {
+					if o.Method != "graphql" || o.Status != status || o.ErrorClass != wantClass {
+						t.Errorf("outcome=%+v", o)
+					}
+				}
 			})
-			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-			defer cancel()
-			response, err := client.graph(ctx, "", "", "{viewer{zones{settings}}}")
-			if status == 200 {
-				if err != nil || gqlErrors(response) == nil {
-					t.Fatalf("logical GraphQL error lost: %+v %v", response, err)
-				}
-			} else if err == nil {
-				t.Fatal("HTTP failure lost")
-			}
-			count := 1
-			if status == 429 {
-				count = 5
-			}
-			if len(events) != count {
-				t.Fatalf("events=%d want=%d", len(events), count)
-			}
-			wantClass := map[int]string{200: "", 401: "auth", 403: "auth", 404: "other", 429: "rate_limited", 500: "other"}[status]
-			for _, o := range events {
-				if o.Method != "graphql" || o.Status != status || o.ErrorClass != wantClass {
-					t.Errorf("outcome=%+v", o)
-				}
-			}
 		})
 	}
 }
