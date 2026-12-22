@@ -13,8 +13,6 @@ groma:
     - scanner: go
       file: internal/collectors/queues/named_metrics.go
       symbol: aggregateNamed
-    - scanner: go
-      file: internal/collectors/queues/names.go
   technology: Go
 description: Queues backlog and message metrics
 ---

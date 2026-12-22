@@ -2,8 +2,11 @@ package kv
 
 import (
 	"context"
+	"maps"
+	"slices"
 	"time"
 
+	"github.com/rknightion/cf2otel/internal/platformnames"
 	"github.com/rknightion/cf2otel/internal/semconv"
 	"github.com/rknightion/cf2otel/internal/telemetry"
 )
@@ -22,11 +25,11 @@ func (c *groupsCollector) aggregateNamed(ctx context.Context, rows []map[string]
 	}
 	var names map[string]string
 	if selected && len(rows) > 0 {
-		names = c.names.lookup(ctx, c.api, c.cfg.Cloudflare.AccountID)
+		names = c.names.Lookup(ctx, c.api, c.cfg.Cloudflare.AccountID)
 	}
-	groups := namedRows(rows, names, from, to, c.spec.metrics[0].kind == gaugeMetric)
+	groups := platformnames.Group(rows, names, resourceDimension, from, to, c.spec.metrics[0].kind == gaugeMetric, rowBucket)
 	var points []metricValue
-	for _, name := range sortedNames(groups) {
+	for _, name := range slices.Sorted(maps.Keys(groups)) {
 		values, err := c.aggregate(groups[name], from, to)
 		if err != nil {
 			return nil, err
@@ -40,7 +43,7 @@ func (c *groupsCollector) aggregateNamed(ctx context.Context, rows []map[string]
 	merged := map[series]int{}
 	var result []metricValue
 	for _, point := range points {
-		name := c.admission.admit(point.name, point.attrs[0].Value)
+		name := c.admission.Admit(point.name, point.attrs[0].Value)
 		point.attrs[0].Value = name
 		key := series{point.name, name}
 		if index, ok := merged[key]; ok {

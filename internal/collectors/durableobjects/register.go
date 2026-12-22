@@ -1,6 +1,23 @@
 package durableobjects
 
-import "github.com/rknightion/cf2otel/internal/collector"
+import (
+	"github.com/rknightion/cf2otel/internal/collector"
+	"github.com/rknightion/cf2otel/internal/platformnames"
+)
+
+const resourceDimension = "namespaceId"
+
+type resourceRow struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+func (r resourceRow) Resource() (string, string) { return r.ID, r.Name }
+
+// One cache is shared by the collectors registered in this domain.
+func newNameCache() *platformnames.Cache {
+	return platformnames.NewCache[resourceRow]("/workers/durable_objects/namespaces")
+}
 
 // Register installs each account-level Durable Objects Groups dataset as its
 // own window collector so each dataset has an independent checkpoint.

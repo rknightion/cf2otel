@@ -14,16 +14,8 @@ groma:
     - scanner: go
       file: internal/collectors/kv/named_metrics.go
       symbol: aggregateNamed
-    - scanner: go
-      file: internal/collectors/kv/names.go
   technology: Go
 description: Workers KV metrics
 ---
 
 Account-level KV operation and storage metrics, with namespace names resolved over REST.
-
-## Relationships
-
-| Source | Target | Description | Technology |
-| --- | --- | --- | --- |
-| [internal/collectors/kv/names.go](../../../../../../internal/collectors/kv/names.go) | [internal/cfapi/client.go](../../../../../../internal/cfapi/client.go) | Queries Cloudflare | cfapi REST/GraphQL |
