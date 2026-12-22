@@ -22,7 +22,6 @@ type Stats struct {
 	emitter         telemetry.Emitter
 	version, commit string
 	lastSuccess     map[string]time.Time
-	expected        map[string]struct{}
 	polling         map[string]pollingState
 	checkpoints     map[string]time.Time
 	identityStats   func() identity.Stats
@@ -43,14 +42,7 @@ func (c *Collector) Collect(ctx context.Context, _ telemetry.Emitter) error {
 }
 
 func New(e telemetry.Emitter, version, commit string) *Stats {
-	return &Stats{emitter: e, version: version, commit: commit, lastSuccess: map[string]time.Time{}, expected: map[string]struct{}{}, checkpoints: map[string]time.Time{}}
-}
-
-// Expect keeps an enabled collector visible even before its first successful poll.
-func (s *Stats) Expect(name string) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.expected[name] = struct{}{}
+	return &Stats{emitter: e, version: version, commit: commit, lastSuccess: map[string]time.Time{}, checkpoints: map[string]time.Time{}}
 }
 
 // Register seeds counters once per enabled registry entry, independently of
@@ -58,10 +50,9 @@ func (s *Stats) Expect(name string) {
 // failures use only the collector dimension; actual failures retain their
 // existing signal and outcome dimensions.
 func (s *Stats) Register(ctx context.Context, name string, windowed bool) error {
-	s.Expect(name)
 	attr := telemetry.Attr{Key: semconv.AttrCollector, Value: name}
 	var errs []error
-	if err := s.emitter.Counter(ctx, semconv.MetricScrapeErrors, 0, attr, telemetry.Attr{Key: semconv.AttrErrorClass, Value: "other"}); err != nil {
+	if err := s.emitter.Counter(ctx, semconv.MetricCollectorErrors, 0, attr, telemetry.Attr{Key: semconv.AttrErrorType, Value: "other"}); err != nil {
 		errs = append(errs, err)
 	}
 	if windowed {
@@ -103,11 +94,15 @@ func (s *Stats) Poll(ctx context.Context, name string, duration time.Duration, p
 			errs = append(errs, err)
 		}
 	}
-	if err := s.emitter.Histogram(ctx, semconv.MetricScrapeDuration, duration.Seconds(), attr); err != nil {
+	durationAttrs := []telemetry.Attr{attr}
+	if pollErr != nil {
+		durationAttrs = append(durationAttrs, telemetry.Attr{Key: semconv.AttrErrorType, Value: errorClass(pollErr)})
+	}
+	if err := s.emitter.Histogram(ctx, semconv.MetricCollectorDuration, duration.Seconds(), durationAttrs...); err != nil {
 		errs = append(errs, err)
 	}
 	if pollErr != nil {
-		if err := s.emitter.Counter(ctx, semconv.MetricScrapeErrors, 1, attr, telemetry.Attr{Key: semconv.AttrErrorClass, Value: errorClass(pollErr)}); err != nil {
+		if err := s.emitter.Counter(ctx, semconv.MetricCollectorErrors, 1, attr, telemetry.Attr{Key: semconv.AttrErrorType, Value: errorClass(pollErr)}); err != nil {
 			errs = append(errs, err)
 		}
 	}
@@ -136,11 +131,6 @@ func (s *Stats) Collect(ctx context.Context, now time.Time) error {
 	last := make(map[string]time.Time, len(s.lastSuccess))
 	for k, v := range s.lastSuccess {
 		last[k] = v
-	}
-	for k := range s.expected {
-		if _, ok := last[k]; !ok {
-			last[k] = time.Time{}
-		}
 	}
 	points := make(map[string]time.Time, len(s.checkpoints))
 	for k, v := range s.checkpoints {
@@ -173,11 +163,7 @@ func (s *Stats) Collect(ctx context.Context, now time.Time) error {
 		}
 	}
 	for name, at := range last {
-		value := float64(0)
-		if !at.IsZero() {
-			value = float64(at.Unix())
-		}
-		if err := s.emitter.Gauge(ctx, semconv.MetricScrapeLastSuccess, value, telemetry.Attr{Key: semconv.AttrCollector, Value: name}); err != nil {
+		if err := s.emitter.Gauge(ctx, semconv.MetricCollectorLastSuccess, float64(at.Unix()), telemetry.Attr{Key: semconv.AttrCollector, Value: name}); err != nil {
 			errs = append(errs, err)
 		}
 	}

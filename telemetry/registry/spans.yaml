@@ -5,7 +5,7 @@ groups:
     stability: development
     brief: "One collector poll cycle on the operational trace pipeline."
     attributes:
-      - ref: cf2otel.collector
+      - ref: io.m7kni.exporter.collector.name
         requirement_level: required
       - ref: cf2otel.poll.outcome
         requirement_level: required
@@ -16,7 +16,7 @@ groups:
     stability: development
     brief: "One physical Cloudflare REST or GraphQL HTTP exchange."
     attributes:
-      - ref: cf2otel.collector
+      - ref: io.m7kni.exporter.collector.name
         requirement_level: required
       - ref: cf2otel.api.method
         requirement_level: required

@@ -44,12 +44,23 @@ func TestWeaverRegistryParityWithSemconv(t *testing.T) {
 	loadRegistryYAML(t, filepath.Join(registryDir, "spans.yaml"), &spanFile)
 	loadRegistryYAML(t, filepath.Join(registryDir, "events.yaml"), &eventFile)
 
+	// Names imported from the shared exporter registry are listed in shared.yaml,
+	// with their definitions in the pinned dependency.
+	var shared struct {
+		Imports struct {
+			Metrics []string `yaml:"metrics"`
+		} `yaml:"imports"`
+	}
+	loadRegistryYAML(t, filepath.Join(registryDir, "shared.yaml"), &shared)
+
 	// 1. Attributes: every registry attribute + pinned upstream v1.43.0 refs must match Attr* constants.
 	registryAttrs := map[string]struct{}{
 		"service.name":        {},
 		"service.version":     {},
 		"service.instance.id": {},
 		"error.type":          {},
+		// Defined by the imported registry.io.m7kni.exporter group.
+		"io.m7kni.exporter.collector.name": {},
 	}
 	for _, g := range attrFile.Groups {
 		if g.Type != "attribute_group" {
@@ -76,6 +87,16 @@ func TestWeaverRegistryParityWithSemconv(t *testing.T) {
 			continue
 		}
 		registryMetrics[g.MetricName] = g
+	}
+	for _, name := range shared.Imports.Metrics {
+		spec, ok := Metric(name)
+		if !ok {
+			t.Errorf("imported metric %s missing from metadata.go", name)
+			continue
+		}
+		// Unit and description come from the generated constants; semconv-check
+		// holds those to the pinned registry.
+		registryMetrics[name] = weaverGroup{MetricName: name, Unit: spec.Unit, Brief: spec.Description}
 	}
 	metricConsts := semanticStringConstants(t, "Metric")
 	semconvMetrics := make(map[string]string, len(metricConsts))

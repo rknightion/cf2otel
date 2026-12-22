@@ -7,7 +7,7 @@ groups:
     instrument: histogram
     unit: "s"
     attributes:
-      - ref: cf2otel.collector
+      - ref: io.m7kni.exporter.collector.name
         requirement_level: required
       - ref: cf2otel.api.method
         requirement_level: required
@@ -21,7 +21,7 @@ groups:
     instrument: counter
     unit: "{error}"
     attributes:
-      - ref: cf2otel.collector
+      - ref: io.m7kni.exporter.collector.name
         requirement_level: required
       - ref: cf2otel.status_class
         requirement_level: required
@@ -33,7 +33,7 @@ groups:
     instrument: histogram
     unit: "s"
     attributes:
-      - ref: cf2otel.collector
+      - ref: io.m7kni.exporter.collector.name
         requirement_level: required
       - ref: cf2otel.api.method
         requirement_level: required
@@ -47,7 +47,7 @@ groups:
     instrument: counter
     unit: "{request}"
     attributes:
-      - ref: cf2otel.collector
+      - ref: io.m7kni.exporter.collector.name
         requirement_level: required
       - ref: cf2otel.api.method
         requirement_level: required
@@ -83,7 +83,7 @@ groups:
     instrument: gauge
     unit: "s"
     attributes:
-      - ref: cf2otel.collector
+      - ref: io.m7kni.exporter.collector.name
         requirement_level: required
   - id: metric.cf2otel.checkpoint.backlog
     type: metric
@@ -93,7 +93,7 @@ groups:
     instrument: gauge
     unit: "s"
     attributes:
-      - ref: cf2otel.collector
+      - ref: io.m7kni.exporter.collector.name
         requirement_level: required
   - id: metric.cf2otel.export.errors
     type: metric
@@ -153,7 +153,7 @@ groups:
     instrument: counter
     unit: "{item}"
     attributes:
-      - ref: cf2otel.collector
+      - ref: io.m7kni.exporter.collector.name
         requirement_level: required
       - ref: cf2otel.export.signal
         requirement_level: required
@@ -165,7 +165,7 @@ groups:
     instrument: histogram
     unit: "s"
     attributes:
-      - ref: cf2otel.collector
+      - ref: io.m7kni.exporter.collector.name
         requirement_level: required
       - ref: cf2otel.poll.phase
         requirement_level: required
@@ -176,16 +176,6 @@ groups:
     brief: "Unix time the cf2otel process started."
     instrument: gauge
     unit: "s"
-  - id: metric.cf2otel.scrape.duration
-    type: metric
-    metric_name: cf2otel.scrape.duration
-    stability: development
-    brief: "Collector scrape duration."
-    instrument: histogram
-    unit: "s"
-    attributes:
-      - ref: cf2otel.collector
-        requirement_level: required
   - id: metric.cf2otel.scrape.elapsed
     type: metric
     metric_name: cf2otel.scrape.elapsed
@@ -194,20 +184,8 @@ groups:
     instrument: gauge
     unit: "s"
     attributes:
-      - ref: cf2otel.collector
+      - ref: io.m7kni.exporter.collector.name
         requirement_level: required
-  - id: metric.cf2otel.scrape.errors
-    type: metric
-    metric_name: cf2otel.scrape.errors
-    stability: development
-    brief: "Collector scrape errors."
-    instrument: counter
-    unit: "1"
-    attributes:
-      - ref: cf2otel.collector
-        requirement_level: required
-      - ref: cf2otel.error.class
-        requirement_level: recommended
   - id: metric.cf2otel.scrape.interval
     type: metric
     metric_name: cf2otel.scrape.interval
@@ -216,17 +194,7 @@ groups:
     instrument: gauge
     unit: "s"
     attributes:
-      - ref: cf2otel.collector
-        requirement_level: required
-  - id: metric.cf2otel.scrape.last_success_timestamp
-    type: metric
-    metric_name: cf2otel.scrape.last_success_timestamp
-    stability: development
-    brief: "Time of last successful collector scrape."
-    instrument: gauge
-    unit: "s"
-    attributes:
-      - ref: cf2otel.collector
+      - ref: io.m7kni.exporter.collector.name
         requirement_level: required
   - id: metric.cf2otel.scrape.success
     type: metric
@@ -236,7 +204,7 @@ groups:
     instrument: counter
     unit: "1"
     attributes:
-      - ref: cf2otel.collector
+      - ref: io.m7kni.exporter.collector.name
         requirement_level: required
   - id: metric.cf2otel.window.catchup_windows
     type: metric
@@ -246,7 +214,7 @@ groups:
     instrument: counter
     unit: "1"
     attributes:
-      - ref: cf2otel.collector
+      - ref: io.m7kni.exporter.collector.name
         requirement_level: required
   - id: metric.cf2otel.window.commit_failures
     type: metric
@@ -256,7 +224,7 @@ groups:
     instrument: counter
     unit: "1"
     attributes:
-      - ref: cf2otel.collector
+      - ref: io.m7kni.exporter.collector.name
         requirement_level: required
       - ref: cf2otel.export.signal
         requirement_level: recommended
@@ -270,7 +238,7 @@ groups:
     instrument: counter
     unit: "s"
     attributes:
-      - ref: cf2otel.collector
+      - ref: io.m7kni.exporter.collector.name
         requirement_level: required
   - id: metric.cf2otel.zones.discovered
     type: metric
@@ -280,7 +248,7 @@ groups:
     instrument: gauge
     unit: "{zone}"
     attributes:
-      - ref: cf2otel.collector
+      - ref: io.m7kni.exporter.collector.name
         requirement_level: required
   - id: metric.cf2otel.zones.filtered
     type: metric
@@ -290,7 +258,7 @@ groups:
     instrument: gauge
     unit: "{zone}"
     attributes:
-      - ref: cf2otel.collector
+      - ref: io.m7kni.exporter.collector.name
         requirement_level: required
       - ref: cf2otel.zone.reason
         requirement_level: required
@@ -302,7 +270,7 @@ groups:
     instrument: gauge
     unit: "{zone}"
     attributes:
-      - ref: cf2otel.collector
+      - ref: io.m7kni.exporter.collector.name
         requirement_level: required
   - id: metric.cf2otel.zones.skipped
     type: metric
@@ -312,7 +280,7 @@ groups:
     instrument: gauge
     unit: "{zone}"
     attributes:
-      - ref: cf2otel.collector
+      - ref: io.m7kni.exporter.collector.name
         requirement_level: required
       - ref: cf2otel.zone.reason
         requirement_level: required

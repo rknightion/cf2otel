@@ -8,7 +8,7 @@ Select the OTLP service label first. Other log attributes are structured metadat
 {service_name="cf2otel"} | event_name="cloudflare.access.login"
 ```
 
-Check the poller's `cf2otel.scrape.*` metrics and application logs for the collector name. A successful empty window is possible when no matching Cloudflare activity occurred.
+Check the collector's `io.m7kni.exporter.collector.duration` and `io.m7kni.exporter.collector.errors` metrics and application logs for the collector name. A successful empty window is possible when no matching Cloudflare activity occurred.
 
 ## Slow polling or a growing collection backlog
 
@@ -31,7 +31,7 @@ Two bundled alerts cover every enabled collector using its actual runtime pollin
 
 In Prometheus these metrics are `cf2otel_scrape_elapsed_seconds`,
 `cf2otel_scrape_interval_seconds` and `cf2otel_checkpoint_backlog_seconds`, grouped by
-`cf2otel_collector`. Alert ratios are calculated within each instance before taking the worst
+`io_m7kni_exporter_collector_name`. Alert ratios are calculated within each instance before taking the worst
 value for each collector, so a healthy replica cannot hide another replica's backlog.
 The alerts link to the dashboard's collector status and checkpoint age panels.
 These gauges require the periodic `selfobs` collector; disabling it removes the observation

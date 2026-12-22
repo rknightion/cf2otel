@@ -147,7 +147,7 @@ func TestEmitterExportsMetricMetadataAndDurationBuckets(t *testing.T) {
 		{semconv.MetricGenAIInputTokens, 12, "counter"},
 		{semconv.MetricGenAIDuration, 0.7, "histogram"},
 		{semconv.MetricAPIDuration, 0.03, "histogram"},
-		{semconv.MetricScrapeDuration, 0.2, "histogram"},
+		{semconv.MetricCollectorDuration, 0.2, "histogram"},
 	} {
 		var err error
 		switch record.kind {
@@ -178,7 +178,7 @@ func TestEmitterExportsMetricMetadataAndDurationBuckets(t *testing.T) {
 		{semconv.MetricGenAIInputTokens, "{token}"},
 		{semconv.MetricGenAIDuration, "s"},
 		{semconv.MetricAPIDuration, "s"},
-		{semconv.MetricScrapeDuration, "s"},
+		{semconv.MetricCollectorDuration, "s"},
 	} {
 		got, ok := metrics[want.name]
 		if !ok || got.unit != want.unit || got.description == "" {
@@ -195,7 +195,7 @@ func TestEmitterExportsMetricMetadataAndDurationBuckets(t *testing.T) {
 	}{
 		{semconv.MetricGenAIDuration, 0.5, 0},
 		{semconv.MetricAPIDuration, 0.25, 1},
-		{semconv.MetricScrapeDuration, 0.25, 1},
+		{semconv.MetricCollectorDuration, 0.25, 1},
 	} {
 		point, ok := metrics[want.name]
 		if !ok || len(point.bounds) == 0 {

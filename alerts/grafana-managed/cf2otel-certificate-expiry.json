@@ -27,7 +27,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))",
+          "expr": "max by (cloudflare_certificate_zone, cloudflare_certificate_pack_id) (((cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_status!=\"backup_issued\"} < bool 1209600) and (cloudflare_certificate_pack{service_name=\"cf2otel\"} == 1)) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800))",
           "instant": true,
           "range": false,
           "refId": "A"

@@ -107,11 +107,13 @@ def stale_classes() -> list[tuple[int, str]]:
     classes = [
         (
             STALE_PERIODS * DEFAULT_COLLECTOR_INTERVAL_SECONDS,
-            f'cf2otel_collector!~"{"|".join(sorted(named))}"' if named else 'cf2otel_collector!=""',
+            f'io_m7kni_exporter_collector_name!~"{"|".join(sorted(named))}"'
+            if named
+            else 'io_m7kni_exporter_collector_name!=""',
         )
     ]
     classes += [
-        (threshold, f'cf2otel_collector=~"{"|".join(names)}"')
+        (threshold, f'io_m7kni_exporter_collector_name=~"{"|".join(names)}"')
         for threshold, names in sorted(by_threshold.items())
     ]
     return classes
@@ -129,7 +131,7 @@ def collector_stale_expr() -> str:
     one threshold after the process started (see last_success_or_start).
     """
     return " or ".join(
-        f"((time() - max by (cf2otel_collector) ({last_success_or_start(selector)})) - {threshold})"
+        f"((time() - max by (io_m7kni_exporter_collector_name) ({last_success_or_start(selector)})) - {threshold})"
         for threshold, selector in stale_classes()
     )
 
@@ -154,7 +156,7 @@ BACKLOG_DECREASING = f"max_over_time({BACKLOG}[5m]) < max_over_time({BACKLOG}[5m
 def poll_health_expr(metric: str) -> str:
     """Normalize within each replica before reducing to one value per collector."""
     return (
-        f'max by (cf2otel_collector) (cf2otel_{metric}_seconds{{service_name="cf2otel"}} '
+        f'max by (io_m7kni_exporter_collector_name) (cf2otel_{metric}_seconds{{service_name="cf2otel"}} '
         '/ (cf2otel_scrape_interval_seconds{service_name="cf2otel"} > 0))'
     )
 
@@ -166,7 +168,7 @@ def held_while_unreachable(expr: str, threshold: float) -> str:
 
 
 def collector_slow_expr() -> str:
-    slow = f"{poll_health_expr('scrape_elapsed')} unless on (cf2otel_collector) ({poll_health_expr('checkpoint_backlog')} > {BACKLOG_INTERVALS})"
+    slow = f"{poll_health_expr('scrape_elapsed')} unless on (io_m7kni_exporter_collector_name) ({poll_health_expr('checkpoint_backlog')} > {BACKLOG_INTERVALS})"
     return held_while_unreachable(slow, 1)
 
 
@@ -176,7 +178,7 @@ def tunnel_unhealthy_expr() -> str:
     status = (
         '(max by (cloudflare_tunnel_id, cloudflare_tunnel_name) (cloudflare_tunnel_status{service_name="cf2otel",cloudflare_tunnel_status!="healthy"} == 1) '
         'or on (cloudflare_tunnel_id, cloudflare_tunnel_name) (0 * max by (cloudflare_tunnel_id, cloudflare_tunnel_name) (cloudflare_tunnel_status{service_name="cf2otel"} == 1))) '
-        f"and on() (time() - max({last_success_or_start('cf2otel_collector="tunnels.status"')}) < {TUNNELS_STATUS_FRESHNESS_SECONDS})"
+        f"and on() (time() - max({last_success_or_start('io_m7kni_exporter_collector_name="tunnels.status"')}) < {TUNNELS_STATUS_FRESHNESS_SECONDS})"
     )
     return f"({status}) or on () (0 * ({API_UNREACHABLE}))"
 
@@ -189,7 +191,7 @@ def collector_stale_rule_expr() -> str:
 def checkpoint_backlog_expr() -> str:
     """Catch-up is judged per replica, so one recovering replica cannot hide another's growth."""
     ratio = f'{BACKLOG} / (cf2otel_scrape_interval_seconds{{service_name="cf2otel"}} > 0)'
-    growing = f"max by (cf2otel_collector) (({ratio}) unless on (instance, cf2otel_collector) ({BACKLOG_DECREASING}))"
+    growing = f"max by (io_m7kni_exporter_collector_name) (({ratio}) unless on (instance, io_m7kni_exporter_collector_name) ({BACKLOG_DECREASING}))"
     return (
         f"({growing} unless on () ({API_UNREACHABLE})) "
         f"or clamp_max(({poll_health_expr('checkpoint_backlog')}), {BACKLOG_INTERVALS})"
@@ -310,7 +312,7 @@ RULES = [
         "Access logins checkpoint age exceeds 12 hours",
         "Access logins checkpoint age is over 12 hours, approaching the Access REST log's roughly one-day reach; further delay risks permanent data loss.",
         404,
-        'max(cf2otel_checkpoint_age_seconds{service_name="cf2otel",cf2otel_collector="access.logins"})',
+        'max(cf2otel_checkpoint_age_seconds{service_name="cf2otel",io_m7kni_exporter_collector_name="access.logins"})',
         43200,
         "Alerting",
     ),
@@ -553,7 +555,7 @@ def certificate_fixtures() -> dict:
                 "values": "1 1",
             },
             {
-                "series": 'cf2otel_scrape_last_success_timestamp_seconds{service_name="cf2otel",cf2otel_collector="certs.packs"}',
+                "series": 'io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name="cf2otel",io_m7kni_exporter_collector_name="certs.packs"}',
                 "values": f"{300 - age} {300 - age}",
             },
         ]
@@ -589,10 +591,9 @@ def certificate_fixtures() -> dict:
                 ("cloudflare_certificate_expiry_seconds", 100),
             )
         ]
-        # -1, not 0: the exporter reports 0 for a collector that has not succeeded yet.
         series.append(
             {
-                "series": 'cf2otel_scrape_last_success_timestamp_seconds{service_name="cf2otel",cf2otel_collector="certs.packs"}',
+                "series": 'io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name="cf2otel",io_m7kni_exporter_collector_name="certs.packs"}',
                 "values": "-1 60",
             }
         )
@@ -625,8 +626,8 @@ def certificate_fixtures() -> dict:
             }
         )
     # A restart: the old replica's series have aged out, and the new replica's
-    # first certs.packs success has not reached a report yet, so it still reports
-    # the 0 placeholder beside its current packs. Its process start stands in for
+    # first certs.packs success has not reached a report yet, so it has no last
+    # success beside its current packs. Its process start stands in for
     # the last success; a replica started more than three intervals ago proves nothing.
     horizon = CERTS_PACKS_FRESHNESS_SECONDS + 3600
     for name, started, score in (
@@ -650,8 +651,8 @@ def certificate_fixtures() -> dict:
         ]
         series += [
             {
-                "series": f'cf2otel_scrape_last_success_timestamp_seconds{{service_name="cf2otel",cf2otel_collector="certs.packs",{replica}}}',
-                "values": f"0x{horizon // 60}",
+                "series": f'cf2otel_scrape_interval_seconds{{service_name="cf2otel",io_m7kni_exporter_collector_name="certs.packs",{replica}}}',
+                "values": f"{CERTS_PACKS_INTERVAL_SECONDS}x{horizon // 60}",
             },
             {
                 "series": f'cf2otel_process_start_time_seconds{{service_name="cf2otel",{replica}}}',
@@ -693,7 +694,7 @@ def certificate_fixtures() -> dict:
         )
         mixed.append(
             {
-                "series": f'cf2otel_scrape_last_success_timestamp_seconds{{service_name="cf2otel",cf2otel_collector="certs.packs",instance="{instance}"}}',
+                "series": f'io_m7kni_exporter_collector_last_success_timestamp_seconds{{service_name="cf2otel",io_m7kni_exporter_collector_name="certs.packs",instance="{instance}"}}',
                 "values": str(timestamp),
             }
         )
@@ -758,7 +759,7 @@ def collector_stale_fixtures() -> dict:
                 "interval": "1m",
                 "input_series": [
                     {
-                        "series": f'cf2otel_scrape_last_success_timestamp_seconds{{service_name="cf2otel",cf2otel_collector="{collector}"}}',
+                        "series": f'io_m7kni_exporter_collector_last_success_timestamp_seconds{{service_name="cf2otel",io_m7kni_exporter_collector_name="{collector}"}}',
                         "values": f"{300 - age} {300 - age}",
                     }
                 ],
@@ -768,7 +769,7 @@ def collector_stale_fixtures() -> dict:
                         "eval_time": "5m",
                         "exp_samples": [
                             {
-                                "labels": f'{{cf2otel_collector="{collector}"}}',
+                                "labels": f'{{io_m7kni_exporter_collector_name="{collector}"}}',
                                 "value": age - threshold,
                             }
                         ],
@@ -808,7 +809,7 @@ def collector_stale_fixtures() -> dict:
             "interval": "1m",
             "input_series": [
                 {
-                    "series": f'cf2otel_scrape_last_success_timestamp_seconds{{service_name="cf2otel",cf2otel_collector="{c}"}}',
+                    "series": f'io_m7kni_exporter_collector_last_success_timestamp_seconds{{service_name="cf2otel",io_m7kni_exporter_collector_name="{c}"}}',
                     "values": f"{300 - a} {300 - a}",
                 }
                 for c, a in (
@@ -823,7 +824,7 @@ def collector_stale_fixtures() -> dict:
                     "expr": expression,
                     "eval_time": "5m",
                     "exp_samples": [
-                        {"labels": f'{{cf2otel_collector="{c}"}}', "value": v}
+                        {"labels": f'{{io_m7kni_exporter_collector_name="{c}"}}', "value": v}
                         for c, v in (
                             ("certs.packs", 1200 - 10800),
                             ("httpreq.threats", 11000 - 10800),
@@ -836,7 +837,7 @@ def collector_stale_fixtures() -> dict:
         }
     )
 
-    # A last success of 0 means no success since this replica started.
+    # A value of 0 here means no success since this replica started: no series.
     def restart(
         name: str,
         series: list[tuple[str, str, int]],
@@ -845,10 +846,18 @@ def collector_stale_fixtures() -> dict:
     ) -> None:
         inputs = [
             {
-                "series": f'cf2otel_scrape_last_success_timestamp_seconds{{service_name="cf2otel",instance="{i}",cf2otel_collector="{c}"}}',
+                "series": f'io_m7kni_exporter_collector_last_success_timestamp_seconds{{service_name="cf2otel",instance="{i}",io_m7kni_exporter_collector_name="{c}"}}',
                 "values": f"{v} {v}",
             }
             for c, i, v in series
+            if v
+        ]
+        inputs += [
+            {
+                "series": f'cf2otel_scrape_interval_seconds{{service_name="cf2otel",instance="{i}",io_m7kni_exporter_collector_name="{c}"}}',
+                "values": "300 300",
+            }
+            for c, i, _ in series
         ]
         inputs += [
             {
@@ -867,7 +876,7 @@ def collector_stale_fixtures() -> dict:
                         "expr": expression,
                         "eval_time": "5m",
                         "exp_samples": [
-                            {"labels": f'{{cf2otel_collector="{c}"}}', "value": v}
+                            {"labels": f'{{io_m7kni_exporter_collector_name="{c}"}}', "value": v}
                             for c, v in expected
                         ],
                     }
@@ -923,7 +932,7 @@ def polling_health_fixtures() -> dict:
         # seconds (None means a snapshot collector, which has no checkpoint).
         series = []
         for instance, collector, interval, elapsed, backlog in rows:
-            labels = f'service_name="cf2otel",instance="{instance}",cf2otel_collector="{collector}"'
+            labels = f'service_name="cf2otel",instance="{instance}",io_m7kni_exporter_collector_name="{collector}"'
             for metric, value in (
                 ("scrape_interval", interval),
                 ("scrape_elapsed", elapsed),
@@ -943,7 +952,10 @@ def polling_health_fixtures() -> dict:
                         "expr": expressions[metric],
                         "eval_time": "0s",
                         "exp_samples": [
-                            {"labels": f'{{cf2otel_collector="{collector}"}}', "value": score}
+                            {
+                                "labels": f'{{io_m7kni_exporter_collector_name="{collector}"}}',
+                                "value": score,
+                            }
                             for collector, score in scores
                         ],
                     }
@@ -1013,7 +1025,7 @@ def polling_health_fixtures() -> dict:
 def outage_fixtures() -> dict:
     """One Cloudflare outage alerts once; catch-up after it does not alert."""
     rules = {r[0]: r[4] for r in RULES}
-    api = 'cf2otel_api_requests_total{service_name="cf2otel",instance="one",cf2otel_collector="access.logins",cf2otel_api_method="rest"'
+    api = 'cf2otel_api_requests_total{service_name="cf2otel",instance="one",io_m7kni_exporter_collector_name="access.logins",cf2otel_api_method="rest"'
 
     def requests(ok: str, failed: str) -> list[dict]:
         return [
@@ -1055,7 +1067,7 @@ def outage_fixtures() -> dict:
         )
     stale = [
         {
-            "series": 'cf2otel_scrape_last_success_timestamp_seconds{service_name="cf2otel",cf2otel_collector="access.logins"}',
+            "series": 'io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name="cf2otel",io_m7kni_exporter_collector_name="access.logins"}',
             "values": f"{600 - 1200}+0x20",
         }
     ]
@@ -1074,7 +1086,10 @@ def outage_fixtures() -> dict:
                         "expr": rules["cf2otel-collector-stale"],
                         "eval_time": "10m",
                         "exp_samples": [
-                            {"labels": '{cf2otel_collector="access.logins"}', "value": value}
+                            {
+                                "labels": '{io_m7kni_exporter_collector_name="access.logins"}',
+                                "value": value,
+                            }
                         ],
                     }
                 ],
@@ -1084,9 +1099,7 @@ def outage_fixtures() -> dict:
     def backlog_case(name: str, replicas: dict[str, str], series: list[dict], value: float) -> None:
         inputs = []
         for instance, backlog in replicas.items():
-            labels = (
-                f'service_name="cf2otel",instance="{instance}",cf2otel_collector="aigateway.logs"'
-            )
+            labels = f'service_name="cf2otel",instance="{instance}",io_m7kni_exporter_collector_name="aigateway.logs"'
             inputs += [
                 {"series": f"cf2otel_checkpoint_backlog_seconds{{{labels}}}", "values": backlog},
                 {"series": f"cf2otel_scrape_interval_seconds{{{labels}}}", "values": "300+0x20"},
@@ -1101,7 +1114,10 @@ def outage_fixtures() -> dict:
                         "expr": rules["cf2otel-checkpoint-backlog"],
                         "eval_time": "20m",
                         "exp_samples": [
-                            {"labels": '{cf2otel_collector="aigateway.logs"}', "value": value}
+                            {
+                                "labels": '{io_m7kni_exporter_collector_name="aigateway.logs"}',
+                                "value": value,
+                            }
                         ],
                     }
                 ],
@@ -1129,7 +1145,9 @@ def outage_fixtures() -> dict:
         3,
     )
 
-    slow_labels = 'service_name="cf2otel",instance="one",cf2otel_collector="tunnels.status"'
+    slow_labels = (
+        'service_name="cf2otel",instance="one",io_m7kni_exporter_collector_name="tunnels.status"'
+    )
     slow = [
         {"series": f"cf2otel_scrape_elapsed_seconds{{{slow_labels}}}", "values": "600+0x20"},
         {"series": f"cf2otel_scrape_interval_seconds{{{slow_labels}}}", "values": "300+0x20"},
@@ -1149,7 +1167,10 @@ def outage_fixtures() -> dict:
                         "expr": rules["cf2otel-collector-slow"],
                         "eval_time": "10m",
                         "exp_samples": [
-                            {"labels": '{cf2otel_collector="tunnels.status"}', "value": value}
+                            {
+                                "labels": '{io_m7kni_exporter_collector_name="tunnels.status"}',
+                                "value": value,
+                            }
                         ],
                     }
                 ],
@@ -1211,7 +1232,7 @@ def dashboard_panel_fixtures() -> dict:
         )
         value = (8, 2, 6, 0)[index]
         for instance in ("fresh-fixture", "replica-fixture", "old-fixture"):
-            labels = f'service_name="cf2otel",instance="{instance}",cf2otel_collector="fixture-collector"{reason}'
+            labels = f'service_name="cf2otel",instance="{instance}",io_m7kni_exporter_collector_name="fixture-collector"{reason}'
             zone_series.append(
                 {"series": f"cf2otel_zones_{stage}{{{labels}}}", "values": f"{value}+0x5"}
             )
@@ -1221,7 +1242,7 @@ def dashboard_panel_fixtures() -> dict:
                 "eval_time": "5m",
                 "exp_samples": [
                     {
-                        "labels": f'{{instance="{instance}",cf2otel_collector="fixture-collector"{reason}}}',
+                        "labels": f'{{instance="{instance}",io_m7kni_exporter_collector_name="fixture-collector"{reason}}}',
                         "value": value,
                     }
                     for instance in ("fresh-fixture", "replica-fixture")
@@ -1235,22 +1256,22 @@ def dashboard_panel_fixtures() -> dict:
     ):
         zone_series.append(
             {
-                "series": f'cf2otel_scrape_last_success_timestamp_seconds{{service_name="cf2otel",instance="{instance}",cf2otel_collector="fixture-collector"}}',
+                "series": f'io_m7kni_exporter_collector_last_success_timestamp_seconds{{service_name="cf2otel",instance="{instance}",io_m7kni_exporter_collector_name="fixture-collector"}}',
                 "values": f"{timestamp}+0x5",
             }
         )
     # A gauge with no last-success witness is not considered fresh.
     zone_series.append(
         {
-            "series": 'cf2otel_zones_discovered{service_name="cf2otel",instance="unknown-fixture",cf2otel_collector="fixture-collector"}',
+            "series": 'cf2otel_zones_discovered{service_name="cf2otel",instance="unknown-fixture",io_m7kni_exporter_collector_name="fixture-collector"}',
             "values": "99+0x5",
         }
     )
 
-    error_labels = 'instance="fresh-fixture",cf2otel_collector="fixture-collector"'
+    error_labels = 'instance="fresh-fixture",io_m7kni_exporter_collector_name="fixture-collector"'
     errors = [
         {
-            "series": f'cf2otel_scrape_errors_total{{service_name="cf2otel",{error_labels},cf2otel_error_class="{kind}"}}',
+            "series": f'io_m7kni_exporter_collector_errors_total{{service_name="cf2otel",{error_labels},error_type="{kind}"}}',
             "values": values,
         }
         for kind, values in (("auth", "0+1x5"), ("timeout", "0+2x5"), ("other", "0+0x5"))
@@ -1282,7 +1303,7 @@ def dashboard_panel_fixtures() -> dict:
                         "eval_time": "5m",
                         "exp_samples": [
                             {
-                                "labels": f'{{{error_labels},cf2otel_error_class="{kind}"}}',
+                                "labels": f'{{{error_labels},error_type="{kind}"}}',
                                 "value": value,
                             }
                             for kind, value in (("auth", 5), ("timeout", 10), ("other", 0))

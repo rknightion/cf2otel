@@ -92,7 +92,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "count(max by (cf2otel_collector) (cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\"}))",
+                        "expr": "count(max by (io_m7kni_exporter_collector_name) (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"}))",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "",
@@ -109,7 +109,7 @@
               "transformations": []
             }
           },
-          "description": "Distinct collectors that exported a last-success timestamp in the latest sample. Compare with the collectors you enabled; a missing collector never registered.",
+          "description": "Distinct registered collectors in the latest sample. Compare with the collectors you enabled; a missing collector never registered.",
           "id": 1001,
           "links": [
             {
@@ -182,7 +182,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "count((time() - max by (cf2otel_collector) (cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\"})) > 900) or vector(0)",
+                        "expr": "count((time() - max by (io_m7kni_exporter_collector_name) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name!=\"\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name!=\"\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) > 900) or vector(0)",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "",
@@ -276,7 +276,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(increase(cf2otel_scrape_errors_total{service_name=\"cf2otel\"}[$__range])) or vector(0)",
+                        "expr": "sum(increase(io_m7kni_exporter_collector_errors_total{service_name=\"cf2otel\"}[$__range])) or vector(0)",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "",
@@ -5749,7 +5749,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "rate(cloudflare_http_requests_by_colo_total{service_name=\"cf2otel\",cloudflare_http_zone=~\"$zone\"}[$__rate_interval]) and on (instance) (time() - max by (instance) (cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"httpreq.metrics\"}) < 900)",
+                        "expr": "rate(cloudflare_http_requests_by_colo_total{service_name=\"cf2otel\",cloudflare_http_zone=~\"$zone\"}[$__rate_interval]) and on (instance) (time() - max by (instance) (io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"httpreq.metrics\"}) < 900)",
                         "format": "time_series",
                         "instant": false,
                         "legendFormat": "{{cloudflare_http_zone}} / {{instance}} / {{cloudflare_http_colo}} / remainder={{cloudflare_http_breakdown_remainder}}",
@@ -5841,7 +5841,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "rate(cloudflare_http_requests_by_asn_total{service_name=\"cf2otel\",cloudflare_http_zone=~\"$zone\"}[$__rate_interval]) and on (instance) (time() - max by (instance) (cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"httpreq.metrics\"}) < 900)",
+                        "expr": "rate(cloudflare_http_requests_by_asn_total{service_name=\"cf2otel\",cloudflare_http_zone=~\"$zone\"}[$__rate_interval]) and on (instance) (time() - max by (instance) (io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"httpreq.metrics\"}) < 900)",
                         "format": "time_series",
                         "instant": false,
                         "legendFormat": "{{cloudflare_http_zone}} / {{instance}} / {{cloudflare_http_client_asn}} / {{cloudflare_http_client_asn_description}} / remainder={{cloudflare_http_breakdown_remainder}}",
@@ -5933,7 +5933,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "rate(cloudflare_http_errors_by_route_total{service_name=\"cf2otel\",cloudflare_http_zone=~\"$zone\"}[$__rate_interval]) and on (instance) (time() - max by (instance) (cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"httpreq.metrics\"}) < 900)",
+                        "expr": "rate(cloudflare_http_errors_by_route_total{service_name=\"cf2otel\",cloudflare_http_zone=~\"$zone\"}[$__rate_interval]) and on (instance) (time() - max by (instance) (io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"httpreq.metrics\"}) < 900)",
                         "format": "time_series",
                         "instant": false,
                         "legendFormat": "{{cloudflare_http_zone}} / {{instance}} / {{cloudflare_http_route_name}} / {{cloudflare_http_status_class}} / remainder={{cloudflare_http_breakdown_remainder}}",
@@ -10051,7 +10051,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "max by (cloudflare_access_seat_type) (cloudflare_access_seats_ratio{service_name=\"cf2otel\",cloudflare_access_seat_type=\"access\"} and on (instance) (time() - max by (instance) (cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"access.seats\"}) < 2700))",
+                        "expr": "max by (cloudflare_access_seat_type) (cloudflare_access_seats_ratio{service_name=\"cf2otel\",cloudflare_access_seat_type=\"access\"} and on (instance) (time() - max by (instance) (io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"access.seats\"}) < 2700))",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "Access",
@@ -10075,7 +10075,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "max by (cloudflare_access_seat_type) (cloudflare_access_seats_ratio{service_name=\"cf2otel\",cloudflare_access_seat_type=\"gateway\"} and on (instance) (time() - max by (instance) (cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"access.seats\"}) < 2700))",
+                        "expr": "max by (cloudflare_access_seat_type) (cloudflare_access_seats_ratio{service_name=\"cf2otel\",cloudflare_access_seat_type=\"gateway\"} and on (instance) (time() - max by (instance) (io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"access.seats\"}) < 2700))",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "Gateway",
@@ -10161,7 +10161,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "(cloudflare_warp_devices_ratio{service_name=\"cf2otel\"} and on (instance) (time() - max by (instance) (cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"warp.fleet\"}) < 900))",
+                        "expr": "(cloudflare_warp_devices_ratio{service_name=\"cf2otel\"} and on (instance) (time() - max by (instance) (io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"warp.fleet\"}) < 900))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -14727,7 +14727,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "(cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_zone=~\"$zone\"} and cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_zone=~\"$zone\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)",
+                        "expr": "(cloudflare_certificate_expiry_seconds{service_name=\"cf2otel\",cloudflare_certificate_zone=~\"$zone\"} and cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_zone=~\"$zone\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -15185,7 +15185,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "(cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_zone=~\"$zone\"} == 1) and on(instance) (time() - max by (instance) ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} != 0) or ((cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\",cf2otel_collector=\"certs.packs\"} == 0) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)",
+                        "expr": "(cloudflare_certificate_pack{service_name=\"cf2otel\",cloudflare_certificate_zone=~\"$zone\"} == 1) and on(instance) (time() - max by (instance) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name=\"certs.packs\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"}))) < 10800)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -19789,7 +19789,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "count(max by (cf2otel_collector) (cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\"}))",
+                        "expr": "count(max by (io_m7kni_exporter_collector_name) (cf2otel_scrape_interval_seconds{service_name=\"cf2otel\"}))",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "",
@@ -19806,7 +19806,7 @@
               "transformations": []
             }
           },
-          "description": "Distinct collectors with a last-success timestamp in the latest sample.",
+          "description": "Distinct registered collectors in the latest sample.",
           "id": 2701,
           "links": [],
           "title": "Collectors reporting",
@@ -19873,7 +19873,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "count((time() - max by (cf2otel_collector) (cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\"})) > 900) or vector(0)",
+                        "expr": "count((time() - max by (io_m7kni_exporter_collector_name) ((io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name!=\"\"}) or on (instance, io_m7kni_exporter_collector_name) ((0 * cf2otel_scrape_interval_seconds{service_name=\"cf2otel\",io_m7kni_exporter_collector_name!=\"\"}) + on (instance) group_left () max by (instance) (cf2otel_process_start_time_seconds{service_name=\"cf2otel\"})))) > 900) or vector(0)",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "",
@@ -20134,10 +20134,10 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "max by (cf2otel_collector) (time() - cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\"})",
+                        "expr": "max by (io_m7kni_exporter_collector_name) (time() - io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\"})",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "{{cf2otel_collector}}",
+                        "legendFormat": "{{io_m7kni_exporter_collector_name}}",
                         "range": true,
                         "refId": "A"
                       },
@@ -20168,20 +20168,7 @@
                     "fillOpacity": 80,
                     "lineWidth": 0
                   },
-                  "mappings": [
-                    {
-                      "options": {
-                        "from": 1000000000.0,
-                        "result": {
-                          "color": "red",
-                          "index": 0,
-                          "text": "never succeeded"
-                        },
-                        "to": 1000000000000.0
-                      },
-                      "type": "range"
-                    }
-                  ],
+                  "mappings": [],
                   "thresholds": {
                     "mode": "absolute",
                     "steps": [
@@ -20242,10 +20229,10 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum by (cf2otel_collector) (increase(cf2otel_window_catchup_windows_total{service_name=\"cf2otel\"}[$__interval])) > 0",
+                        "expr": "sum by (io_m7kni_exporter_collector_name) (increase(cf2otel_window_catchup_windows_total{service_name=\"cf2otel\"}[$__interval])) > 0",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "{{cf2otel_collector}}",
+                        "legendFormat": "{{io_m7kni_exporter_collector_name}}",
                         "range": true,
                         "refId": "A"
                       },
@@ -20335,10 +20322,10 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sort_desc(topk(10, histogram_quantile(0.95, sum by (cf2otel_collector, le) (rate(cf2otel_scrape_duration_seconds_bucket{service_name=\"cf2otel\"}[$__range])))))",
+                        "expr": "sort_desc(topk(10, histogram_quantile(0.95, sum by (io_m7kni_exporter_collector_name, le) (rate(io_m7kni_exporter_collector_duration_seconds_bucket{service_name=\"cf2otel\"}[$__range])))))",
                         "format": "time_series",
                         "instant": true,
-                        "legendFormat": "{{cf2otel_collector}}",
+                        "legendFormat": "{{io_m7kni_exporter_collector_name}}",
                         "range": false,
                         "refId": "A"
                       },
@@ -20436,10 +20423,10 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum by (instance, cf2otel_collector, cf2otel_error_class) (increase(cf2otel_scrape_errors_total{service_name=\"cf2otel\"}[$__interval]))",
+                        "expr": "sum by (instance, io_m7kni_exporter_collector_name, error_type) (increase(io_m7kni_exporter_collector_errors_total{service_name=\"cf2otel\"}[$__interval]))",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "{{cf2otel_collector}} / {{instance}} / {{cf2otel_error_class}}",
+                        "legendFormat": "{{io_m7kni_exporter_collector_name}} / {{instance}} / {{error_type}}",
                         "range": true,
                         "refId": "A"
                       },
@@ -20529,10 +20516,10 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "max by (instance, cf2otel_collector, cf2otel_zone_reason) (cf2otel_zones_discovered{service_name=\"cf2otel\"}) and on (instance, cf2otel_collector) (time() - max by (instance, cf2otel_collector) (cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\"}) < 900)",
+                        "expr": "max by (instance, io_m7kni_exporter_collector_name, cf2otel_zone_reason) (cf2otel_zones_discovered{service_name=\"cf2otel\"}) and on (instance, io_m7kni_exporter_collector_name) (time() - max by (instance, io_m7kni_exporter_collector_name) (io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\"}) < 900)",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "discovered / {{cf2otel_collector}} / {{instance}} / {{cf2otel_zone_reason}}",
+                        "legendFormat": "discovered / {{io_m7kni_exporter_collector_name}} / {{instance}} / {{cf2otel_zone_reason}}",
                         "range": true,
                         "refId": "A"
                       },
@@ -20553,10 +20540,10 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "max by (instance, cf2otel_collector, cf2otel_zone_reason) (cf2otel_zones_filtered{service_name=\"cf2otel\"}) and on (instance, cf2otel_collector) (time() - max by (instance, cf2otel_collector) (cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\"}) < 900)",
+                        "expr": "max by (instance, io_m7kni_exporter_collector_name, cf2otel_zone_reason) (cf2otel_zones_filtered{service_name=\"cf2otel\"}) and on (instance, io_m7kni_exporter_collector_name) (time() - max by (instance, io_m7kni_exporter_collector_name) (io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\"}) < 900)",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "filtered / {{cf2otel_collector}} / {{instance}} / {{cf2otel_zone_reason}}",
+                        "legendFormat": "filtered / {{io_m7kni_exporter_collector_name}} / {{instance}} / {{cf2otel_zone_reason}}",
                         "range": true,
                         "refId": "B"
                       },
@@ -20577,10 +20564,10 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "max by (instance, cf2otel_collector, cf2otel_zone_reason) (cf2otel_zones_processed{service_name=\"cf2otel\"}) and on (instance, cf2otel_collector) (time() - max by (instance, cf2otel_collector) (cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\"}) < 900)",
+                        "expr": "max by (instance, io_m7kni_exporter_collector_name, cf2otel_zone_reason) (cf2otel_zones_processed{service_name=\"cf2otel\"}) and on (instance, io_m7kni_exporter_collector_name) (time() - max by (instance, io_m7kni_exporter_collector_name) (io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\"}) < 900)",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "processed / {{cf2otel_collector}} / {{instance}} / {{cf2otel_zone_reason}}",
+                        "legendFormat": "processed / {{io_m7kni_exporter_collector_name}} / {{instance}} / {{cf2otel_zone_reason}}",
                         "range": true,
                         "refId": "C"
                       },
@@ -20601,10 +20588,10 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "max by (instance, cf2otel_collector, cf2otel_zone_reason) (cf2otel_zones_skipped{service_name=\"cf2otel\"}) and on (instance, cf2otel_collector) (time() - max by (instance, cf2otel_collector) (cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\"}) < 900)",
+                        "expr": "max by (instance, io_m7kni_exporter_collector_name, cf2otel_zone_reason) (cf2otel_zones_skipped{service_name=\"cf2otel\"}) and on (instance, io_m7kni_exporter_collector_name) (time() - max by (instance, io_m7kni_exporter_collector_name) (io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\"}) < 900)",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "skipped / {{cf2otel_collector}} / {{instance}} / {{cf2otel_zone_reason}}",
+                        "legendFormat": "skipped / {{io_m7kni_exporter_collector_name}} / {{instance}} / {{cf2otel_zone_reason}}",
                         "range": true,
                         "refId": "D"
                       },
@@ -21313,10 +21300,10 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum by (cf2otel_collector, cf2otel_poll_phase) (rate(cf2otel_poll_phase_duration_seconds_sum{service_name=\"cf2otel\"}[$__rate_interval])) / sum by (cf2otel_collector, cf2otel_poll_phase) (rate(cf2otel_poll_phase_duration_seconds_count{service_name=\"cf2otel\"}[$__rate_interval]))",
+                        "expr": "sum by (io_m7kni_exporter_collector_name, cf2otel_poll_phase) (rate(cf2otel_poll_phase_duration_seconds_sum{service_name=\"cf2otel\"}[$__rate_interval])) / sum by (io_m7kni_exporter_collector_name, cf2otel_poll_phase) (rate(cf2otel_poll_phase_duration_seconds_count{service_name=\"cf2otel\"}[$__rate_interval]))",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "{{cf2otel_collector}} {{cf2otel_poll_phase}}",
+                        "legendFormat": "{{io_m7kni_exporter_collector_name}} {{cf2otel_poll_phase}}",
                         "range": true,
                         "refId": "A"
                       },
@@ -22817,7 +22804,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "max by (cf2otel_collector) (time() - cf2otel_scrape_last_success_timestamp_seconds{service_name=\"cf2otel\"})",
+                        "expr": "max by (io_m7kni_exporter_collector_name) (time() - io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\"})",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -22841,7 +22828,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "max by (cf2otel_collector) (cf2otel_checkpoint_age_seconds{service_name=\"cf2otel\"})",
+                        "expr": "max by (io_m7kni_exporter_collector_name) (cf2otel_checkpoint_age_seconds{service_name=\"cf2otel\"})",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -22865,7 +22852,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum by (cf2otel_collector) (increase(cf2otel_scrape_success_total{service_name=\"cf2otel\"}[$__range]))",
+                        "expr": "sum by (io_m7kni_exporter_collector_name) (increase(cf2otel_scrape_success_total{service_name=\"cf2otel\"}[$__range]))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -22889,7 +22876,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum by (cf2otel_collector) (increase(cf2otel_scrape_errors_total{service_name=\"cf2otel\"}[$__range]))",
+                        "expr": "sum by (io_m7kni_exporter_collector_name) (increase(io_m7kni_exporter_collector_errors_total{service_name=\"cf2otel\"}[$__range]))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -22913,7 +22900,7 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "histogram_quantile(0.95, sum by (cf2otel_collector, le) (rate(cf2otel_scrape_duration_seconds_bucket{service_name=\"cf2otel\"}[$__range])))",
+                        "expr": "histogram_quantile(0.95, sum by (io_m7kni_exporter_collector_name, le) (rate(io_m7kni_exporter_collector_duration_seconds_bucket{service_name=\"cf2otel\"}[$__range])))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "",
@@ -22949,7 +22936,7 @@
                         "Value #C": 3,
                         "Value #D": 4,
                         "Value #E": 5,
-                        "cf2otel_collector": 0
+                        "io_m7kni_exporter_collector_name": 0
                       },
                       "renameByName": {
                         "Value #A": "Last success",
@@ -22957,7 +22944,7 @@
                         "Value #C": "Successful polls",
                         "Value #D": "Failed polls",
                         "Value #E": "Poll p95",
-                        "cf2otel_collector": "Collector"
+                        "io_m7kni_exporter_collector_name": "Collector"
                       }
                     }
                   }
@@ -22965,7 +22952,7 @@
               ]
             }
           },
-          "description": "Seconds since each collector last succeeded, with checkpoint age, poll outcomes and p95 poll duration over the selected range. An absent series needs investigation too. Ages over 15 minutes are stale (the collector-stale alert fires); checkpoint ages over 12 hours risk the Access log's one-day reach.",
+          "description": "Seconds since each collector last succeeded, with checkpoint age, poll outcomes and p95 poll duration over the selected range. A blank age means no success since the exporter started. Ages over 15 minutes are stale (the collector-stale alert fires); checkpoint ages over 12 hours risk the Access log's one-day reach.",
           "id": 401,
           "links": [],
           "title": "Collector last-success age",
@@ -22998,23 +22985,6 @@
                       {
                         "id": "decimals",
                         "value": 0
-                      },
-                      {
-                        "id": "mappings",
-                        "value": [
-                          {
-                            "options": {
-                              "from": 1000000000.0,
-                              "result": {
-                                "color": "red",
-                                "index": 0,
-                                "text": "never succeeded"
-                              },
-                              "to": 1000000000000.0
-                            },
-                            "type": "range"
-                          }
-                        ]
                       },
                       {
                         "id": "thresholds",
@@ -23204,10 +23174,10 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum by (cf2otel_collector) (increase(cf2otel_scrape_errors_total{service_name=\"cf2otel\"}[$__interval])) > 0",
+                        "expr": "sum by (io_m7kni_exporter_collector_name) (increase(io_m7kni_exporter_collector_errors_total{service_name=\"cf2otel\"}[$__interval])) > 0",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "{{cf2otel_collector}}",
+                        "legendFormat": "{{io_m7kni_exporter_collector_name}}",
                         "range": true,
                         "refId": "A"
                       },
@@ -23386,10 +23356,10 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sort_desc(max by (cf2otel_collector) (cf2otel_checkpoint_age_seconds{service_name=\"cf2otel\"}))",
+                        "expr": "sort_desc(max by (io_m7kni_exporter_collector_name) (cf2otel_checkpoint_age_seconds{service_name=\"cf2otel\"}))",
                         "format": "time_series",
                         "instant": true,
-                        "legendFormat": "{{cf2otel_collector}}",
+                        "legendFormat": "{{io_m7kni_exporter_collector_name}}",
                         "range": false,
                         "refId": "A"
                       },
@@ -23486,10 +23456,10 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum by (cf2otel_collector) (increase(cf2otel_window_gap_seconds_total{service_name=\"cf2otel\"}[$__interval])) > 0",
+                        "expr": "sum by (io_m7kni_exporter_collector_name) (increase(cf2otel_window_gap_seconds_total{service_name=\"cf2otel\"}[$__interval])) > 0",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "{{cf2otel_collector}}",
+                        "legendFormat": "{{io_m7kni_exporter_collector_name}}",
                         "range": true,
                         "refId": "A"
                       },
@@ -23578,10 +23548,10 @@
                       "kind": "DataQuery",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum by (cf2otel_collector, outcome) (increase(cf2otel_window_commit_failures_total{service_name=\"cf2otel\"}[$__interval])) > 0",
+                        "expr": "sum by (io_m7kni_exporter_collector_name, outcome) (increase(cf2otel_window_commit_failures_total{service_name=\"cf2otel\"}[$__interval])) > 0",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "{{cf2otel_collector}} {{outcome}}",
+                        "legendFormat": "{{io_m7kni_exporter_collector_name}} {{outcome}}",
                         "range": true,
                         "refId": "A"
                       },

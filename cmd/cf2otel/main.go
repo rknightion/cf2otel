@@ -189,7 +189,6 @@ func run(args []string) error {
 	deps := collector.Deps{Config: cfg, Emitter: emitter, API: api, Identity: idx, Apps: catalog, SelfObs: selfobs.NewCollector(stats), Checkpoints: checkpoints, Registry: registry}
 	registerCollectors(deps)
 	for _, entry := range registry.Entries() {
-		stats.Expect(entry.Collector.Name())
 		if _, ok := entry.Collector.(collector.WindowCollector); ok {
 			configured := cfg.Collector(entry.Collector.Name()).MaxWindow
 			effective := collector.EffectiveCommitWindow(entry)

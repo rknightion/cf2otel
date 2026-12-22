@@ -15,9 +15,6 @@ const BuildCommitKey = attribute.Key("cf2otel.build.commit")
 // BuildVersionKey is cf2otel.build.version: Telemetry attribute `cf2otel.build.version`.
 const BuildVersionKey = attribute.Key("cf2otel.build.version")
 
-// CollectorKey is cf2otel.collector: Telemetry attribute `cf2otel.collector`.
-const CollectorKey = attribute.Key("cf2otel.collector")
-
 // CollectorNameKey is cf2otel.collector.name: Telemetry attribute `cf2otel.collector.name`.
 const CollectorNameKey = attribute.Key("cf2otel.collector.name")
 
@@ -870,6 +867,9 @@ const GenAiUsageOutputTokensKey = attribute.Key("gen_ai.usage.output_tokens")
 
 // GenAiUsageReasoningOutputTokensKey is gen_ai.usage.reasoning.output_tokens: Telemetry attribute `gen_ai.usage.reasoning.output_tokens`.
 const GenAiUsageReasoningOutputTokensKey = attribute.Key("gen_ai.usage.reasoning.output_tokens")
+
+// IoM7kniExporterCollectorNameKey is io.m7kni.exporter.collector.name: Name of the collector, the unit inside the exporter that fetches one area.
+const IoM7kniExporterCollectorNameKey = attribute.Key("io.m7kni.exporter.collector.name")
 
 // OutcomeKey is outcome: Telemetry attribute `outcome`.
 const OutcomeKey = attribute.Key("outcome")

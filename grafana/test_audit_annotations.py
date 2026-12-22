@@ -262,7 +262,7 @@ class LandedMetricPanelsTest(unittest.TestCase):
             for target in matches:
                 self.assertNotRegex(target["expr"], r"(?:rate|increase)\(")
                 self.assertIn("instance", target["expr"])
-                self.assertIn("cf2otel_collector", target["expr"])
+                self.assertIn("io_m7kni_exporter_collector_name", target["expr"])
                 if metric.endswith(("filtered", "skipped")):
                     self.assertIn("cf2otel_zone_reason", target["expr"])
 
@@ -270,7 +270,8 @@ class LandedMetricPanelsTest(unittest.TestCase):
         targets = self.generated_targets()
         self.assertTrue(
             any(
-                "cf2otel_scrape_errors_total{" in t["expr"] and "cf2otel_error_class" in t["expr"]
+                "io_m7kni_exporter_collector_errors_total{" in t["expr"]
+                and "error_type" in t["expr"]
                 for t in targets
             ),
             "missing bounded collector error-class breakdown",
@@ -528,8 +529,8 @@ class AccessSeatsTest(unittest.TestCase):
                         'cloudflare_access_seats_ratio{service_name="cf2otel",'
                         f'cloudflare_access_seat_type="{seat_type}"}} and on (instance) '
                         "(time() - max by (instance) ("
-                        'cf2otel_scrape_last_success_timestamp_seconds{service_name="cf2otel",'
-                        f'cf2otel_collector="access.seats"}}) < {threshold}))'
+                        'io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name="cf2otel",'
+                        f'io_m7kni_exporter_collector_name="access.seats"}}) < {threshold}))'
                     )
                     self.assertEqual(
                         target["expr"],
@@ -622,8 +623,8 @@ class WARPFleetTest(unittest.TestCase):
                     target["expr"],
                     '(cloudflare_warp_devices_ratio{service_name="cf2otel"} and on (instance) '
                     "(time() - max by (instance) ("
-                    'cf2otel_scrape_last_success_timestamp_seconds{service_name="cf2otel",'
-                    f'cf2otel_collector="warp.fleet"}}) < {threshold}))',
+                    'io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name="cf2otel",'
+                    f'io_m7kni_exporter_collector_name="warp.fleet"}}) < {threshold}))',
                 )
                 transforms = panel["data"]["spec"]["transformations"]
                 self.assertEqual(len(transforms), 1, "no reduction or aggregation of source rows")
@@ -822,8 +823,8 @@ class HTTPDimensionsTest(unittest.TestCase):
                         target["expr"],
                         f'rate({family}{{service_name="cf2otel",cloudflare_http_zone=~"$zone"}}[$__rate_interval]) '
                         "and on (instance) (time() - max by (instance) ("
-                        'cf2otel_scrape_last_success_timestamp_seconds{service_name="cf2otel",'
-                        f'cf2otel_collector="httpreq.metrics"}}) < {threshold})',
+                        'io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name="cf2otel",'
+                        f'io_m7kni_exporter_collector_name="httpreq.metrics"}}) < {threshold})',
                     )
                     expected_fields = {
                         "cloudflare_http_zone",

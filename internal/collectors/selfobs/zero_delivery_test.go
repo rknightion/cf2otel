@@ -72,7 +72,7 @@ func TestRegisteredZeroCountersRealSDK(t *testing.T) {
 								switch attr.Key {
 								case semconv.AttrCollector:
 									name = attr.Value.GetStringValue()
-								case semconv.AttrErrorClass:
+								case semconv.AttrErrorType:
 									class = attr.Value.GetStringValue()
 								case semconv.AttrWindowOutcome:
 									outcome = attr.Value.GetStringValue()
@@ -109,9 +109,6 @@ func TestRegisteredZeroCountersRealSDK(t *testing.T) {
 	selfobs.Register(collector.Deps{Config: cfg, Registry: registry, SelfObs: selfobs.NewCollector(stats)})
 	// The window is registered after selfobs; disabled collectors never register.
 	registry.RegisterWindow(zeroWindow{}, 100*time.Millisecond, time.Minute, time.Minute)
-	for _, entry := range registry.Entries() {
-		stats.Expect(entry.Collector.Name())
-	}
 	store, err := collector.NewFileStore(filepath.Join(t.TempDir(), "state.json"))
 	if err != nil {
 		t.Fatal(err)
@@ -170,8 +167,8 @@ func TestRegisteredZeroCountersRealSDK(t *testing.T) {
 			t.Fatalf("OTLP point %s: present=%v value=%v, want present=true value=%v", key, ok, got, want)
 		}
 	}
-	assertPoint(semconv.MetricScrapeErrors, "inventory", "other", "", 0)
-	assertPoint(semconv.MetricScrapeErrors, "access", "other", "", 0)
+	assertPoint(semconv.MetricCollectorErrors, "inventory", "other", "", 0)
+	assertPoint(semconv.MetricCollectorErrors, "access", "other", "", 0)
 	assertPoint(semconv.MetricWindowCommitFailures, "access", "", "", 0)
 	snapshot.fail = true
 	err = scheduler.RunOnce(ctx, registry.Entries()[0])
@@ -193,14 +190,14 @@ func TestRegisteredZeroCountersRealSDK(t *testing.T) {
 	if err := providers.FlushCommit(ctx, providers.BeginCommit()); err != nil {
 		t.Fatal(err)
 	}
-	assertPoint(semconv.MetricScrapeErrors, "inventory", "timeout", "", 1)
-	assertPoint(semconv.MetricScrapeErrors, "access", "timeout", "", 1)
-	assertPoint(semconv.MetricScrapeErrors, "inventory", "other", "", 0)
+	assertPoint(semconv.MetricCollectorErrors, "inventory", "timeout", "", 1)
+	assertPoint(semconv.MetricCollectorErrors, "access", "timeout", "", 1)
+	assertPoint(semconv.MetricCollectorErrors, "inventory", "other", "", 0)
 	assertPoint(semconv.MetricWindowCommitFailures, "access", "", "retry", 1)
 	mu.Lock()
 	defer mu.Unlock()
 	for key := range points {
-		if key == semconv.MetricWindowCommitFailures+"/inventory//" || key == semconv.MetricScrapeErrors+"/selfobs/other/" {
+		if key == semconv.MetricWindowCommitFailures+"/inventory//" || key == semconv.MetricCollectorErrors+"/selfobs/other/" {
 			t.Fatalf("disabled or snapshot-only counter: %s", key)
 		}
 	}

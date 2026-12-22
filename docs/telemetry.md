@@ -14,35 +14,32 @@ request identifiers remain log and span attributes only.
 
 | Metric | Instrument | Unit | Attributes | Description |
 | --- | --- | --- | --- | --- |
-| `cf2otel.api.duration` | histogram | `s` | `cf2otel.api.method`, `cf2otel.collector`, `cf2otel.error.class` | Physical Cloudflare HTTP request duration through response headers, excluding limiter wait, by collector and REST/GraphQL method. |
-| `cf2otel.api.envelope_errors` | counter | `{error}` | `cf2otel.collector`, `cf2otel.status_class` | Unsuccessful Cloudflare API envelopes returned with successful HTTP status. |
-| `cf2otel.api.limiter_wait` | histogram | `s` | `cf2otel.api.method`, `cf2otel.collector`, `cf2otel.error.class` | Process limiter acquisition time for each physical Cloudflare HTTP request, by collector and REST/GraphQL method. |
-| `cf2otel.api.requests` | counter | `{request}` | `cf2otel.api.method`, `cf2otel.collector`, `cf2otel.error.class` | Physical Cloudflare HTTP requests by collector, REST/GraphQL method and failure-only error class. |
+| `cf2otel.api.duration` | histogram | `s` | `cf2otel.api.method`, `cf2otel.error.class`, `io.m7kni.exporter.collector.name` | Physical Cloudflare HTTP request duration through response headers, excluding limiter wait, by collector and REST/GraphQL method. |
+| `cf2otel.api.envelope_errors` | counter | `{error}` | `cf2otel.status_class`, `io.m7kni.exporter.collector.name` | Unsuccessful Cloudflare API envelopes returned with successful HTTP status. |
+| `cf2otel.api.limiter_wait` | histogram | `s` | `cf2otel.api.method`, `cf2otel.error.class`, `io.m7kni.exporter.collector.name` | Process limiter acquisition time for each physical Cloudflare HTTP request, by collector and REST/GraphQL method. |
+| `cf2otel.api.requests` | counter | `{request}` | `cf2otel.api.method`, `cf2otel.error.class`, `io.m7kni.exporter.collector.name` | Physical Cloudflare HTTP requests by collector, REST/GraphQL method and failure-only error class. |
 | `cf2otel.api.retries` | counter | `1` | `cf2otel.status_class` | Cloudflare API retries. |
 | `cf2otel.build.info` | gauge | `1` | `cf2otel.build.commit`, `cf2otel.build.version` | Build identity. |
-| `cf2otel.checkpoint.age` | gauge | `s` | `cf2otel.collector` | Age of the oldest collector checkpoint. |
-| `cf2otel.checkpoint.backlog` | gauge | `s` | `cf2otel.collector` | Checkpoint age beyond the current source holdback. |
+| `cf2otel.checkpoint.age` | gauge | `s` | `io.m7kni.exporter.collector.name` | Age of the oldest collector checkpoint. |
+| `cf2otel.checkpoint.backlog` | gauge | `s` | `io.m7kni.exporter.collector.name` | Checkpoint age beyond the current source holdback. |
 | `cf2otel.export.errors` | counter | `1` | `cf2otel.export.signal` | Failed OTLP exports. |
 | `cf2otel.export.success` | counter | `1` | `cf2otel.export.signal` | Successful OTLP exports. |
 | `cf2otel.http.latency.host_variants` | counter | `{group}` | `cloudflare.http.zone` | Discarded HTTP latency source groups normalizing to an existing host, by zone; only the largest-count group's timings are exported. |
 | `cf2otel.identity.outcomes` | counter | `{request}` | `cf2otel.identity.outcome` | Identity inference outcome count by matched, unmatched or ambiguous outcome. |
 | `cf2otel.metric.cardinality_overflows` | counter | `{datapoint}` | `cf2otel.instrument` | Overflow datapoint count by instrument. |
-| `cf2otel.poll.committed.items` | counter | `{item}` | `cf2otel.collector`, `cf2otel.export.signal` | Checkpointed windows, logs and spans after successful delivery and checkpoint persistence. |
-| `cf2otel.poll.phase.duration` | histogram | `s` | `cf2otel.collector`, `cf2otel.poll.phase` | Poll wall time in collection, commit-lock wait and commit delivery; excludes overlapping aggregate HTTP times. |
+| `cf2otel.poll.committed.items` | counter | `{item}` | `cf2otel.export.signal`, `io.m7kni.exporter.collector.name` | Checkpointed windows, logs and spans after successful delivery and checkpoint persistence. |
+| `cf2otel.poll.phase.duration` | histogram | `s` | `cf2otel.poll.phase`, `io.m7kni.exporter.collector.name` | Poll wall time in collection, commit-lock wait and commit delivery; excludes overlapping aggregate HTTP times. |
 | `cf2otel.process.start_time` | gauge | `s` |  | Unix time the cf2otel process started. |
-| `cf2otel.scrape.duration` | histogram | `s` | `cf2otel.collector` | Collector scrape duration. |
-| `cf2otel.scrape.elapsed` | gauge | `s` | `cf2otel.collector` | Maximum of active elapsed time and last completed poll duration. |
-| `cf2otel.scrape.errors` | counter | `1` | `cf2otel.collector`, `cf2otel.error.class` | Collector scrape errors. |
-| `cf2otel.scrape.interval` | gauge | `s` | `cf2otel.collector` | Actual registered collector polling interval. |
-| `cf2otel.scrape.last_success_timestamp` | gauge | `s` | `cf2otel.collector` | Time of last successful collector scrape. |
-| `cf2otel.scrape.success` | counter | `1` | `cf2otel.collector` | Collector scrape success state. |
-| `cf2otel.window.catchup_windows` | counter | `1` | `cf2otel.collector` | Additional bounded collector windows committed in one scheduler tick. |
-| `cf2otel.window.commit_failures` | counter | `1` | `cf2otel.collector`, `cf2otel.export.signal`, `outcome` | Failed window commits by retry or dropped outcome. |
-| `cf2otel.window.gap` | counter | `s` | `cf2otel.collector` | Skipped retention-gap seconds by collector. |
-| `cf2otel.zones.discovered` | gauge | `{zone}` | `cf2otel.collector` | Zones returned by discovery for a complete collector poll. |
-| `cf2otel.zones.filtered` | gauge | `{zone}` | `cf2otel.collector`, `cf2otel.zone.reason` | Zones removed by include, ownership or exclusion selection, by reason. |
-| `cf2otel.zones.processed` | gauge | `{zone}` | `cf2otel.collector` | Distinct eligible zones queried in a complete collector poll. |
-| `cf2otel.zones.skipped` | gauge | `{zone}` | `cf2otel.collector`, `cf2otel.zone.reason` | Eligible zones not queried in a complete collector poll, by reason. |
+| `cf2otel.scrape.elapsed` | gauge | `s` | `io.m7kni.exporter.collector.name` | Maximum of active elapsed time and last completed poll duration. |
+| `cf2otel.scrape.interval` | gauge | `s` | `io.m7kni.exporter.collector.name` | Actual registered collector polling interval. |
+| `cf2otel.scrape.success` | counter | `1` | `io.m7kni.exporter.collector.name` | Collector scrape success state. |
+| `cf2otel.window.catchup_windows` | counter | `1` | `io.m7kni.exporter.collector.name` | Additional bounded collector windows committed in one scheduler tick. |
+| `cf2otel.window.commit_failures` | counter | `1` | `cf2otel.export.signal`, `io.m7kni.exporter.collector.name`, `outcome` | Failed window commits by retry or dropped outcome. |
+| `cf2otel.window.gap` | counter | `s` | `io.m7kni.exporter.collector.name` | Skipped retention-gap seconds by collector. |
+| `cf2otel.zones.discovered` | gauge | `{zone}` | `io.m7kni.exporter.collector.name` | Zones returned by discovery for a complete collector poll. |
+| `cf2otel.zones.filtered` | gauge | `{zone}` | `cf2otel.zone.reason`, `io.m7kni.exporter.collector.name` | Zones removed by include, ownership or exclusion selection, by reason. |
+| `cf2otel.zones.processed` | gauge | `{zone}` | `io.m7kni.exporter.collector.name` | Distinct eligible zones queried in a complete collector poll. |
+| `cf2otel.zones.skipped` | gauge | `{zone}` | `cf2otel.zone.reason`, `io.m7kni.exporter.collector.name` | Eligible zones not queried in a complete collector poll, by reason. |
 | `cloudflare.access.apps` | gauge | `1` | `cloudflare.access.app`, `cloudflare.access.app.type` | Access application inventory gauge. |
 | `cloudflare.access.identity_logins` | counter | `1` | `cloudflare.access.action`, `cloudflare.access.allowed`, `cloudflare.access.app`, `cloudflare.access.connection` | Exact REST identity-login count by app, allowed, connection and action; excludes nonidentity service-token rows. |
 | `cloudflare.access.logins` | counter | `1` | `cloudflare.access.allowed`, `cloudflare.access.app`, `cloudflare.access.identity_provider`, `cloudflare.access.login_type` | Human Access login count from cf1AccessLoginsRawGroups. |
@@ -166,6 +163,9 @@ request identifiers remain log and span attributes only.
 | `gen_ai.client.inference.usage.output_tokens` | counter | `{token}` | `cf2otel.status_class`, `cloudflare.ai_gateway.gateway.name`, `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model` | Output token usage. |
 | `gen_ai.client.inference.usage.reasoning.output_tokens` | counter | `{token}` | `cf2otel.status_class`, `cloudflare.ai_gateway.gateway.name`, `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model` | Reasoning output tokens. |
 | `gen_ai.client.operation.duration` | histogram | `s` | `cf2otel.status_class`, `cloudflare.ai_gateway.gateway.name`, `error.type`, `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model` | GenAI operation duration. |
+| `io.m7kni.exporter.collector.duration` | histogram | `s` | `error.type`, `io.m7kni.exporter.collector.name` | Time one collection took, whether it succeeded or failed. |
+| `io.m7kni.exporter.collector.errors` | counter | `{error}` | `error.type`, `io.m7kni.exporter.collector.name` | Errors a collector met, including those that did not fail the whole collection. |
+| `io.m7kni.exporter.collector.last_success.timestamp` | gauge | `s` | `io.m7kni.exporter.collector.name` | Unix time at which the collector last finished a collection without failing. |
 
 ## Spans
 
@@ -176,8 +176,8 @@ One physical Cloudflare REST or GraphQL HTTP exchange.
 | Attribute | Requirement |
 | --- | --- |
 | `cf2otel.api.method` | required |
-| `cf2otel.collector` | required |
 | `cf2otel.status_class` | required |
+| `io.m7kni.exporter.collector.name` | required |
 
 ### `cf2otel.poll` (internal)
 
@@ -185,8 +185,8 @@ One collector poll cycle on the operational trace pipeline.
 
 | Attribute | Requirement |
 | --- | --- |
-| `cf2otel.collector` | required |
 | `cf2otel.poll.outcome` | required |
+| `io.m7kni.exporter.collector.name` | required |
 
 ### `cloudflare.ai_gateway.inference` (client)
 
@@ -263,9 +263,9 @@ Operational summary log emitted after each collector poll attempt.
 
 | Attribute | Requirement |
 | --- | --- |
-| `cf2otel.collector` | required |
 | `cf2otel.poll.outcome` | required |
 | `event_name` | required |
+| `io.m7kni.exporter.collector.name` | required |
 
 ### `cf2otel.process.log`
 
@@ -281,10 +281,10 @@ Warning log emitted when source retention forces a collector window advance.
 
 | Attribute | Requirement |
 | --- | --- |
-| `cf2otel.collector` | required |
 | `cf2otel.window.floor` | required |
 | `cf2otel.window.from` | required |
 | `cf2otel.window.gap_seconds` | required |
+| `io.m7kni.exporter.collector.name` | required |
 
 ### `cloudflare.access.login`
 
@@ -541,11 +541,6 @@ Type `string`, for example `0.1.0`.
 
 Telemetry attribute `cf2otel.build.version`.
 Type `string`, for example `0.1.0`.
-
-### `cf2otel.collector`
-
-Telemetry attribute `cf2otel.collector`.
-Type `string`, for example `http.requests`.
 
 ### `cf2otel.collector.name`
 
@@ -1830,6 +1825,11 @@ Type `string`, for example `42`.
 
 Telemetry attribute `gen_ai.usage.reasoning.output_tokens`.
 Type `string`, for example `42`.
+
+### `io.m7kni.exporter.collector.name`
+
+Name of the collector, the unit inside the exporter that fetches one area.
+Type `string`, for example `devices`.
 
 ### `outcome`
 
