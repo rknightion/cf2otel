@@ -6,9 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"math"
 	"sort"
-	"strconv"
 	"strings"
 	"time"
 
@@ -242,7 +240,7 @@ func (c *groupsCollector) aggregate(rows []map[string]any, from, to time.Time) (
 		}
 		rowValues := make(map[string]float64, len(c.spec.metrics))
 		for _, metric := range c.spec.metrics {
-			value, ok := numericField(row, metric.field)
+			value, ok := cfapi.PlatformNumericField(row, metric.field)
 			if !ok {
 				return nil, fmt.Errorf("KV Groups dataset %s returned a row without valid %s", c.spec.dataset, metric.field)
 			}
@@ -309,57 +307,6 @@ func ceilBucket(value time.Time) time.Time {
 		return floor
 	}
 	return floor.Add(kvBucketDuration)
-}
-
-func numericField(row map[string]any, field string) (float64, bool) {
-	parts := strings.SplitN(field, ".", 2)
-	var value any
-	if len(parts) == 1 {
-		value = row[field]
-	} else {
-		group, ok := row[parts[0]].(map[string]any)
-		if !ok {
-			return 0, false
-		}
-		value = group[parts[1]]
-	}
-	if value == nil {
-		return 0, false
-	}
-	var number float64
-	switch value := value.(type) {
-	case float64:
-		number = value
-	case float32:
-		number = float64(value)
-	case int:
-		number = float64(value)
-	case int32:
-		number = float64(value)
-	case int64:
-		number = float64(value)
-	case uint:
-		number = float64(value)
-	case uint32:
-		number = float64(value)
-	case uint64:
-		number = float64(value)
-	case json.Number:
-		parsed, err := value.Float64()
-		if err != nil {
-			return 0, false
-		}
-		number = parsed
-	case string:
-		parsed, err := strconv.ParseFloat(value, 64)
-		if err != nil {
-			return 0, false
-		}
-		number = parsed
-	default:
-		return 0, false
-	}
-	return number, number >= 0 && !math.IsNaN(number) && !math.IsInf(number, 0)
 }
 
 // Truncate deterministically by the complete emitted attribute set after
