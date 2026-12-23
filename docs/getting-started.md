@@ -25,6 +25,8 @@ Set `cloudflare.account_id` and `otlp.endpoint` in YAML, or use the matching env
 
 The example enables the registered collectors, with `aigateway.metrics` disabled because GraphQL Groups ingestion lag is unbounded. AI Gateway metrics are supplied by the REST log collector. Start with the default `http.scope: access_protected` so request events are restricted to hosts found in Access applications. See [Configuration](configuration.md) before using the broader `hosts` or `all` scopes.
 
+The [Compose example](https://github.com/rknightion/cf2otel/blob/main/deploy/docker-compose.yaml) labels the container for a five-minute Watchtower schedule and zero cooldown when per-container schedules are enabled. It does not run Watchtower or change the configured image tag. If your Watchtower instance uses the `fastlane` scope, restore the `com.centurylinklabs.watchtower.scope: fastlane` label when adopting this example; otherwise that instance will not select the container.
+
 ## Check output
 
 The state directory holds checkpoints. Keep it on persistent storage across restarts. The loopback health endpoint defaults to `127.0.0.1:9464`; the image's healthcheck uses the local CLI probe. In Loki, OTLP log attributes are structured metadata. A query starts with the service label, for example:
