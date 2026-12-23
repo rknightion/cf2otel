@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.1](https://github.com/rknightion/cf2otel/compare/v0.23.0...v0.23.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **dashboards:** use labels the metrics have in the legends ([#579](https://github.com/rknightion/cf2otel/issues/579)) ([aeb1bfa](https://github.com/rknightion/cf2otel/commit/aeb1bfa7bb31e78b8072fa33969b8fe3b072e76d))
+
 ## [0.23.0](https://github.com/rknightion/cf2otel/compare/v0.22.2...v0.23.0) (2026-12-23)
 
 
