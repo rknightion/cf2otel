@@ -289,7 +289,7 @@ func (c *groupsCollector) queryRowsMode(ctx context.Context, request cfapi.Graph
 		var rows []map[string]any
 		var err error
 		if strict {
-			rows, err = c.queryDepthLeaf(ctx, leaf)
+			rows, err = cfapi.QueryDepthLeaf(ctx, c.api, leaf)
 		} else {
 			err = c.api.Query(ctx, leaf, &rows)
 		}
