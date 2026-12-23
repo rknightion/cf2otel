@@ -4,11 +4,13 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync/atomic"
@@ -18,6 +20,54 @@ import (
 	"github.com/rknightion/cf2otel/internal/cfapi"
 	"github.com/rknightion/cf2otel/internal/config"
 )
+
+func TestBinaryHelp(t *testing.T) {
+	dir := t.TempDir()
+	binary := filepath.Join(dir, "cf2otel.exe")
+	buildCtx, cancelBuild := context.WithTimeout(t.Context(), 5*time.Minute)
+	defer cancelBuild()
+	if out, err := exec.CommandContext(buildCtx, "go", "build", "-o", binary, ".").CombinedOutput(); err != nil {
+		t.Fatalf("build cf2otel: %v\n%s", err, out)
+	}
+
+	const usage = "Usage of cf2otel:"
+	const unknown = "flag provided but not defined: -unknown-option"
+	for _, tt := range []struct {
+		name     string
+		args     []string
+		wantExit int
+		wantText string
+	}{
+		{"short", []string{"-h"}, 0, usage},
+		{"long", []string{"--help"}, 0, usage},
+		{"missing_config", []string{"--config", "missing.yaml", "--help"}, 0, usage},
+		{"unknown_flag", []string{"--unknown-option"}, 1, unknown},
+		{"unknown_flag_after_help", []string{"--help", "--unknown-option"}, 1, unknown},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+			defer cancel()
+			cmd := exec.CommandContext(ctx, binary, tt.args...)
+			cmd.Dir = dir
+			cmd.Env = []string{"HOME=" + dir}
+			out, err := cmd.CombinedOutput()
+			exit := 0
+			if err != nil {
+				var exitErr *exec.ExitError
+				if !errors.As(err, &exitErr) {
+					t.Fatalf("run cf2otel: %v\n%s", err, out)
+				}
+				exit = exitErr.ExitCode()
+			}
+			if exit != tt.wantExit {
+				t.Fatalf("exit = %d, want %d\n%s", exit, tt.wantExit, out)
+			}
+			if !strings.Contains(string(out), tt.wantText) {
+				t.Errorf("output missing %q:\n%s", tt.wantText, out)
+			}
+		})
+	}
+}
 
 func TestDryRunKeepsCheckpointBytesAndDoesNotExport(t *testing.T) {
 	started := time.Now().UTC().Truncate(time.Second)
