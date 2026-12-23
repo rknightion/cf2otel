@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 from pathlib import Path
 
 from build_dashboard import (
@@ -18,9 +17,9 @@ from build_dashboard import (
     CERTS_PACKS_FRESHNESS_SECONDS,
     CERTS_PACKS_INTERVAL_SECONDS,
     WARP_INTERVAL_SECONDS,
+    deployment_seconds,
     last_success_or_start,
     render,
-    warp_deployment_seconds,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,28 +28,9 @@ FOLDER = "REPLACE_WITH_FOLDER_UID"
 PROM = "grafanacloud-prom"
 
 
-def tunnels_status_interval_seconds() -> int:
-    """Read the deployment-aligned generator setting, not a runtime config key.
-
-    The exporter's built-in tunnels.status default is 60s, but the deployment
-    polls every 300s. A 60s default gave a 180s freshness gate that expired
-    between polls and flapped NoData, so the generator default follows the
-    deployment. Regenerate with this variable for any other interval.
-    """
-    key = "GRAFANA_TUNNELS_STATUS_INTERVAL_SECONDS"
-    value = os.environ.get(key, "300")
-    if not value.isascii() or not value.isdecimal():
-        raise SystemExit(f"{key} must be a positive integer in seconds")
-    try:
-        interval = int(value)
-    except ValueError:
-        raise SystemExit(f"{key} must be a positive integer in seconds") from None
-    if interval <= 0:
-        raise SystemExit(f"{key} must be a positive integer in seconds")
-    return interval
-
-
-TUNNELS_STATUS_INTERVAL_SECONDS = tunnels_status_interval_seconds()
+# Use the deployment's 300s poll interval. The exporter's 60s default would
+# make the freshness gate expire between polls.
+TUNNELS_STATUS_INTERVAL_SECONDS = deployment_seconds("GRAFANA_TUNNELS_STATUS_INTERVAL_SECONDS", 300)
 TUNNELS_STATUS_FRESHNESS_SECONDS = 3 * TUNNELS_STATUS_INTERVAL_SECONDS
 
 # A newly observed positive counter has no zero baseline: increase() alone misses
@@ -79,15 +59,15 @@ CERT_DESCRIPTION = (
 # (GRAFANA_DEFAULT_COLLECTOR_INTERVAL_SECONDS overrides it). Each
 # entry can be overridden at generation time with GRAFANA_<NAME>_INTERVAL_SECONDS
 # to match the deployment. This is generator-side only, not an exporter key.
-DEFAULT_COLLECTOR_INTERVAL_SECONDS = warp_deployment_seconds(
+DEFAULT_COLLECTOR_INTERVAL_SECONDS = deployment_seconds(
     "GRAFANA_DEFAULT_COLLECTOR_INTERVAL_SECONDS", 300
 )
 STALE_PERIODS = 3
 COLLECTOR_INTERVAL_SECONDS = {
     "access.seats": ACCESS_SEATS_INTERVAL_SECONDS,
     "certs.packs": CERTS_PACKS_INTERVAL_SECONDS,
-    "httpreq.threats": warp_deployment_seconds("GRAFANA_HTTPREQ_THREATS_INTERVAL_SECONDS", 3600),
-    "httpreq.transfer": warp_deployment_seconds("GRAFANA_HTTPREQ_TRANSFER_INTERVAL_SECONDS", 3600),
+    "httpreq.threats": deployment_seconds("GRAFANA_HTTPREQ_THREATS_INTERVAL_SECONDS", 3600),
+    "httpreq.transfer": deployment_seconds("GRAFANA_HTTPREQ_TRANSFER_INTERVAL_SECONDS", 3600),
     "tunnels.status": TUNNELS_STATUS_INTERVAL_SECONDS,
     "warp.fleet": WARP_INTERVAL_SECONDS,
 }
