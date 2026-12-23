@@ -129,7 +129,7 @@ func depthNumber(row map[string]any, field string) (float64, bool, error) {
 	if raw == nil {
 		return 0, false, nil
 	}
-	if n, ok := numericField(row, field); ok {
+	if n, ok := cfapi.PlatformNumericField(row, field); ok {
 		return n, true, nil
 	}
 	if n, ok := raw.(float64); ok && n < 0 && !math.IsInf(n, 0) {

@@ -2,13 +2,11 @@ package durableobjects
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
 	"math"
 	"sort"
-	"strconv"
 	"strings"
 	"time"
 
@@ -328,56 +326,11 @@ func rowMetricValue(row map[string]any, field string) (float64, error) {
 	if !ok {
 		return 0, fmt.Errorf("missing %s.%s", aggregation, sourceField)
 	}
-	value, ok := finiteNonnegativeNumber(raw)
+	value, ok := cfapi.PlatformNumber(raw)
 	if !ok {
 		return 0, errors.New("metric value is not a finite nonnegative number")
 	}
 	return value, nil
-}
-
-func finiteNonnegativeNumber(value any) (float64, bool) {
-	var number float64
-	switch value := value.(type) {
-	case float64:
-		number = value
-	case float32:
-		number = float64(value)
-	case int:
-		number = float64(value)
-	case int8:
-		number = float64(value)
-	case int16:
-		number = float64(value)
-	case int32:
-		number = float64(value)
-	case int64:
-		number = float64(value)
-	case uint:
-		number = float64(value)
-	case uint8:
-		number = float64(value)
-	case uint16:
-		number = float64(value)
-	case uint32:
-		number = float64(value)
-	case uint64:
-		number = float64(value)
-	case json.Number:
-		parsed, err := value.Float64()
-		if err != nil {
-			return 0, false
-		}
-		number = parsed
-	case string:
-		parsed, err := strconv.ParseFloat(value, 64)
-		if err != nil {
-			return 0, false
-		}
-		number = parsed
-	default:
-		return 0, false
-	}
-	return number, number >= 0 && !math.IsNaN(number) && !math.IsInf(number, 0)
 }
 
 func availableField(available []string, wanted string) bool {

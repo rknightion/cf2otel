@@ -346,7 +346,7 @@ func (c *groupsCollector) aggregate(rows []map[string]any, from, to time.Time) (
 			if !ok {
 				return nil, fmt.Errorf("queue Groups dataset %s row is missing selected value field %s", c.spec.dataset, metric.field)
 			}
-			value, ok := nonnegativeNumber(raw)
+			value, ok := cfapi.PlatformNumber(raw)
 			if !ok {
 				return nil, fmt.Errorf("queue Groups dataset %s row has an invalid value for %s", c.spec.dataset, metric.field)
 			}
@@ -450,51 +450,6 @@ func fieldValue(row map[string]any, field string) (any, bool) {
 		}
 	}
 	return value, true
-}
-
-func nonnegativeNumber(value any) (float64, bool) {
-	var number float64
-	switch value := value.(type) {
-	case float64:
-		number = value
-	case float32:
-		number = float64(value)
-	case int:
-		number = float64(value)
-	case int8:
-		number = float64(value)
-	case int16:
-		number = float64(value)
-	case int32:
-		number = float64(value)
-	case int64:
-		number = float64(value)
-	case uint:
-		number = float64(value)
-	case uint8:
-		number = float64(value)
-	case uint16:
-		number = float64(value)
-	case uint32:
-		number = float64(value)
-	case uint64:
-		number = float64(value)
-	case json.Number:
-		parsed, err := value.Float64()
-		if err != nil {
-			return 0, false
-		}
-		number = parsed
-	case string:
-		parsed, err := strconv.ParseFloat(value, 64)
-		if err != nil {
-			return 0, false
-		}
-		number = parsed
-	default:
-		return 0, false
-	}
-	return number, number >= 0 && !math.IsNaN(number) && !math.IsInf(number, 0)
 }
 
 func queueIdentifier(value any) (string, bool) {
