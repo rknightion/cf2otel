@@ -284,10 +284,11 @@ runtime behavior has been live-verified.
 ## Grafana rule-generation interval alignment
 
 `GRAFANA_TUNNELS_STATUS_INTERVAL_SECONDS` is a generator-only positive integer in seconds,
-defaulting to `60`. It is not a runtime `CF2OTEL_` environment variable and does not configure
+defaulting to `300`. It is not a runtime `CF2OTEL_` environment variable and does not configure
 collector polling. Its value **must match the deployed `collectors.tunnels.status.interval`**
-when generating Grafana alerts. Invalid or nonpositive values stop generation before any rule
-is written.
+when generating Grafana alerts. The collector itself defaults to `60s`, so set the generator
+value to `60` if you use that polling interval. Invalid or nonpositive values stop generation
+before any rule is written.
 
 The tunnel-unhealthy alert requires collector last-success age strictly less than three times
 this interval. For a deployment polling every `5m`, generate its manifests with:
@@ -298,7 +299,7 @@ GRAFANA_TUNNELS_STATUS_INTERVAL_SECONDS=300 just gen-check </dev/null
 ```
 
 Regenerate and provision the matching rules whenever the deployment interval changes. The
-checked-in rules use the default `60` seconds; use default generation for repository baseline
+checked-in rules use the default `300` seconds; use default generation for repository baseline
 checks, and generate deployment-specific artifacts in a separate staging checkout. An interval
 that is too short can reset the five-minute pending period between successful polls; one that is
 too long can treat stale snapshots as current. Stale or never-successful collectors do not establish
