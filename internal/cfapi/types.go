@@ -71,9 +71,7 @@ type Gateway struct {
 type Client interface {
 	Get(ctx context.Context, path string, query url.Values, out any) error
 	Query(ctx context.Context, request GraphQLRequest, out any) error
-	Accounts(ctx context.Context) ([]Account, error)
 	Zones(ctx context.Context) ([]Zone, error)
-	Gateways(ctx context.Context, accountID string) ([]Gateway, error)
 }
 
 // RawGetter reads JSON endpoints that do not use Cloudflare's result envelope,

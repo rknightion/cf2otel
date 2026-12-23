@@ -49,14 +49,8 @@ func (f *logpushTestAPI) DatasetSettings(_ context.Context, scope cfapi.Scope, _
 	}
 	return f.settings, nil
 }
-func (*logpushTestAPI) Accounts(context.Context) ([]cfapi.Account, error) {
-	return nil, errors.New("unexpected account discovery")
-}
 func (*logpushTestAPI) Zones(context.Context) ([]cfapi.Zone, error) {
 	return nil, errors.New("unexpected zone discovery")
-}
-func (*logpushTestAPI) Gateways(context.Context, string) ([]cfapi.Gateway, error) {
-	return nil, errors.New("unexpected gateway discovery")
 }
 
 func logpushTestSettings() cfapi.DatasetSettings {

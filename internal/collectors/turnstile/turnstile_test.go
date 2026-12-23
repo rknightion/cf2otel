@@ -47,14 +47,8 @@ func (f *turnstileTestAPI) DatasetSettings(_ context.Context, scope cfapi.Scope,
 	}
 	return f.settings, nil
 }
-func (*turnstileTestAPI) Accounts(context.Context) ([]cfapi.Account, error) {
-	return nil, errors.New("unexpected account discovery")
-}
 func (*turnstileTestAPI) Zones(context.Context) ([]cfapi.Zone, error) {
 	return nil, errors.New("unexpected zone discovery")
-}
-func (*turnstileTestAPI) Gateways(context.Context, string) ([]cfapi.Gateway, error) {
-	return nil, errors.New("unexpected gateway discovery")
 }
 
 func turnstileTestSettings() cfapi.DatasetSettings {

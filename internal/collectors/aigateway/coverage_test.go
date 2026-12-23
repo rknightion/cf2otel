@@ -104,14 +104,8 @@ func (f *coverageAPI) DatasetSettings(_ context.Context, scope cfapi.Scope, scop
 	}
 	return f.settings, nil
 }
-func (*coverageAPI) Accounts(context.Context) ([]cfapi.Account, error) {
-	return nil, errors.New("unexpected account discovery")
-}
 func (*coverageAPI) Zones(context.Context) ([]cfapi.Zone, error) {
 	return nil, errors.New("unexpected zone discovery")
-}
-func (*coverageAPI) Gateways(context.Context, string) ([]cfapi.Gateway, error) {
-	return nil, errors.New("unexpected gateway discovery")
 }
 
 func coverageSettings() cfapi.DatasetSettings {

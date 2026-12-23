@@ -66,14 +66,8 @@ func (f *queueTestAPI) DatasetSettings(_ context.Context, scope cfapi.Scope, sco
 	return settings, nil
 }
 
-func (*queueTestAPI) Accounts(context.Context) ([]cfapi.Account, error) {
-	return nil, errors.New("unexpected account discovery")
-}
 func (*queueTestAPI) Zones(context.Context) ([]cfapi.Zone, error) {
 	return nil, errors.New("unexpected zone discovery")
-}
-func (*queueTestAPI) Gateways(context.Context, string) ([]cfapi.Gateway, error) {
-	return nil, errors.New("unexpected gateway discovery")
 }
 
 func queueTestSettings(fields ...string) cfapi.DatasetSettings {

@@ -33,10 +33,8 @@ func (*inventoryAPI) Get(_ context.Context, path string, q url.Values, out any) 
 	}
 	return json.Unmarshal(env.Result, out)
 }
-func (*inventoryAPI) Query(context.Context, cfapi.GraphQLRequest, any) error    { return nil }
-func (*inventoryAPI) Accounts(context.Context) ([]cfapi.Account, error)         { return nil, nil }
-func (*inventoryAPI) Zones(context.Context) ([]cfapi.Zone, error)               { return nil, nil }
-func (*inventoryAPI) Gateways(context.Context, string) ([]cfapi.Gateway, error) { return nil, nil }
+func (*inventoryAPI) Query(context.Context, cfapi.GraphQLRequest, any) error { return nil }
+func (*inventoryAPI) Zones(context.Context) ([]cfapi.Zone, error)            { return nil, nil }
 
 type gaugePoint struct {
 	name  string

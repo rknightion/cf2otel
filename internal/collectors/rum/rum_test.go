@@ -40,16 +40,8 @@ func (f *fakeAPI) Query(_ context.Context, req cfapi.GraphQLRequest, out any) er
 	return json.Unmarshal(data, out)
 }
 
-func (*fakeAPI) Accounts(context.Context) ([]cfapi.Account, error) {
-	return nil, errors.New("unexpected account discovery")
-}
-
 func (*fakeAPI) Zones(context.Context) ([]cfapi.Zone, error) {
 	return nil, errors.New("unexpected zone discovery")
-}
-
-func (*fakeAPI) Gateways(context.Context, string) ([]cfapi.Gateway, error) {
-	return nil, errors.New("unexpected gateway discovery")
 }
 
 func (f *fakeAPI) DatasetSettings(_ context.Context, scope cfapi.Scope, scopeID, dataset string) (cfapi.DatasetSettings, error) {

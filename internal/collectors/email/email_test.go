@@ -31,14 +31,8 @@ type emailTestAPI struct {
 func (a *emailTestAPI) Get(context.Context, string, url.Values, any) error {
 	return errors.New("unexpected REST request")
 }
-func (a *emailTestAPI) Accounts(context.Context) ([]cfapi.Account, error) {
-	return nil, errors.New("unexpected Accounts request")
-}
 func (a *emailTestAPI) Zones(context.Context) ([]cfapi.Zone, error) {
 	return append([]cfapi.Zone(nil), a.zones...), nil
-}
-func (a *emailTestAPI) Gateways(context.Context, string) ([]cfapi.Gateway, error) {
-	return nil, errors.New("unexpected Gateways request")
 }
 func (a *emailTestAPI) DatasetSettings(_ context.Context, scope cfapi.Scope, id, dataset string) (cfapi.DatasetSettings, error) {
 	key := string(scope) + "/" + id + "/" + dataset
