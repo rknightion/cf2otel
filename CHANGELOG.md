@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.23.0](https://github.com/rknightion/cf2otel/compare/v0.22.2...v0.23.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* take the exporter's own metric names from the shared registry ([#565](https://github.com/rknightion/cf2otel/issues/565))
+
+### Features
+
+* take the exporter's own metric names from the shared registry ([#565](https://github.com/rknightion/cf2otel/issues/565)) ([9fb3e27](https://github.com/rknightion/cf2otel/commit/9fb3e27f1240b4eeb16b867364cc3111d80ba907))
+
+
+### Refactoring
+
+* share platform resource name lookup and label caps ([#553](https://github.com/rknightion/cf2otel/issues/553)) ([af38d03](https://github.com/rknightion/cf2otel/commit/af38d034b63f2b4a2778586af03aaaa99b0b67f5))
+
 ## [0.22.2](https://github.com/rknightion/cf2otel/compare/v0.22.1...v0.22.2) (2026-12-21)
 
 
