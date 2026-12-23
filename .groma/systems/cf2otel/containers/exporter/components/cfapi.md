@@ -25,6 +25,9 @@ groma:
       file: internal/cfapi/types.go
     - scanner: go
       file: internal/cfapi/poll_requests.go
+    - scanner: go
+      file: internal/cfapi/integral_count.go
+      symbol: IntegralCount
   technology: Go, HTTPS, GraphQL
 description: The only package that talks to Cloudflare, read-only by construction
 ---
@@ -36,4 +39,4 @@ One HTTP client for the Cloudflare REST and GraphQL Analytics APIs. It supports 
 | Source | Target | Description | Technology |
 | --- | --- | --- | --- |
 | [internal/cfapi/client.go](../../../../../../internal/cfapi/client.go) | [internal/config/config.go](../../../../../../internal/config/config.go) | Reads API settings | Go types |
-| [internal/cfapi/client.go](../../../../../../internal/cfapi/client.go) | [cloudflare-api](../../../../../externals/cloudflare-api.md) | Reads analytics and logs | HTTPS REST, GraphQL |
+| [internal/cfapi/client.go](../../../../../../internal/cfapi/client.go) | [Cloudflare API](../../../../../externals/cloudflare-api.md "cloudflare-api") | Reads analytics and logs | HTTPS REST, GraphQL |

@@ -2,13 +2,10 @@ package workers
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
-	"math"
 	"sort"
-	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -132,7 +129,7 @@ func (c *overviewMetrics) CollectWindow(ctx context.Context, from, to time.Time,
 		if !workersCompleteBucket(bucket, from, windowTo) {
 			continue
 		}
-		count, ok := workersCount(row["count"])
+		count, ok := cfapi.IntegralCount(row["count"])
 		if !ok {
 			return from, errors.New("workers overview row has an invalid count")
 		}
@@ -231,43 +228,6 @@ func workersRowBucket(row map[string]any) (time.Time, error) {
 
 func workersCompleteBucket(bucket, from, to time.Time) bool {
 	return !bucket.Before(from) && !bucket.Add(workersBucket).After(to)
-}
-
-func workersCount(value any) (float64, bool) {
-	var count float64
-	switch n := value.(type) {
-	case float64:
-		count = n
-	case float32:
-		count = float64(n)
-	case int:
-		count = float64(n)
-	case int32:
-		count = float64(n)
-	case int64:
-		count = float64(n)
-	case uint:
-		count = float64(n)
-	case uint32:
-		count = float64(n)
-	case uint64:
-		count = float64(n)
-	case json.Number:
-		parsed, err := n.Float64()
-		if err != nil {
-			return 0, false
-		}
-		count = parsed
-	case string:
-		parsed, err := strconv.ParseFloat(n, 64)
-		if err != nil {
-			return 0, false
-		}
-		count = parsed
-	default:
-		return 0, false
-	}
-	return count, count >= 0 && !math.IsNaN(count) && !math.IsInf(count, 0) && math.Trunc(count) == count
 }
 
 func workersBoundedName(row map[string]any) string {

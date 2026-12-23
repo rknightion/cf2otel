@@ -2,11 +2,8 @@ package turnstile
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"math"
-	"strconv"
 	"strings"
 	"time"
 
@@ -124,7 +121,7 @@ func (c *eventMetrics) CollectWindow(ctx context.Context, from, to time.Time, ou
 		if !turnstileCompleteBucket(bucket, from, windowTo) {
 			continue
 		}
-		count, ok := turnstileCount(row["count"])
+		count, ok := cfapi.IntegralCount(row["count"])
 		if !ok {
 			return from, errors.New("turnstile row has an invalid count")
 		}
@@ -204,43 +201,6 @@ func turnstileRowBucket(row map[string]any) (time.Time, error) {
 
 func turnstileCompleteBucket(bucket, from, to time.Time) bool {
 	return !bucket.Before(from) && !bucket.Add(turnstileBucket).After(to)
-}
-
-func turnstileCount(value any) (float64, bool) {
-	var count float64
-	switch n := value.(type) {
-	case float64:
-		count = n
-	case float32:
-		count = float64(n)
-	case int:
-		count = float64(n)
-	case int32:
-		count = float64(n)
-	case int64:
-		count = float64(n)
-	case uint:
-		count = float64(n)
-	case uint32:
-		count = float64(n)
-	case uint64:
-		count = float64(n)
-	case json.Number:
-		parsed, err := n.Float64()
-		if err != nil {
-			return 0, false
-		}
-		count = parsed
-	case string:
-		parsed, err := strconv.ParseFloat(n, 64)
-		if err != nil {
-			return 0, false
-		}
-		count = parsed
-	default:
-		return 0, false
-	}
-	return count, count >= 0 && !math.IsNaN(count) && !math.IsInf(count, 0) && math.Trunc(count) == count
 }
 
 var _ collector.WindowCollector = (*eventMetrics)(nil)
