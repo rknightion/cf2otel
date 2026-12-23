@@ -15782,7 +15782,7 @@
                         "expr": "cloudflare_d1_query_batch_time_seconds{service_name=\"cf2otel\"}",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "{{cloudflare_workers_script_name}} {{cloudflare_statistic}}",
+                        "legendFormat": "{{cloudflare_statistic}}",
                         "range": true,
                         "refId": "A"
                       },
@@ -15878,7 +15878,7 @@
                         "expr": "cloudflare_d1_query_batch_response_size_bytes{service_name=\"cf2otel\"}",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "{{cloudflare_workers_script_name}} {{cloudflare_statistic}}",
+                        "legendFormat": "{{cloudflare_statistic}}",
                         "range": true,
                         "refId": "A"
                       },
@@ -17280,7 +17280,7 @@
                         "expr": "rate(cloudflare_d1_read_queries_total{service_name=\"cf2otel\"}[$__rate_interval])",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "reads {{cloudflare_account_name}} / {{cloudflare_d1_database_name}} / {{instance}}",
+                        "legendFormat": "reads {{cloudflare_d1_database_name}} / {{instance}}",
                         "range": true,
                         "refId": "A"
                       },
@@ -17304,7 +17304,7 @@
                         "expr": "rate(cloudflare_d1_write_queries_total{service_name=\"cf2otel\"}[$__rate_interval])",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "writes {{cloudflare_account_name}} / {{cloudflare_d1_database_name}} / {{instance}}",
+                        "legendFormat": "writes {{cloudflare_d1_database_name}} / {{instance}}",
                         "range": true,
                         "refId": "B"
                       },
@@ -17328,7 +17328,7 @@
                         "expr": "rate(cloudflare_d1_queries_total{service_name=\"cf2otel\"}[$__rate_interval])",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "queries {{cloudflare_account_name}} / {{cloudflare_d1_database_name}} / {{instance}}",
+                        "legendFormat": "queries {{cloudflare_d1_database_name}} / {{instance}}",
                         "range": true,
                         "refId": "C"
                       },
@@ -17425,7 +17425,7 @@
                         "expr": "cloudflare_d1_storage_max_database_bytes{service_name=\"cf2otel\"}",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "storage {{cloudflare_account_name}} / {{cloudflare_d1_database_name}} / {{instance}}",
+                        "legendFormat": "storage {{cloudflare_d1_database_name}} / {{instance}}",
                         "range": true,
                         "refId": "A"
                       },
@@ -17522,7 +17522,7 @@
                         "expr": "rate(cloudflare_kv_requests_total{service_name=\"cf2otel\"}[$__rate_interval])",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "requests {{cloudflare_account_name}} / {{cloudflare_kv_namespace_name}} / {{instance}}",
+                        "legendFormat": "requests {{cloudflare_kv_namespace_name}} / {{instance}}",
                         "range": true,
                         "refId": "A"
                       },
@@ -17619,7 +17619,7 @@
                         "expr": "cloudflare_kv_storage_max_namespace_bytes{service_name=\"cf2otel\"}",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "storage {{cloudflare_account_name}} / {{cloudflare_kv_namespace_name}} / {{instance}}",
+                        "legendFormat": "storage {{cloudflare_kv_namespace_name}} / {{instance}}",
                         "range": true,
                         "refId": "A"
                       },
@@ -17716,7 +17716,7 @@
                         "expr": "cloudflare_kv_storage_max_namespace_keys{service_name=\"cf2otel\"}",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "keys {{cloudflare_account_name}} / {{cloudflare_kv_namespace_name}} / {{instance}}",
+                        "legendFormat": "keys {{cloudflare_kv_namespace_name}} / {{instance}}",
                         "range": true,
                         "refId": "A"
                       },
@@ -17813,7 +17813,7 @@
                         "expr": "rate(cloudflare_durableobjects_requests_total{service_name=\"cf2otel\"}[$__rate_interval])",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "requests {{cloudflare_account_name}} / {{cloudflare_durableobjects_namespace_name}} / {{instance}}",
+                        "legendFormat": "requests {{cloudflare_durableobjects_namespace_name}} / {{instance}}",
                         "range": true,
                         "refId": "A"
                       },
@@ -17837,7 +17837,7 @@
                         "expr": "rate(cloudflare_durableobjects_subrequests_total{service_name=\"cf2otel\"}[$__rate_interval])",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "subrequests {{cloudflare_account_name}} / {{cloudflare_durableobjects_namespace_name}} / {{instance}}",
+                        "legendFormat": "subrequests {{cloudflare_durableobjects_namespace_name}} / {{instance}}",
                         "range": true,
                         "refId": "B"
                       },
@@ -17934,7 +17934,7 @@
                         "expr": "rate(cloudflare_durableobjects_subrequests_request_body_bytes_total{service_name=\"cf2otel\"}[$__rate_interval])",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "request body {{cloudflare_account_name}} / {{cloudflare_durableobjects_namespace_name}} / {{instance}}",
+                        "legendFormat": "request body {{cloudflare_durableobjects_namespace_name}} / {{instance}}",
                         "range": true,
                         "refId": "A"
                       },
@@ -18031,7 +18031,7 @@
                         "expr": "cloudflare_durableobjects_sql_storage_max_namespace_bytes{service_name=\"cf2otel\"}",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "storage {{cloudflare_account_name}} / {{cloudflare_durableobjects_namespace_name}} / {{instance}}",
+                        "legendFormat": "storage {{cloudflare_durableobjects_namespace_name}} / {{instance}}",
                         "range": true,
                         "refId": "A"
                       },
@@ -18128,7 +18128,7 @@
                         "expr": "rate(cloudflare_queues_message_operations_total{service_name=\"cf2otel\"}[$__rate_interval])",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "operations {{cloudflare_account_name}} / {{cloudflare_queues_queue_name}} / {{instance}}",
+                        "legendFormat": "operations {{cloudflare_queues_queue_name}} / {{instance}}",
                         "range": true,
                         "refId": "A"
                       },
@@ -18152,7 +18152,7 @@
                         "expr": "rate(cloudflare_queues_message_billable_operations_total{service_name=\"cf2otel\"}[$__rate_interval])",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "billable operations {{cloudflare_account_name}} / {{cloudflare_queues_queue_name}} / {{instance}}",
+                        "legendFormat": "billable operations {{cloudflare_queues_queue_name}} / {{instance}}",
                         "range": true,
                         "refId": "B"
                       },
@@ -18249,7 +18249,7 @@
                         "expr": "cloudflare_queues_backlog_max_queue_avg_messages{service_name=\"cf2otel\"}",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "backlog {{cloudflare_account_name}} / {{cloudflare_queues_queue_name}} / {{instance}}",
+                        "legendFormat": "backlog {{cloudflare_queues_queue_name}} / {{instance}}",
                         "range": true,
                         "refId": "A"
                       },
@@ -18273,7 +18273,7 @@
                         "expr": "cloudflare_queues_delayed_backlog_max_queue_avg_messages{service_name=\"cf2otel\"}",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "delayed backlog {{cloudflare_account_name}} / {{cloudflare_queues_queue_name}} / {{instance}}",
+                        "legendFormat": "delayed backlog {{cloudflare_queues_queue_name}} / {{instance}}",
                         "range": true,
                         "refId": "B"
                       },
@@ -18370,7 +18370,7 @@
                         "expr": "cloudflare_queues_backlog_max_queue_avg_bytes{service_name=\"cf2otel\"}",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "backlog bytes {{cloudflare_account_name}} / {{cloudflare_queues_queue_name}} / {{instance}}",
+                        "legendFormat": "backlog bytes {{cloudflare_queues_queue_name}} / {{instance}}",
                         "range": true,
                         "refId": "A"
                       },
@@ -18467,7 +18467,7 @@
                         "expr": "cloudflare_queues_consumer_max_queue_avg_concurrency{service_name=\"cf2otel\"}",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "concurrency {{cloudflare_account_name}} / {{cloudflare_queues_queue_name}} / {{instance}}",
+                        "legendFormat": "concurrency {{cloudflare_queues_queue_name}} / {{instance}}",
                         "range": true,
                         "refId": "A"
                       },
@@ -18564,7 +18564,7 @@
                         "expr": "rate(cloudflare_r2_requests_total{service_name=\"cf2otel\",cloudflare_r2_bucket_name=~\"$bucket\"}[$__rate_interval])",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "{{cloudflare_account_name}} / {{cloudflare_r2_bucket_name}} / {{cloudflare_r2_action_type}} / {{instance}}",
+                        "legendFormat": "{{cloudflare_r2_bucket_name}} / {{cloudflare_r2_action_type}} / {{instance}}",
                         "range": true,
                         "refId": "A"
                       },
@@ -20519,7 +20519,7 @@
                         "expr": "max by (instance, io_m7kni_exporter_collector_name, cf2otel_zone_reason) (cf2otel_zones_discovered{service_name=\"cf2otel\"}) and on (instance, io_m7kni_exporter_collector_name) (time() - max by (instance, io_m7kni_exporter_collector_name) (io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\"}) < 900)",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "discovered / {{io_m7kni_exporter_collector_name}} / {{instance}} / {{cf2otel_zone_reason}}",
+                        "legendFormat": "discovered / {{io_m7kni_exporter_collector_name}} / {{instance}}",
                         "range": true,
                         "refId": "A"
                       },
@@ -20567,7 +20567,7 @@
                         "expr": "max by (instance, io_m7kni_exporter_collector_name, cf2otel_zone_reason) (cf2otel_zones_processed{service_name=\"cf2otel\"}) and on (instance, io_m7kni_exporter_collector_name) (time() - max by (instance, io_m7kni_exporter_collector_name) (io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name=\"cf2otel\"}) < 900)",
                         "format": "time_series",
                         "instant": false,
-                        "legendFormat": "processed / {{io_m7kni_exporter_collector_name}} / {{instance}} / {{cf2otel_zone_reason}}",
+                        "legendFormat": "processed / {{io_m7kni_exporter_collector_name}} / {{instance}}",
                         "range": true,
                         "refId": "C"
                       },
