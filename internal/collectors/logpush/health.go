@@ -2,13 +2,10 @@ package logpush
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
-	"math"
 	"sort"
-	"strconv"
 	"strings"
 	"time"
 
@@ -130,11 +127,11 @@ func (c *healthMetrics) CollectWindow(ctx context.Context, from, to time.Time, o
 		if !ok {
 			return from, errors.New("logpush health row is missing sum fields")
 		}
-		uploadCount, ok := logpushCount(sums["uploads"])
+		uploadCount, ok := cfapi.IntegralCount(sums["uploads"])
 		if !ok {
 			return from, errors.New("logpush health row has an invalid upload sum")
 		}
-		recordCount, ok := logpushCount(sums["records"])
+		recordCount, ok := cfapi.IntegralCount(sums["records"])
 		if !ok {
 			return from, errors.New("logpush health row has an invalid record sum")
 		}
@@ -230,43 +227,6 @@ func logpushRowBucket(row map[string]any) (time.Time, error) {
 
 func logpushCompleteBucket(bucket, from, to time.Time) bool {
 	return !bucket.Before(from) && !bucket.Add(logpushBucket).After(to)
-}
-
-func logpushCount(value any) (float64, bool) {
-	var count float64
-	switch n := value.(type) {
-	case float64:
-		count = n
-	case float32:
-		count = float64(n)
-	case int:
-		count = float64(n)
-	case int32:
-		count = float64(n)
-	case int64:
-		count = float64(n)
-	case uint:
-		count = float64(n)
-	case uint32:
-		count = float64(n)
-	case uint64:
-		count = float64(n)
-	case json.Number:
-		parsed, err := n.Float64()
-		if err != nil {
-			return 0, false
-		}
-		count = parsed
-	case string:
-		parsed, err := strconv.ParseFloat(n, 64)
-		if err != nil {
-			return 0, false
-		}
-		count = parsed
-	default:
-		return 0, false
-	}
-	return count, count >= 0 && !math.IsNaN(count) && !math.IsInf(count, 0) && math.Trunc(count) == count
 }
 
 var _ collector.WindowCollector = (*healthMetrics)(nil)

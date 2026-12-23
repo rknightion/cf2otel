@@ -240,7 +240,7 @@ func invocationNumber(row map[string]any, field string, integer bool) (float64, 
 		return 0, false
 	}
 	if integer {
-		return workersCount(values[parts[1]])
+		return cfapi.IntegralCount(values[parts[1]])
 	}
 	var value float64
 	switch v := values[parts[1]].(type) {
