@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.23.2](https://github.com/rknightion/cf2otel/compare/v0.23.1...v0.23.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* **cli:** print help before loading configuration ([#588](https://github.com/rknightion/cf2otel/issues/588)) ([42f848a](https://github.com/rknightion/cf2otel/commit/42f848a11b7255bf29e68bb28187113b2a2624e8))
+
+
+### Refactoring
+
+* **cfapi:** narrow the collector client interface ([#590](https://github.com/rknightion/cf2otel/issues/590)) ([c93eebe](https://github.com/rknightion/cf2otel/commit/c93eebed294c75045f2b62e6b01bbb800de34ab6))
+* **cfapi:** share integral count decoding ([#591](https://github.com/rknightion/cf2otel/issues/591)) ([a790857](https://github.com/rknightion/cf2otel/commit/a790857313043549682e1ff493fbea9d0d2a10e4))
+* **cfapi:** share platform depth decoding ([#583](https://github.com/rknightion/cf2otel/issues/583)) ([a4f4b89](https://github.com/rknightion/cf2otel/commit/a4f4b89e580446a55712842c87647d50bae826c4))
+* **cfapi:** share platform numeric readers ([#594](https://github.com/rknightion/cf2otel/issues/594)) ([2939169](https://github.com/rknightion/cf2otel/commit/2939169f94f6ba6f587cf78e897573fb4ce7742c))
+* **grafana:** share gcx verification helpers ([#592](https://github.com/rknightion/cf2otel/issues/592)) ([b0bf1c8](https://github.com/rknightion/cf2otel/commit/b0bf1c8963d073cf9a76c5c8635d3adf1dbda688))
+* **grafana:** share generator interval validation ([#584](https://github.com/rknightion/cf2otel/issues/584)) ([91b34d7](https://github.com/rknightion/cf2otel/commit/91b34d750e1ad7e3e11c70e1eba6ed82dcc874fb))
+
 ## [0.23.1](https://github.com/rknightion/cf2otel/compare/v0.23.0...v0.23.1) (2026-12-23)
 
 
