@@ -33,41 +33,7 @@ HTTP_ZONE = S + ',cloudflare_http_zone=~"$zone"'
 CERT = S + ',cloudflare_certificate_zone=~"$zone"'
 
 
-def certs_packs_interval_seconds() -> int:
-    """Generator setting must match the deployment's certs.packs interval.
-
-    The default is config.Default().Collectors["certs.packs"].Interval (1h).
-    This is not a new exporter configuration key.
-    """
-    key = "GRAFANA_CERTS_PACKS_INTERVAL_SECONDS"
-    value = os.environ.get(key, "3600")
-    if not value.isascii() or not value.isdecimal():
-        raise SystemExit(f"{key} must be a positive integer in seconds")
-    try:
-        interval = int(value)
-    except ValueError:
-        raise SystemExit(f"{key} must be a positive integer in seconds") from None
-    if interval <= 0:
-        raise SystemExit(f"{key} must be a positive integer in seconds")
-    return interval
-
-
-def access_seats_interval_seconds() -> int:
-    """Deployment generator setting, not an observed runtime polling interval."""
-    key = "GRAFANA_ACCESS_SEATS_INTERVAL_SECONDS"
-    value = os.environ.get(key, "900")
-    if not value.isascii() or not value.isdecimal():
-        raise SystemExit(f"{key} must be a positive integer in seconds")
-    try:
-        interval = int(value)
-    except ValueError:
-        raise SystemExit(f"{key} must be a positive integer in seconds") from None
-    if interval <= 0:
-        raise SystemExit(f"{key} must be a positive integer in seconds")
-    return interval
-
-
-def warp_deployment_seconds(key: str, default: int, maximum: int | None = None) -> int:
+def deployment_seconds(key: str, default: int, maximum: int | None = None) -> int:
     """Static selected-deployment settings, not exporter runtime readback."""
     value = os.environ.get(key, str(default))
     error = f"{key} must be a positive integer in seconds"
@@ -86,7 +52,7 @@ def warp_deployment_seconds(key: str, default: int, maximum: int | None = None) 
 
 # HTTP high-cardinality features use the existing httpreq.metrics 5m default.
 # This is a selected-deployment generator setting, not an observed runtime interval.
-HIGH_HTTP_INTERVAL_SECONDS = warp_deployment_seconds(
+HIGH_HTTP_INTERVAL_SECONDS = deployment_seconds(
     "GRAFANA_HTTP_HIGH_CARDINALITY_INTERVAL_SECONDS", 300
 )
 HIGH_HTTP_FRESHNESS_SECONDS = 3 * HIGH_HTTP_INTERVAL_SECONDS
@@ -96,8 +62,8 @@ HIGH_HTTP_FRESH = (
     + ")"
 )
 
-WARP_INTERVAL_SECONDS = warp_deployment_seconds("GRAFANA_WARP_INTERVAL_SECONDS", 300)
-WARP_LAST_SEEN_WINDOW_SECONDS = warp_deployment_seconds(
+WARP_INTERVAL_SECONDS = deployment_seconds("GRAFANA_WARP_INTERVAL_SECONDS", 300)
+WARP_LAST_SEEN_WINDOW_SECONDS = deployment_seconds(
     "GRAFANA_WARP_LAST_SEEN_WINDOW_SECONDS", 900, 3600
 )
 WARP_FRESHNESS_SECONDS = 3 * WARP_INTERVAL_SECONDS
@@ -107,7 +73,7 @@ WARP_FRESH = (
     + ")"
 )
 
-ACCESS_SEATS_INTERVAL_SECONDS = access_seats_interval_seconds()
+ACCESS_SEATS_INTERVAL_SECONDS = deployment_seconds("GRAFANA_ACCESS_SEATS_INTERVAL_SECONDS", 900)
 ACCESS_SEATS_FRESHNESS_SECONDS = 3 * ACCESS_SEATS_INTERVAL_SECONDS
 ACCESS_SEATS_FRESH = (
     '(time() - max by (instance) (io_m7kni_exporter_collector_last_success_timestamp_seconds{service_name="cf2otel",io_m7kni_exporter_collector_name="access.seats"}) < '
@@ -115,7 +81,8 @@ ACCESS_SEATS_FRESH = (
     + ")"
 )
 
-CERTS_PACKS_INTERVAL_SECONDS = certs_packs_interval_seconds()
+# Match the exporter's built-in certs.packs interval unless overridden for the deployment.
+CERTS_PACKS_INTERVAL_SECONDS = deployment_seconds("GRAFANA_CERTS_PACKS_INTERVAL_SECONDS", 3600)
 CERTS_PACKS_FRESHNESS_SECONDS = 3 * CERTS_PACKS_INTERVAL_SECONDS
 
 
