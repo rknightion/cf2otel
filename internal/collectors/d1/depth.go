@@ -1,13 +1,11 @@
 package d1
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"math"
-	"math/big"
 	"strings"
 	"time"
 
@@ -84,7 +82,7 @@ func (c *groupsCollector) collectDepth(ctx context.Context, request cfapi.GraphQ
 				var exists bool
 				var err error
 				if f.statistic == "" {
-					value, err = depthCount(row, f.field)
+					value, err = cfapi.DepthCount(row, f.field)
 					exists = err == nil
 				} else {
 					value, exists, err = depthNumber(row, f.field)
@@ -170,45 +168,6 @@ func (c *groupsCollector) queryDepthRows(ctx context.Context, request cfapi.Grap
 		start = end
 	}
 	return all, nil
-}
-
-// Selected additive counts are required unsigned integers, unlike optional statistics.
-func depthCount(row map[string]any, field string) (float64, error) {
-	part, key, _ := strings.Cut(field, ".")
-	group, _ := row[part].(map[string]any)
-	n, ok := group[key].(json.Number)
-	if !ok {
-		return 0, fmt.Errorf("missing or invalid selected count %s", field)
-	}
-	integer, ok := new(big.Rat).SetString(n.String())
-	if !ok || !integer.IsInt() || !integer.Num().IsUint64() {
-		return 0, fmt.Errorf("invalid unsigned integral count %s", field)
-	}
-	// Validate exactly before the existing float counter representation rounds large counts.
-	value, err := n.Float64()
-	return value, err
-}
-
-func (c *groupsCollector) queryDepthLeaf(ctx context.Context, request cfapi.GraphQLRequest) ([]map[string]any, error) {
-	batch, ok := c.api.(cfapi.GraphQLBatchQuerier)
-	if !ok {
-		return nil, errors.New("depth collection requires raw GraphQL batch queries")
-	}
-	result, err := batch.QueryBatch(ctx, []cfapi.GraphQLBatchSelection{{Alias: "depth", Request: request}})
-	if err != nil {
-		return nil, err
-	}
-	raw := bytes.TrimSpace(result["depth"])
-	if len(raw) == 0 || raw[0] != '[' {
-		return nil, errors.New("depth dataset must be a nonnull row array")
-	}
-	var rows []map[string]any
-	decoder := json.NewDecoder(bytes.NewReader(raw))
-	decoder.UseNumber()
-	if err := decoder.Decode(&rows); err != nil {
-		return nil, err
-	}
-	return rows, nil
 }
 
 func metricValueKey(point metricValue) string {

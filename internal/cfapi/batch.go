@@ -1,10 +1,12 @@
 package cfapi
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math/big"
 	"strings"
 	"time"
 )
@@ -133,4 +135,46 @@ func (c *HTTPClient) QueryBatch(ctx context.Context, selections []GraphQLBatchSe
 		start = end
 	}
 	return result, nil
+}
+
+// QueryDepthLeaf reads one platform depth selection, preserving numeric
+// lexemes and requiring a nonnull row array.
+func QueryDepthLeaf(ctx context.Context, api Client, request GraphQLRequest) ([]map[string]any, error) {
+	batch, ok := api.(GraphQLBatchQuerier)
+	if !ok {
+		return nil, errors.New("depth collection requires raw GraphQL batch queries")
+	}
+	const alias = "depth"
+	result, err := batch.QueryBatch(ctx, []GraphQLBatchSelection{{Alias: alias, Request: request}})
+	if err != nil {
+		return nil, err
+	}
+	raw := bytes.TrimSpace(result[alias])
+	if len(raw) == 0 || raw[0] != '[' {
+		return nil, errors.New("depth dataset must be a nonnull row array")
+	}
+	var rows []map[string]any
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.UseNumber()
+	if err := decoder.Decode(&rows); err != nil {
+		return nil, err
+	}
+	return rows, nil
+}
+
+// DepthCount reads a required additive count from a platform depth row. It
+// validates the exact value as an unsigned 64-bit integer before rounding to
+// the float counter representation.
+func DepthCount(row map[string]any, field string) (float64, error) {
+	part, key, _ := strings.Cut(field, ".")
+	group, _ := row[part].(map[string]any)
+	n, ok := group[key].(json.Number)
+	if !ok {
+		return 0, fmt.Errorf("missing or invalid selected count %s", field)
+	}
+	integer, ok := new(big.Rat).SetString(n.String())
+	if !ok || !integer.IsInt() || !integer.Num().IsUint64() {
+		return 0, fmt.Errorf("invalid unsigned integral count %s", field)
+	}
+	return n.Float64()
 }
