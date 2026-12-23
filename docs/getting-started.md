@@ -21,6 +21,8 @@ docker run --rm --read-only --user 65532:65532 \
   -config /etc/cf2otel/config.yaml
 ```
 
+Run `cf2otel --help` or `cf2otel -h` to list the command-line flags without loading configuration. Other arguments are still validated, so invalid flags or incompatible options cause an error instead of showing help.
+
 Set `cloudflare.account_id` and `otlp.endpoint` in YAML, or use the matching environment variables. For Grafana Cloud also set `otlp.grafana_cloud.instance_id` (and the token above). For a plain OTLP collector, such as `http://collector.example:4318`, omit both: no credentials are needed and no `Authorization` header is sent. The OTLP endpoint is the root URL of the destination's OTLP gateway. The default protocol is HTTP; gRPC is also supported.
 
 The example enables the registered collectors, with `aigateway.metrics` disabled because GraphQL Groups ingestion lag is unbounded. AI Gateway metrics are supplied by the REST log collector. Start with the default `http.scope: access_protected` so request events are restricted to hosts found in Access applications. See [Configuration](configuration.md) before using the broader `hosts` or `all` scopes.
