@@ -49,6 +49,10 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
+	if opts.Usage != "" {
+		_, err := fmt.Print(opts.Usage)
+		return err
+	}
 	if opts.Version {
 		fmt.Printf("cf2otel %s (commit %s, built %s, %s)\n", version, commit, buildDate, runtime.Version())
 		return nil

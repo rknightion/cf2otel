@@ -13,6 +13,7 @@ import (
 const MinimumInterval = 10 * time.Second
 
 type Options struct {
+	Usage                                                string
 	Config                                               string
 	Version, Healthcheck, Validate, PrintEffectiveConfig bool
 	Once, DryRun, ResetState                             bool
@@ -32,6 +33,10 @@ func Parse(args []string) (Options, error) {
 	var o Options
 	fs := flag.NewFlagSet("cf2otel", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
+	var help bool
+	// Register both names so parsing still checks flags after a help request.
+	fs.BoolVar(&help, "h", false, "print usage")
+	fs.BoolVar(&help, "help", false, "print usage")
 	fs.StringVar(&o.Config, "config", "", "config YAML path")
 	fs.BoolVar(&o.Version, "version", false, "print version")
 	fs.BoolVar(&o.Healthcheck, "healthcheck", false, "probe /healthz")
@@ -96,6 +101,12 @@ func Parse(args []string) (Options, error) {
 	}
 	if modes > 1 || (modes > 0 && (o.Once || o.DryRun || o.ResetState || len(o.Datasets) > 0 || !o.Since.IsZero() || !o.Before.IsZero())) {
 		return o, errors.New("standalone modes cannot be combined with collection options")
+	}
+	if help {
+		var usage strings.Builder
+		fs.SetOutput(&usage)
+		fs.Usage()
+		o.Usage = usage.String()
 	}
 	return o, nil
 }
