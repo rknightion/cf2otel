@@ -146,9 +146,9 @@ snapshots expire after three actual configured collector intervals.
 This opt-in collector uses the existing expiring SDK snapshot batch emitter,
 never ordinary cumulative Gauge fallback. The row shape is **doc-derived** from
 the [official device method](https://developers.cloudflare.com/api/resources/zero_trust/subresources/dex/subresources/fleet_status/subresources/devices/methods/list/)
-and pinned by local fixtures. The root's current canary observed only successful
+and pinned by local fixtures. The live canary has observed only successful
 empty rows ([API reference](https://github.com/rknightion/cf2otel/blob/main/.github/tracker/history/doc-0003%20-%20Cloudflare-API-surface-live-verified-reference.md), section 16); populated rows and real fleet pagination are
-not live-verified. Dashboard delivery is a separate pending work item.
+not live-verified.
 
 ## DEX test results
 
@@ -191,8 +191,7 @@ and [traceroute result method](https://developers.cloudflare.com/api/resources/z
 and are proved locally with fixtures, a real shared HTTP client and the SDK.
 The drift contract registers all three paths but reports both detail templates
 as `documented_only, unprobed`; no live tests exist. Only the list endpoint canary
-is live-probed. Populated/live-runtime proof and dashboard panels remain separate
-root-owned work; this source does not claim full task acceptance.
+is live-probed. Populated results and live runtime behaviour are not verified.
 
 ## Workers AI aggregate metrics
 
@@ -218,15 +217,14 @@ No model/resource ID, tag, cost, byte metric, log or trace is selected or emitte
 
 The scheduler holds back ten minutes and aligns its upper bound to a complete
 five-minute bucket. This is operational policy, not a guarantee of ingestion
-latency or recovery of late arrivals after a checkpoint has advanced. Dashboard
-panels and live canary/proof delivery are separate root-owned work.
+latency or recovery of late arrivals after a checkpoint has advanced.
 
 ## Logs and traces
 
 | Event or span | Source | Notes |
 | --- | --- | --- |
 | `cloudflare.status.incident.update` | Public Status API `/api/v2/incidents.json` | Latest 50 incidents including resolved updates; UTC source timestamp, log-only IDs and UTF-8-bounded body. |
-| `cloudflare.tunnel.status_change` | Tunnel REST snapshot | ID, name, status and previous status; first poll emits none. (CFO-0048.01) |
+| `cloudflare.tunnel.status_change` | Tunnel REST snapshot | ID, name, status and previous status; first poll emits none. |
 | `cloudflare.access.login` | Access REST request log | Login action, decision (`cloudflare.access.allowed`: `true`/`false`), app, uppercase ISO 3166-1 alpha-2 country and available identity details. The source has short history. |
 | `cloudflare.access.scim_update` | Access SCIM update log | Resource type, HTTP method, status and available identifiers. |
 | `cloudflare.http.request` | `httpRequestsAdaptive` | Sampled per-request event. Access user identity, when present, is inferred and flagged. |
@@ -248,44 +246,44 @@ Availability of these signals depends on collector configuration, field budgets 
 
 | Name | Kind / unit | Meaning |
 | --- | --- | --- |
-| `cloudflare.logpush.failed_uploads` | Counter / `{upload}` | Upload failures by scope, zone name for zone scope, job ID, destination type, status code and final attempt. Source success/final are uint8 flags, job ID is uint64; success=0 means failure, final=1 with status>=300 means final loss. Explicit opt-in and platform cap; old uploads/records unchanged. (CFO-0047.03) |
-| `cloudflare.http.visits` | Counter / `{visit}` | Additive `sum.visits`, zone only, inside existing adaptive Groups metrics with configured request-source policy. (CFO-0046.05) |
-| `cloudflare.http.threats` | Counter / `{request}` | `sum.threats` from complete UTC-hour rollups, held back at least ten minutes; zone only, not assumed eyeball-filterable. (CFO-0046.05) |
-| `cloudflare.http.account.transfer.month_to_date` | Gauge / `By` | UTC month-to-date eyeball response bytes through latest held-back complete five-minute end; no account ID/host. Snapshot without checkpoint. Successful empty results mean zero; errors/null do not. (CFO-0046.05) |
-| `cloudflare.http.account.transfer.projected_month_total` | Gauge / `By` | MTD bytes * exact UTC month seconds / elapsed complete-period seconds; zero when no complete elapsed period, including month rollover. Always eyeball-only. (CFO-0046.05) |
-| `cloudflare.durableobjects.errors` | Counter / `{error}` | Invocation error sum by bounded Workers script name; old request totals preserved. (CFO-0047.02) |
-| `cloudflare.durableobjects.wall_time` | Gauge / `s` | Latest complete five-minute script bucket wall-time p50/p75/p99/p999, microseconds to seconds; never combine status-group quantiles. (CFO-0047.02) |
-| `cloudflare.durableobjects.response_size` | Gauge / `By` | Latest complete five-minute script bucket responseBodySize p50/p75/p99/p999, bytes. No namespace/object IDs. (CFO-0047.02) |
-| `cloudflare.d1.rows_read` | Counter / `{row}` | Account aggregate rows read, no database ID. (CFO-0047.02) |
-| `cloudflare.d1.rows_written` | Counter / `{row}` | Account aggregate rows written, no database ID. (CFO-0047.02) |
-| `cloudflare.d1.query.batch_time` | Gauge / `s` | Latest complete account bucket queryBatchTimeMs p50/p75/p99/p999, milliseconds to seconds. (CFO-0047.02) |
-| `cloudflare.d1.query.batch_response_size` | Gauge / `By` | Latest complete account bucket queryBatchResponseBytes p50/p75/p99/p999. No query text/identifier. (CFO-0047.02) |
-| `cloudflare.queues.message.max_queue_avg_lag` | Gauge / `s` | Latest observed complete bucket maximum of per-queue average lag, ReadMessage only; milliseconds to seconds, no queue ID. Not a universal snapshot-retirement policy. (CFO-0047.02) |
-| `cloudflare.queues.message.max_queue_avg_retries` | Gauge / `{retry}` | Latest observed complete bucket maximum of per-queue average retries, ReadMessage only; no queue ID. Missing/negative N/A values omitted, real zero retained. (CFO-0047.02) |
-| `cloudflare.queues.message.billable_operations.by_action` | Counter / `{operation}` | `sum.billableOperations` by action type, consumer type and outcome; no queue ID, old aggregate unchanged. (CFO-0047.02) |
-| `cloudflare.health_check.events` | Counter / `{event}` | Pro-only opt-in event count by zone name, source healthStatus string and failure reason; separate from timing grouping. (CFO-0050.03) |
-| `cloudflare.health_check.rtt` | Gauge / `s` | Latest complete per-origin bucket average rttMs / 1000, bounded non-IP identity; omit absent/N/A, no fabricated zero. (CFO-0050.03) |
-| `cloudflare.health_check.ttfb` | Gauge / `s` | Latest complete per-origin bucket average timeToFirstByteMs / 1000. (CFO-0050.03) |
-| `cloudflare.health_check.tcp_connection` | Gauge / `s` | Latest complete per-origin bucket average tcpConnMs / 1000. (CFO-0050.03) |
-| `cloudflare.health_check.tls_handshake` | Gauge / `s` | Latest complete per-origin bucket average tlsHandshakeMs / 1000. (CFO-0050.03) |
+| `cloudflare.logpush.failed_uploads` | Counter / `{upload}` | Upload failures by scope, zone name for zone scope, job ID, destination type, status code and final attempt. Source success/final are uint8 flags, job ID is uint64; success=0 means failure, final=1 with status>=300 means final loss. Explicit opt-in and platform cap; old uploads/records unchanged. |
+| `cloudflare.http.visits` | Counter / `{visit}` | Additive `sum.visits`, zone only, inside existing adaptive Groups metrics with configured request-source policy. |
+| `cloudflare.http.threats` | Counter / `{request}` | `sum.threats` from complete UTC-hour rollups, held back at least ten minutes; zone only, not assumed eyeball-filterable. |
+| `cloudflare.http.account.transfer.month_to_date` | Gauge / `By` | UTC month-to-date eyeball response bytes through latest held-back complete five-minute end; no account ID/host. Snapshot without checkpoint. Successful empty results mean zero; errors/null do not. |
+| `cloudflare.http.account.transfer.projected_month_total` | Gauge / `By` | MTD bytes * exact UTC month seconds / elapsed complete-period seconds; zero when no complete elapsed period, including month rollover. Always eyeball-only. |
+| `cloudflare.durableobjects.errors` | Counter / `{error}` | Invocation error sum by bounded Workers script name; old request totals preserved. |
+| `cloudflare.durableobjects.wall_time` | Gauge / `s` | Latest complete five-minute script bucket wall-time p50/p75/p99/p999, microseconds to seconds; never combine status-group quantiles. |
+| `cloudflare.durableobjects.response_size` | Gauge / `By` | Latest complete five-minute script bucket responseBodySize p50/p75/p99/p999, bytes. No namespace/object IDs. |
+| `cloudflare.d1.rows_read` | Counter / `{row}` | Account aggregate rows read, no database ID. |
+| `cloudflare.d1.rows_written` | Counter / `{row}` | Account aggregate rows written, no database ID. |
+| `cloudflare.d1.query.batch_time` | Gauge / `s` | Latest complete account bucket queryBatchTimeMs p50/p75/p99/p999, milliseconds to seconds. |
+| `cloudflare.d1.query.batch_response_size` | Gauge / `By` | Latest complete account bucket queryBatchResponseBytes p50/p75/p99/p999. No query text/identifier. |
+| `cloudflare.queues.message.max_queue_avg_lag` | Gauge / `s` | Latest observed complete bucket maximum of per-queue average lag, ReadMessage only; milliseconds to seconds, no queue ID. Not a universal snapshot-retirement policy. |
+| `cloudflare.queues.message.max_queue_avg_retries` | Gauge / `{retry}` | Latest observed complete bucket maximum of per-queue average retries, ReadMessage only; no queue ID. Missing/negative N/A values omitted, real zero retained. |
+| `cloudflare.queues.message.billable_operations.by_action` | Counter / `{operation}` | `sum.billableOperations` by action type, consumer type and outcome; no queue ID, old aggregate unchanged. |
+| `cloudflare.health_check.events` | Counter / `{event}` | Pro-only opt-in event count by zone name, source healthStatus string and failure reason; separate from timing grouping. |
+| `cloudflare.health_check.rtt` | Gauge / `s` | Latest complete per-origin bucket average rttMs / 1000, bounded non-IP identity; omit absent/N/A, no fabricated zero. |
+| `cloudflare.health_check.ttfb` | Gauge / `s` | Latest complete per-origin bucket average timeToFirstByteMs / 1000. |
+| `cloudflare.health_check.tcp_connection` | Gauge / `s` | Latest complete per-origin bucket average tcpConnMs / 1000. |
+| `cloudflare.health_check.tls_handshake` | Gauge / `s` | Latest complete per-origin bucket average tlsHandshakeMs / 1000. |
 
 | Attribute | Meaning |
 | --- | --- |
-| `cloudflare.logpush.scope` | `account` or `zone`. (CFO-0047.03) |
-| `cloudflare.logpush.zone` | Zone name, never account/zone ID. (CFO-0047.03) |
-| `cloudflare.logpush.job_id` | Source numeric job ID; explicit opt-in and platform cap. (CFO-0047.03) |
-| `cloudflare.logpush.destination_type` | Bounded source destination type. (CFO-0047.03) |
-| `cloudflare.logpush.status_code` | Source destination status code as string. (CFO-0047.03) |
-| `cloudflare.logpush.final_attempt` | `true`/`false` from source final 0/1. (CFO-0047.03) |
-| `cloudflare.queues.action_type` | Source action type. (CFO-0047.02) |
-| `cloudflare.queues.consumer_type` | Source consumer type. (CFO-0047.02) |
-| `cloudflare.queues.outcome` | Source outcome. (CFO-0047.02) |
-| `cloudflare.health_check.zone` | Zone name. (CFO-0050.03) |
-| `cloudflare.health_check.status` | Source string healthStatus, not an invented boolean mapping. (CFO-0050.03) |
-| `cloudflare.health_check.failure_reason` | Bounded source reason; empty maps to `none`. (CFO-0050.03) |
-| `cloudflare.health_check.origin` | Non-IP FQDN or human health-check name, bounded to 128 characters; no originIP/raw resource ID, omit timings without usable identity. (CFO-0050.03) |
-| `cloudflare.workers.script_name` (reused by DO) | Bounded script name; omit new per-script points when unavailable. (CFO-0047.02) |
-| `cloudflare.statistic` (reused by DO/D1) | p50/p75/p99/p999 for extension quantiles; old statistic values unchanged. (CFO-0047.02) |
+| `cloudflare.logpush.scope` | `account` or `zone`. |
+| `cloudflare.logpush.zone` | Zone name, never account/zone ID. |
+| `cloudflare.logpush.job_id` | Source numeric job ID; explicit opt-in and platform cap. |
+| `cloudflare.logpush.destination_type` | Bounded source destination type. |
+| `cloudflare.logpush.status_code` | Source destination status code as string. |
+| `cloudflare.logpush.final_attempt` | `true`/`false` from source final 0/1. |
+| `cloudflare.queues.action_type` | Source action type. |
+| `cloudflare.queues.consumer_type` | Source consumer type. |
+| `cloudflare.queues.outcome` | Source outcome. |
+| `cloudflare.health_check.zone` | Zone name. |
+| `cloudflare.health_check.status` | Source string healthStatus, not an invented boolean mapping. |
+| `cloudflare.health_check.failure_reason` | Bounded source reason; empty maps to `none`. |
+| `cloudflare.health_check.origin` | Non-IP FQDN or human health-check name, bounded to 128 characters; no originIP/raw resource ID, omit timings without usable identity. |
+| `cloudflare.workers.script_name` (reused by DO) | Bounded script name; omit new per-script points when unavailable. |
+| `cloudflare.statistic` (reused by DO/D1) | p50/p75/p99/p999 for extension quantiles; old statistic values unchanged. |
 
 ## Metrics
 
@@ -293,29 +291,29 @@ The seat source is `GET /accounts/{account}/access/users`. Cloudflare's [officia
 
 | Name | Unit | Meaning |
 | --- | --- | --- |
-| `cloudflare.http.response.bytes` | `By` | Response byte count on the HTTP request dimensions. (CFO-0046.01) |
-| `cloudflare.http.edge.ttfb` | `s` | Edge time to first byte by zone, host and statistic (avg, p50, p95, p99); Pro only. (CFO-0046.04) |
-| `cloudflare.http.origin.response_time` | `s` | Origin response time by zone, host and statistic (p50, p95, p99). (CFO-0046.04) |
+| `cloudflare.http.response.bytes` | `By` | Response byte count on the HTTP request dimensions. |
+| `cloudflare.http.edge.ttfb` | `s` | Edge time to first byte by zone, host and statistic (avg, p50, p95, p99); Pro only. |
+| `cloudflare.http.origin.response_time` | `s` | Origin response time by zone, host and statistic (p50, p95, p99). |
 | `cf2otel.http.latency.host_variants` | Counter / `{group}` | Discarded latency source groups whose raw hosts normalize to the same host, zone only. Timings come from the largest-count group; equal counts prefer the raw host equal to the normalized host (then lexical raw-host order). Percentiles are never summed or averaged. Request, byte and breakdown totals remain additive across all groups. A latency query/validation failure fails the buffered window explicitly with its checkpoint unchanged, preserving all totals for retry. |
-| `cloudflare.http.requests.by_status` | `{request}` | Request count by enabled edge and origin status. Zone-level, without host. (CFO-0046.02) |
-| `cloudflare.http.requests.by_country` | `{request}` | Request count by client country. Zone-level, without host. (CFO-0046.02) |
-| `cloudflare.http.requests.by_protocol` | `{request}` | Request count by enabled HTTP and TLS protocol. Zone-level, without host. (CFO-0046.02) |
-| `cloudflare.http.requests.by_method` | `{request}` | Request count by HTTP method. Zone-level, without host. (CFO-0046.02) |
-| `cloudflare.http.requests.by_content_type` | `{request}` | Request count by response content type. Zone-level, without host. (CFO-0046.02) |
-| `cloudflare.http.response.bytes.by_country` | `By` | Response byte count by zone and client country, without host. (CFO-0046.02) |
-| `cloudflare.workers.invocations` | `{request}` | Invocation count by script name and status. (CFO-0047.01) |
-| `cloudflare.workers.errors` | `{error}` | Invocation error count by script name. (CFO-0047.01) |
-| `cloudflare.workers.subrequests` | `{request}` | Subrequest count by script name. (CFO-0047.01) |
-| `cloudflare.workers.cpu_time` | `s` | CPU time by script name and statistic (p50, p75, p99, p999). (CFO-0047.01) |
-| `cloudflare.workers.wall_time` | `s` | Wall time by script name and statistic (p50, p75, p99, p999). (CFO-0047.01) |
-| `cloudflare.workers.request_duration` | `s` | Request duration by script name and statistic (p50, p75, p99, p999). (CFO-0047.01) |
+| `cloudflare.http.requests.by_status` | `{request}` | Request count by enabled edge and origin status. Zone-level, without host. |
+| `cloudflare.http.requests.by_country` | `{request}` | Request count by client country. Zone-level, without host. |
+| `cloudflare.http.requests.by_protocol` | `{request}` | Request count by enabled HTTP and TLS protocol. Zone-level, without host. |
+| `cloudflare.http.requests.by_method` | `{request}` | Request count by HTTP method. Zone-level, without host. |
+| `cloudflare.http.requests.by_content_type` | `{request}` | Request count by response content type. Zone-level, without host. |
+| `cloudflare.http.response.bytes.by_country` | `By` | Response byte count by zone and client country, without host. |
+| `cloudflare.workers.invocations` | `{request}` | Invocation count by script name and status. |
+| `cloudflare.workers.errors` | `{error}` | Invocation error count by script name. |
+| `cloudflare.workers.subrequests` | `{request}` | Subrequest count by script name. |
+| `cloudflare.workers.cpu_time` | `s` | CPU time by script name and statistic (p50, p75, p99, p999). |
+| `cloudflare.workers.wall_time` | `s` | Wall time by script name and statistic (p50, p75, p99, p999). |
+| `cloudflare.workers.request_duration` | `s` | Request duration by script name and statistic (p50, p75, p99, p999). |
 | `cloudflare.certificate.pack` | `{pack}` | Present certificate packs (value 1), including packs with unknown expiry; latest complete snapshot only, expiring after three collector intervals. |
-| `cloudflare.certificate.expiry` | `s` | Seconds until the earliest certificate expiry in a pack at collection time; negative once expired. Latest complete snapshot only, expiring after three collector intervals; packs with unknown expiry are omitted. (CFO-0050.01) |
-| `cloudflare.tunnel.status` | `{tunnel}` | Current tunnel status gauge with value 1, by id, name and status. (CFO-0048.01) |
-| `cloudflare.tunnel.connections` | `{connection}` | Active tunnel connections by id, name and colo. (CFO-0048.01) |
-| `cloudflare.tunnel.connectors` | `{connector}` | Tunnel connectors by id, name and connector version. (CFO-0048.01) |
-| `cf2otel.metric.cardinality_overflows` | `{datapoint}` | SDK overflow datapoints observed per export, by `cf2otel.instrument`. Cumulative overflow series are counted each time they are exported; the counter appears on the next collection. A warning names each overflowing instrument at most once per hour. (CFO-0045) |
-| `cf2otel.identity.outcomes` | `{request}` | Monotonic counter of identity inference outcomes, grouped by `cf2otel.identity.outcome` (`matched`, `unmatched`, `ambiguous`). Records only new outcomes each poll, not repeated cumulative snapshots; resets on process restart. Replaces the three `cf2otel.identity.matched` / `unmatched` / `ambiguous` gauges. (CFO-0058) |
+| `cloudflare.certificate.expiry` | `s` | Seconds until the earliest certificate expiry in a pack at collection time; negative once expired. Latest complete snapshot only, expiring after three collector intervals; packs with unknown expiry are omitted. |
+| `cloudflare.tunnel.status` | `{tunnel}` | Current tunnel status gauge with value 1, by id, name and status. |
+| `cloudflare.tunnel.connections` | `{connection}` | Active tunnel connections by id, name and colo. |
+| `cloudflare.tunnel.connectors` | `{connector}` | Tunnel connectors by id, name and connector version. |
+| `cf2otel.metric.cardinality_overflows` | `{datapoint}` | SDK overflow datapoints observed per export, by `cf2otel.instrument`. Cumulative overflow series are counted each time they are exported; the counter appears on the next collection. A warning names each overflowing instrument at most once per hour. |
+| `cf2otel.identity.outcomes` | `{request}` | Monotonic counter of identity inference outcomes, grouped by `cf2otel.identity.outcome` (`matched`, `unmatched`, `ambiguous`). Records only new outcomes each poll, not repeated cumulative snapshots; resets on process restart. Replaces the three `cf2otel.identity.matched` / `unmatched` / `ambiguous` gauges. |
 | `cloudflare.access.logins` | `1` | Human Access login count from `cf1AccessLoginsRawGroups`; `cloudflare.access.allowed` is normalized from the source decision to `true`/`false`, matching every Access signal. |
 | `cloudflare.access.identity_logins` | `1` | Exact REST identity-login count by app, allowed, connection and action; excludes nonidentity service-token rows. |
 | `cloudflare.access.requests` | `{request}` | Access request count from `accessLoginRequestsAdaptiveGroups`; keep `nonidentity` traffic separate. |
@@ -326,7 +324,7 @@ The seat source is `GET /accounts/{account}/access/users`. Cloudflare's [officia
 | `cloudflare.http.origin.duration` | `s` | Average origin response duration per Groups window, in seconds. |
 | `cloudflare.audit.events` | `1` | Exact audit event count by resource product, action type and action result. |
 | `cloudflare.firewall.events` | `{event}` | Security event count from a Groups dataset by zone and available action/source. Optional rule ID/description, host and client country replace the default dimension set when `firewall.rule_dimensions` is enabled; the total per-window collector cap includes an all-other remainder. ByTimeGroups omits action/source, but may include advertised bot fields. `cloudflare.firewall.bot_score_bucket` and `cloudflare.firewall.bot_score_source` are selected by default only when advertised by the selected zone's actual dataset and when the field budget permits after existing fields. Buckets are exporter-defined width-10 numeric intervals over the uint8 domain: `0-9`, `10-19`, ... `240-249`, `250-255`. These are NOT vendor bot/human classifications or sentinel meanings. Only nonnegative integral scores in `0..255` are accepted; invalid, missing or null scores omit the bucket, while real zero belongs to `0-9`. Source names pass through as valid UTF-8 with no controls and at most 128 characters; a collector-lifetime sticky budget retains 32 normal names plus `other`, without enum guesses or identifier fallback. The existing default 500-series whole-attribute-set window cap includes bot dimensions and a count-conserving all-other remainder. Unadvertised or budget-skipped bot fields never prevent base counts or complete-window checkpoint advancement. |
-| `cloudflare.dns.queries` | `1` | DNS query count from `dnsAnalyticsAdaptiveGroups` by zone and available query type, response code, cached/stale flags and protocol. Colo is omitted from metrics and remains on `cloudflare.dns.query` events. A collector-lifetime global budget admits at most 9998 normal attribute sets at default config and reserves one series containing only `cloudflare.dns.zone="<aggregated>"` for all other counts. Admissions are sticky across windows because the SDK retains cumulative series. The fallback preserves totals but loses every breakdown, including zone. Folding logs a warning naming this instrument at most once per hour; it is collector coalescing, not SDK overflow, and does not carry `otel.metric.overflow`. (CFO-0045) |
+| `cloudflare.dns.queries` | `1` | DNS query count from `dnsAnalyticsAdaptiveGroups` by zone and available query type, response code, cached/stale flags and protocol. Colo is omitted from metrics and remains on `cloudflare.dns.query` events. A collector-lifetime global budget admits at most 9998 normal attribute sets at default config and reserves one series containing only `cloudflare.dns.zone="<aggregated>"` for all other counts. Admissions are sticky across windows because the SDK retains cumulative series. The fallback preserves totals but loses every breakdown, including zone. Folding logs a warning naming this instrument at most once per hour; it is collector coalescing, not SDK overflow, and does not carry `otel.metric.overflow`. |
 | `cloudflare.gateway.dns.queries` | `1` | Gateway DNS query sum from account-level `cf1GatewayDnsRawGroups`, by bounded query type, resolver decision and country. |
 | `cloudflare.rum.page_views` | `1` | Page views from `rumPageloadEventsAdaptiveGroups` by country and device. |
 | `cloudflare.rum.sessions` | `1` | Visit sum from `rumPageloadEventsAdaptiveGroups` by country and device. |
@@ -465,7 +463,7 @@ Only bounded attributes should be used to group metrics. `cloudflare.access.iden
 
 ## Declared name inventory
 
-This inventory is keyed to the `internal/semconv` declarations. It includes attributes that may appear only when the source API returns their fields or body capture is enabled.
+This inventory includes attributes that may appear only when the source API returns their fields or body capture is enabled.
 
 | Kind | Name |
 | --- | --- |
@@ -769,25 +767,25 @@ This inventory is keyed to the `internal/semconv` declarations. It includes attr
 
 | Attribute | Meaning |
 | --- | --- |
-| `cf2otel.identity.outcome` | Identity inference outcome: matched, unmatched or ambiguous. (CFO-0058) |
-| `cloudflare.statistic` | Statistic: avg, p50, p75, p95, p99 or p999. (CFO-0046.04 / CFO-0047.01) |
-| `cloudflare.workers.status` | Invocation status as returned. (CFO-0047.01) |
-| `cf2otel.instrument` | Overflowing instrument name. (CFO-0045) |
-| `cloudflare.http.client.country` | Uppercase ISO 3166-1 alpha-2 country. (CFO-0046.02) |
-| `cloudflare.http.protocol` | HTTP protocol as returned, e.g. HTTP/2. (CFO-0046.02) |
-| `cloudflare.http.tls.protocol` | TLS protocol as returned, e.g. TLSv1.3 or none. (CFO-0046.02) |
-| `cloudflare.http.content_type` | Edge response content type name. (CFO-0046.02) |
-| `cloudflare.certificate.zone` | Certificate pack zone name. (CFO-0050.01) |
-| `cloudflare.certificate.pack_id` | Certificate pack pack_id. (CFO-0050.01) |
-| `cloudflare.certificate.type` | Certificate pack type. (CFO-0050.01) |
-| `cloudflare.certificate.authority` | Certificate pack authority. (CFO-0050.01) |
-| `cloudflare.certificate.status` | Certificate pack status. (CFO-0050.01) |
-| `cloudflare.tunnel.id` | Tunnel id. (CFO-0048.01) |
-| `cloudflare.tunnel.name` | Tunnel name. (CFO-0048.01) |
-| `cloudflare.tunnel.status` | Tunnel status. (CFO-0048.01) |
-| `cloudflare.tunnel.previous_status` | Tunnel previous_status. (CFO-0048.01) |
-| `cloudflare.tunnel.colo` | Tunnel colo. (CFO-0048.01) |
-| `cloudflare.tunnel.connector.version` | Tunnel connector.version. (CFO-0048.01) |
+| `cf2otel.identity.outcome` | Identity inference outcome: matched, unmatched or ambiguous. |
+| `cloudflare.statistic` | Statistic: avg, p50, p75, p95, p99 or p999. |
+| `cloudflare.workers.status` | Invocation status as returned. |
+| `cf2otel.instrument` | Overflowing instrument name. |
+| `cloudflare.http.client.country` | Uppercase ISO 3166-1 alpha-2 country. |
+| `cloudflare.http.protocol` | HTTP protocol as returned, e.g. HTTP/2. |
+| `cloudflare.http.tls.protocol` | TLS protocol as returned, e.g. TLSv1.3 or none. |
+| `cloudflare.http.content_type` | Edge response content type name. |
+| `cloudflare.certificate.zone` | Certificate pack zone name. |
+| `cloudflare.certificate.pack_id` | Certificate pack pack_id. |
+| `cloudflare.certificate.type` | Certificate pack type. |
+| `cloudflare.certificate.authority` | Certificate pack authority. |
+| `cloudflare.certificate.status` | Certificate pack status. |
+| `cloudflare.tunnel.id` | Tunnel id. |
+| `cloudflare.tunnel.name` | Tunnel name. |
+| `cloudflare.tunnel.status` | Tunnel status. |
+| `cloudflare.tunnel.previous_status` | Tunnel previous_status. |
+| `cloudflare.tunnel.colo` | Tunnel colo. |
+| `cloudflare.tunnel.connector.version` | Tunnel connector.version. |
 
 
 ## Collector error types
@@ -823,8 +821,7 @@ permission handling, checkpoint decisions or collector scheduling.
 The full classification above applies to collector errors and failed collection
 durations, not export errors or scrape success metrics. Physical-request metrics use the
 transport-only subset documented above. Existing aggregate queries can continue to sum scrape
-errors across classes. This is the code/documentation portion of CFO-0051.03
-(classify collector errors); the dashboard panel is delivered separately.
+errors across classes.
 
 ## Opt-in HTTP colo, ASN and safe error routes
 
