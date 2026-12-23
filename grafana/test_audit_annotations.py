@@ -378,7 +378,8 @@ class ResourceAndDEXPanelsTest(unittest.TestCase):
                             "retain account/instance/resource and source MAX; never combine replicas",
                         )
                         self.assertFalse(target["instant"])
-                        self.assertIn("{{cloudflare_account_name}}", target["legendFormat"])
+                        # The exporter has no account name attribute, so a legend cannot show one.
+                        self.assertNotIn("cloudflare_account_name", target["legendFormat"])
                         if label == "cloudflare_r2_action_type":
                             self.assertIn("{{cloudflare_r2_bucket_name}}", target["legendFormat"])
 

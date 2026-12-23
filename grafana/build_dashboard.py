@@ -3918,7 +3918,9 @@ def platform_tab(d: Dashboard) -> dict:
             [
                 prom(
                     f"{metric}{{{selector}}}",
-                    "{{cloudflare_workers_script_name}} {{cloudflare_statistic}}",
+                    "{{cloudflare_workers_script_name}} {{cloudflare_statistic}}"
+                    if pid in (2652, 2653)
+                    else "{{cloudflare_statistic}}",
                 )
             ],
             unit=unit,
@@ -4386,7 +4388,7 @@ def platform_tab(d: Dashboard) -> dict:
             queries.append(
                 prom(
                     expr,
-                    legend + " {{cloudflare_account_name}} / {{" + label + "}} / {{instance}}",
+                    legend + " {{" + label + "}} / {{instance}}",
                     ref=chr(ord("A") + index),
                 )
             )
@@ -4414,7 +4416,7 @@ def platform_tab(d: Dashboard) -> dict:
         [
             prom(
                 f"rate(cloudflare_r2_requests_total{{{R2}}}[$__rate_interval])",
-                "{{cloudflare_account_name}} / {{cloudflare_r2_bucket_name}} / {{cloudflare_r2_action_type}} / {{instance}}",
+                "{{cloudflare_r2_bucket_name}} / {{cloudflare_r2_action_type}} / {{instance}}",
             )
         ],
         unit="reqps",
@@ -4912,7 +4914,8 @@ def collector_tab(d: Dashboard) -> dict:
                 f"max by (instance, io_m7kni_exporter_collector_name, cf2otel_zone_reason) (cf2otel_zones_{stage}{{{S}}}) "
                 f"and on (instance, io_m7kni_exporter_collector_name) {zone_fresh}",
                 stage
-                + " / {{io_m7kni_exporter_collector_name}} / {{instance}} / {{cf2otel_zone_reason}}",
+                + " / {{io_m7kni_exporter_collector_name}} / {{instance}}"
+                + (" / {{cf2otel_zone_reason}}" if stage in ("filtered", "skipped") else ""),
                 ref=ref,
             )
             for ref, stage in (
