@@ -17,6 +17,8 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
+from gcx_verify import gcx_json
+
 COLLECTIONS = (
     ("alertrules.v0alpha1.rules.alerting.grafana.app", "AlertRule"),
     ("recordingrules.v0alpha1.rules.alerting.grafana.app", "RecordingRule"),
@@ -147,20 +149,6 @@ def expected_resources(path: Path, folder_uid_value: str) -> dict[tuple[str, str
     if not expected:
         raise ValueError("expected rule resources must not be empty")
     return expected
-
-
-def gcx_command(args: argparse.Namespace, *parts: str) -> list[str]:
-    return [args.gcx, *parts, "--context", args.context]
-
-
-def gcx_json(args: argparse.Namespace, *parts: str) -> Any:
-    completed = subprocess.run(
-        gcx_command(args, *parts, "-o", "json"),
-        check=True,
-        text=True,
-        stdout=subprocess.PIPE,
-    )
-    return json.loads(completed.stdout)
 
 
 def parse_args() -> argparse.Namespace:

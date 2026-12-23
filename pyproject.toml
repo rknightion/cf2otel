@@ -19,8 +19,8 @@ extend-exclude = [".github/privacy/sweep"]
 "cloudflare".msg = "Keep Cloudflare API calls in internal/cfapi, not in Python helpers."
 
 [tool.ty.environment]
-# build_rules.py imports its neighbouring dashboard generator when run as a script.
-extra-paths = ["grafana"]
+# Grafana generators and verification CLIs import sibling modules when run as scripts.
+extra-paths = ["grafana", "scripts"]
 
 [tool.ty.analysis]
 respect-type-ignore-comments = false

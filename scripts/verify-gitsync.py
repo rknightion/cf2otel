@@ -14,6 +14,8 @@ import sys
 import time
 from typing import Any
 
+from gcx_verify import gcx_json
+
 MANAGED_BY_KEY = "grafana.app/managedBy"
 MANAGER_KEY = "grafana.app/managerId"
 SOURCE_PATH_KEY = "grafana.app/sourcePath"
@@ -67,10 +69,6 @@ def repository_mismatches(
     return mismatches
 
 
-def gcx_command(args: argparse.Namespace, *parts: str) -> list[str]:
-    return [args.gcx, *parts, "--context", args.context]
-
-
 def resource_items(document: Any) -> list[dict[str, Any]]:
     if isinstance(document, dict) and isinstance(document.get("items"), list):
         return [item for item in document["items"] if isinstance(item, dict)]
@@ -81,16 +79,6 @@ def resource_items(document: Any) -> list[dict[str, Any]]:
     ):
         return [document]
     raise ValueError("gcx output did not contain a resource")
-
-
-def gcx_json(args: argparse.Namespace, *parts: str) -> Any:
-    completed = subprocess.run(
-        gcx_command(args, *parts, "-o", "json"),
-        check=True,
-        text=True,
-        stdout=subprocess.PIPE,
-    )
-    return json.loads(completed.stdout)
 
 
 def live_dashboard(args: argparse.Namespace) -> dict[str, Any]:
