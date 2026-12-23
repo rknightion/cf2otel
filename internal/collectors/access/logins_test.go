@@ -79,11 +79,7 @@ func TestPaginationFailureDoesNotObserveOrEmit(t *testing.T) {
 	}
 }
 func (*loginAPI) Query(context.Context, cfapi.GraphQLRequest, any) error { panic("unexpected Query") }
-func (*loginAPI) Accounts(context.Context) ([]cfapi.Account, error)      { panic("unexpected Accounts") }
 func (*loginAPI) Zones(context.Context) ([]cfapi.Zone, error)            { panic("unexpected Zones") }
-func (*loginAPI) Gateways(context.Context, string) ([]cfapi.Gateway, error) {
-	panic("unexpected Gateways")
-}
 
 type loginLog struct {
 	at    time.Time

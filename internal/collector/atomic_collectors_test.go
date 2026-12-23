@@ -49,11 +49,9 @@ func (a *partialAPI) Query(_ context.Context, r cfapi.GraphQLRequest, out any) e
 	}
 	return json.Unmarshal([]byte(`[{"datetime":"2026-09-23T11:00:00Z","clientRequestHTTPHost":"example.com","rayName":"invented"}]`), out)
 }
-func (*partialAPI) Accounts(context.Context) ([]cfapi.Account, error) { return nil, nil }
 func (*partialAPI) Zones(context.Context) ([]cfapi.Zone, error) {
 	return []cfapi.Zone{{ID: "zone-a", Name: "a.example.com"}, {ID: "zone-b", Name: "b.example.com"}}, nil
 }
-func (*partialAPI) Gateways(context.Context, string) ([]cfapi.Gateway, error) { return nil, nil }
 
 type countEmitter struct{ logs, spans, counters int }
 

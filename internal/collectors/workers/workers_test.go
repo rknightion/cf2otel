@@ -56,14 +56,8 @@ func (f *workersTestAPI) DatasetSettings(_ context.Context, scope cfapi.Scope, _
 	}
 	return f.settings, f.settingsErr
 }
-func (*workersTestAPI) Accounts(context.Context) ([]cfapi.Account, error) {
-	return nil, errors.New("unexpected account discovery")
-}
 func (*workersTestAPI) Zones(context.Context) ([]cfapi.Zone, error) {
 	return nil, errors.New("unexpected zone discovery")
-}
-func (*workersTestAPI) Gateways(context.Context, string) ([]cfapi.Gateway, error) {
-	return nil, errors.New("unexpected gateway discovery")
 }
 
 func workersTestSettings() cfapi.DatasetSettings {

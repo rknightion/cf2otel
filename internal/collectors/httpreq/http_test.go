@@ -70,7 +70,6 @@ func (f *fakeAPI) Query(_ context.Context, q cfapi.GraphQLRequest, out any) erro
 	*(out.(*[]map[string]any)) = f.rows[q.Dataset]
 	return nil
 }
-func (f *fakeAPI) Accounts(context.Context) ([]cfapi.Account, error) { return nil, nil }
 func (f *fakeAPI) Zones(context.Context) ([]cfapi.Zone, error) {
 	if f.zonesErr != nil {
 		return nil, f.zonesErr
@@ -124,7 +123,6 @@ func TestEventsRetentionUsesLatestZoneFloor(t *testing.T) {
 		t.Fatalf("queries=%d, want both zones", len(f.queries))
 	}
 }
-func (f *fakeAPI) Gateways(context.Context, string) ([]cfapi.Gateway, error) { return nil, nil }
 
 type fakeIdentity struct{ calls int }
 

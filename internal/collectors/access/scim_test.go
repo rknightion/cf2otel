@@ -28,10 +28,8 @@ func (a *scimAPI) Get(_ context.Context, _ string, q url.Values, out any) error 
 	}
 	return json.Unmarshal(env.Result, out)
 }
-func (a *scimAPI) Query(context.Context, cfapi.GraphQLRequest, any) error    { return nil }
-func (a *scimAPI) Accounts(context.Context) ([]cfapi.Account, error)         { return nil, nil }
-func (a *scimAPI) Zones(context.Context) ([]cfapi.Zone, error)               { return nil, nil }
-func (a *scimAPI) Gateways(context.Context, string) ([]cfapi.Gateway, error) { return nil, nil }
+func (a *scimAPI) Query(context.Context, cfapi.GraphQLRequest, any) error { return nil }
+func (a *scimAPI) Zones(context.Context) ([]cfapi.Zone, error)            { return nil, nil }
 
 type scimEvent struct {
 	at    time.Time

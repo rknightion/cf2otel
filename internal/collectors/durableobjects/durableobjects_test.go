@@ -33,13 +33,7 @@ type durableObjectsTestAPI struct {
 }
 
 func (a *durableObjectsTestAPI) Get(context.Context, string, url.Values, any) error { return nil }
-func (a *durableObjectsTestAPI) Accounts(context.Context) ([]cfapi.Account, error) {
-	return nil, nil
-}
-func (a *durableObjectsTestAPI) Zones(context.Context) ([]cfapi.Zone, error) { return nil, nil }
-func (a *durableObjectsTestAPI) Gateways(context.Context, string) ([]cfapi.Gateway, error) {
-	return nil, nil
-}
+func (a *durableObjectsTestAPI) Zones(context.Context) ([]cfapi.Zone, error)        { return nil, nil }
 func (a *durableObjectsTestAPI) DatasetSettings(_ context.Context, _ cfapi.Scope, _ string, dataset string) (cfapi.DatasetSettings, error) {
 	settings, ok := a.settings[dataset]
 	if !ok {

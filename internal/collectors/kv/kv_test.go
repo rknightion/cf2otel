@@ -61,14 +61,8 @@ func (f *fakeAPI) DatasetSettings(_ context.Context, scope cfapi.Scope, scopeID,
 	}
 	return settings, nil
 }
-func (*fakeAPI) Accounts(context.Context) ([]cfapi.Account, error) {
-	return nil, errors.New("unexpected account discovery")
-}
 func (*fakeAPI) Zones(context.Context) ([]cfapi.Zone, error) {
 	return nil, errors.New("unexpected zone discovery")
-}
-func (*fakeAPI) Gateways(context.Context, string) ([]cfapi.Gateway, error) {
-	return nil, errors.New("unexpected gateway discovery")
 }
 
 func testSettings(fields ...string) cfapi.DatasetSettings {

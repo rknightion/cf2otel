@@ -250,11 +250,7 @@ func TestMissingRequestBodyKeepsResponse(t *testing.T) {
 	}
 }
 func (*fakeAPI) Query(context.Context, cfapi.GraphQLRequest, any) error { return errors.New("unused") }
-func (*fakeAPI) Accounts(context.Context) ([]cfapi.Account, error)      { return nil, errors.New("unused") }
 func (*fakeAPI) Zones(context.Context) ([]cfapi.Zone, error)            { return nil, errors.New("unused") }
-func (*fakeAPI) Gateways(context.Context, string) ([]cfapi.Gateway, error) {
-	return nil, errors.New("unused")
-}
 
 type observedMetric struct {
 	name  string

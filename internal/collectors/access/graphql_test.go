@@ -18,10 +18,8 @@ type metricAPI struct {
 	failOn   string
 }
 
-func (a *metricAPI) Get(context.Context, string, url.Values, any) error        { return nil }
-func (a *metricAPI) Accounts(context.Context) ([]cfapi.Account, error)         { return nil, nil }
-func (a *metricAPI) Zones(context.Context) ([]cfapi.Zone, error)               { return nil, nil }
-func (a *metricAPI) Gateways(context.Context, string) ([]cfapi.Gateway, error) { return nil, nil }
+func (a *metricAPI) Get(context.Context, string, url.Values, any) error { return nil }
+func (a *metricAPI) Zones(context.Context) ([]cfapi.Zone, error)        { return nil, nil }
 func (a *metricAPI) Query(_ context.Context, r cfapi.GraphQLRequest, out any) error {
 	a.requests = append(a.requests, r)
 	if r.Dataset == a.failOn {

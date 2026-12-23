@@ -53,16 +53,8 @@ func (f *firewallFakeAPI) DatasetSettings(_ context.Context, _ cfapi.Scope, zone
 	return f.settings[key], nil
 }
 
-func (f *firewallFakeAPI) Accounts(context.Context) ([]cfapi.Account, error) {
-	return nil, errors.New("unexpected account discovery")
-}
-
 func (f *firewallFakeAPI) Zones(context.Context) ([]cfapi.Zone, error) {
 	return append([]cfapi.Zone(nil), f.zones...), nil
-}
-
-func (f *firewallFakeAPI) Gateways(context.Context, string) ([]cfapi.Gateway, error) {
-	return nil, errors.New("unexpected gateway discovery")
 }
 
 func settings(enabled bool, fields ...string) cfapi.DatasetSettings {
