@@ -11,7 +11,8 @@ services:
       - no-new-privileges:true
     pids_limit: 128
     labels:
-      com.centurylinklabs.watchtower.scope: fastlane
+      com.centurylinklabs.watchtower.schedule: "0 */5 * * * *"
+      com.centurylinklabs.watchtower.cooldown-delay: "0"
     command: ["-config", "/etc/cf2otel/config.yaml"]
     # Optional host publication when enabled (restrict access before uncommenting):
     # ports: ["9465:9465"]
