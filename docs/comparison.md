@@ -1,3 +1,8 @@
+---
+kind: explanation
+reader: operator
+---
+
 # Comparison with other Cloudflare telemetry paths
 
 | Option | Input and scope | Output | Main trade-off |

@@ -1,3 +1,8 @@
+---
+kind: guide
+reader: operator
+---
+
 # Getting started
 
 cf2otel needs a Cloudflare API token with read access to the surfaces you enable, an account ID, and an OTLP destination. The Cloudflare token and OTLP credential must be environment variables. Put non-secret settings in a YAML file based on [`config.example.yaml`](https://github.com/rknightion/cf2otel/blob/main/config.example.yaml).
