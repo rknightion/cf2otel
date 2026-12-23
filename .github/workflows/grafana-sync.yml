@@ -10,6 +10,7 @@ on:
       - 'dashboards/cf2otel.json'
       - 'alerts/grafana-managed/**'
       - 'grafana/**'
+      - 'scripts/gcx_verify.py'
       - 'scripts/grafana-verify-rules.py'
       - 'scripts/verify-gitsync.py'
       - '.github/workflows/grafana-sync.yml'
