@@ -18,9 +18,9 @@ import (
 
 func TestEveryEventConstantHasDocumentedDedupeKey(t *testing.T) {
 	events := eventStringConstants(t)
-	document, err := os.ReadFile(filepath.Join("..", "..", "docs", "configuration.md"))
+	document, err := os.ReadFile(filepath.Join("..", "..", "docs", "delivery.md"))
 	if err != nil {
-		t.Fatalf("read configuration documentation: %v", err)
+		t.Fatalf("read delivery documentation: %v", err)
 	}
 	rows := documentedEventRows(t, string(document))
 
@@ -201,7 +201,7 @@ func documentedEventRows(t *testing.T, document string) map[string]struct{} {
 		}
 		return rows
 	}
-	t.Fatal("configuration documentation has no Event constant / Dedupe key table")
+	t.Fatal("delivery documentation has no Event constant / Dedupe key table")
 	return nil
 }
 

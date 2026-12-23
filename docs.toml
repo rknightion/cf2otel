@@ -16,6 +16,7 @@ Configuration = "configuration.md"
 [[site.nav]]
 Reference = [
   { Signals = "signals.md" },
+  { "Delivery Semantics" = "delivery.md" },
   { Telemetry = "telemetry.md" },
   { "Environment Variables" = "env-vars.md" },
 ]

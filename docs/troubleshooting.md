@@ -1,3 +1,8 @@
+---
+kind: guide
+reader: operator
+---
+
 # Troubleshooting
 
 ## No records in Loki
@@ -93,7 +98,7 @@ rolling `24h` sum of AI Gateway-reported `gen_ai.usage.cost` on request logs exc
 To investigate, group the same Loki cost query by `gen_ai_request_model` to find the models
 driving the total.
 
-Logs without a cost are omitted, and [delivery retries](configuration.md#delivery-semantics) can
+Logs without a cost are omitted, and [delivery retries](delivery.md) can
 repeat logs, so the sum is not an exact bill. No matching data is treated as zero, and query errors
 are treated as OK. Check log delivery and Loki query health independently.
 

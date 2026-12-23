@@ -1,3 +1,8 @@
+---
+kind: reference
+reader: operator
+---
+
 # Security and PII
 
 cf2otel's Cloudflare client is read-only by construction: REST `GET` and GraphQL read queries are the allowed network calls. Give its API token only the read permission groups required by the enabled collectors. AI Gateway full request and response bodies require **AI Gateway Read**; metadata-only read access can list logs but cannot fetch bodies.
