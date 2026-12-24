@@ -175,3 +175,29 @@ func TestPlatformMetricSeriesCap(t *testing.T) {
 		t.Fatalf("expected platform cap validation error, got %v", err)
 	}
 }
+
+func TestValidateForDryRun(t *testing.T) {
+	c := Default()
+	c.Cloudflare.AccountID = "test-account"
+	c.Cloudflare.APIToken = "test-token"
+	if err := c.Validate(); err == nil || !strings.Contains(err.Error(), "otlp.endpoint is required") {
+		t.Fatalf("normal Validate() should require otlp.endpoint, got %v", err)
+	}
+	if err := c.ValidateForDryRun(); err != nil {
+		t.Fatalf("ValidateForDryRun() rejected empty otlp.endpoint: %v", err)
+	}
+
+	bad := c
+	bad.Cloudflare.APIToken = ""
+	bad.HTTP.Scope = "invalid"
+	bad.OTLP.GrafanaCloud.InstanceID = "only-id"
+	err := bad.ValidateForDryRun()
+	if err == nil {
+		t.Fatal("ValidateForDryRun() accepted invalid Cloudflare and HTTP settings")
+	}
+	for _, want := range []string{"cloudflare.api_token is required", "http.scope is invalid", "otlp.grafana_cloud.instance_id"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("ValidateForDryRun() error missing %q: %v", want, err)
+		}
+	}
+}
