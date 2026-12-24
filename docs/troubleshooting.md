@@ -130,6 +130,14 @@ The loopback health listener (`health.listen`, default `127.0.0.1:9464`) serves 
 
 `/healthz`, the `-healthcheck` CLI flag and the Helm chart probes stay process-only liveness checks. They continue to return healthy while `/statusz` reports `503`, so a transient Cloudflare or OTLP outage does not restart the container or drop it from Kubernetes readiness.
 
+Query `/statusz` from the listener's network namespace with an HTTP client, using your configured listen address. For the default address:
+
+```sh
+curl -s http://127.0.0.1:9464/statusz
+```
+
+The health listener runs in scheduled mode, not in one-shot or bounded-window runs. Status is held in memory and starts afresh when cf2otel restarts.
+
 `/statusz` returns a bounded JSON document without configuration values, raw error bodies, credentials or source identifiers:
 
 ```json
@@ -178,8 +186,12 @@ The loopback health listener (`health.listen`, default `127.0.0.1:9464`) serves 
 The `reasons` array distinguishes why `/statusz` returned `503`:
 
 - `starting`: one or more registered collectors have not yet completed an initial successful poll, no collectors are registered, or no OTLP signal export has succeeded yet. Top-level `status` is `"starting"` when no failure condition is active.
-- `stale_polls`: one or more registered collectors have exceeded their staleness threshold. Each registered collector uses `3 * interval` derived from its actual registered polling interval (matching the `cf2otel-collector-stale` alert rule, for example 900 seconds for a 5-minute collector or 10800 seconds for an hourly collector). Before a collector's first success, staleness is measured from `started_at`, so a collector that never succeeds transitions from `"starting"` to `"stale"` once its threshold elapses. Disabled collectors are not registered and do not affect `/statusz`.
+- `stale_polls`: one or more registered collectors have exceeded their staleness threshold. Each registered collector uses `3 * interval` derived from its actual registered polling interval (for example 900 seconds for a 5-minute collector or 10800 seconds for an hourly collector). Before a collector's first success, staleness is measured from `started_at`, so a collector that never succeeds transitions from `"starting"` to `"stale"` once its age exceeds the threshold. Disabled collectors are not registered and do not affect `/statusz`.
 - `delivery_failure`: the latest OTLP export failed for one or more signals. Signals (`logs`, `metrics`, `traces` and `operational_traces` once observed) are tracked independently, so a healthy signal cannot mask a failing signal. Signals that have not yet attempted an export report `"idle"` and do not block HTTP `200`. A failing signal returns to `"ok"` once a subsequent export for that signal succeeds.
+
+The `cf2otel-collector-stale` Grafana alert also uses three intervals, but its thresholds are set when the alert is generated. Regenerate the alert with the matching `GRAFANA_*_INTERVAL_SECONDS` settings if you change deployment intervals.
+
+After a successful poll, a failed poll remains fresh until the last success exceeds the threshold. For a stale collector, check its failure count and the application logs for the cause. For a delivery failure, check the named signal and the OTLP destination. An idle signal has not confirmed delivery. `/statusz` does not measure checkpoint backlog, so also check [polling and backlog](#slow-polling-or-a-growing-collection-backlog).
 
 ## Container is unhealthy
 
