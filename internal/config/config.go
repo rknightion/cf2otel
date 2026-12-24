@@ -691,7 +691,18 @@ func (o *OTLPConfig) normalizeDenylists() error {
 	return nil
 }
 
+// Validate checks all configuration fields required for normal operation.
 func (c Config) Validate() error {
+	return c.validate(false)
+}
+
+// ValidateForDryRun validates configuration for a bounded dry run, allowing the
+// unused OTLP endpoint to be omitted while keeping all other checks strict.
+func (c Config) ValidateForDryRun() error {
+	return c.validate(true)
+}
+
+func (c Config) validate(dryRun bool) error {
 	var issues []string
 	if err := c.OTLP.normalizeDenylists(); err != nil {
 		issues = append(issues, err.Error())
@@ -715,7 +726,9 @@ func (c Config) Validate() error {
 	add(c.Cloudflare.EntitlementBackoff > 0, "cloudflare.entitlement_backoff must be positive")
 	add(c.Cloudflare.Timeout > 0, "cloudflare.timeout must be positive")
 	add(c.Cloudflare.MaxResponseBytes > 0, "cloudflare.max_response_bytes must be positive")
-	add(c.OTLP.Endpoint != "", "otlp.endpoint is required")
+	if !dryRun {
+		add(c.OTLP.Endpoint != "", "otlp.endpoint is required")
+	}
 	add(c.OTLP.Protocol == "http" || c.OTLP.Protocol == "grpc", "otlp.protocol must be http or grpc")
 	// Grafana Cloud credentials are optional: a plain OTLP endpoint (such as a
 	// homelab collector) needs none. Setting only one of the pair is a mistake.

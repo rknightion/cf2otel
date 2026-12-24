@@ -71,7 +71,20 @@ func run(args []string) error {
 			slog.Warn(advisory)
 		}
 	}
-	if err := cfg.Validate(); err != nil {
+	if opts.PrintEffectiveConfig {
+		b, err := cfg.RedactedJSON()
+		if err != nil {
+			return err
+		}
+		fmt.Println(string(b))
+		return nil
+	}
+	if opts.DryRun {
+		err = cfg.ValidateForDryRun()
+	} else {
+		err = cfg.Validate()
+	}
+	if err != nil {
 		return err
 	}
 	logHandler, err := telemetry.NewLogHandler(os.Stderr, cfg.Log.Level, cfg.Log.Format)
@@ -82,16 +95,11 @@ func run(args []string) error {
 	if err := validateDatasets(opts.Datasets); err != nil {
 		return err
 	}
+	if err := validateExploreTarget(opts.Explore); err != nil {
+		return err
+	}
 	if opts.Validate {
 		fmt.Println("config valid")
-		return nil
-	}
-	if opts.PrintEffectiveConfig {
-		b, err := cfg.RedactedJSON()
-		if err != nil {
-			return err
-		}
-		fmt.Println(string(b))
 		return nil
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -430,6 +438,26 @@ func archiveCheckpoint(path string) error {
 	}
 	return os.Rename(path, path+".bak-"+time.Now().UTC().Format("20060102T150405Z"))
 }
+
+var exploreTargets = []string{"access", "ai_gateway", "http"}
+
+func unknownExploreError(kind string) error {
+	return fmt.Errorf("unknown explore dataset %q; valid names: %s", kind, strings.Join(exploreTargets, ", "))
+}
+
+func validateExploreTarget(kind string) error {
+	if kind == "" {
+		return nil
+	}
+	target := strings.ToLower(kind)
+	for _, valid := range exploreTargets {
+		if target == valid {
+			return nil
+		}
+	}
+	return unknownExploreError(kind)
+}
+
 func explore(ctx context.Context, api cfapi.Client, cfg *config.Config, kind string) error {
 	var path string
 	if strings.Contains(cfg.Cloudflare.AccountID, "/") {
@@ -449,7 +477,7 @@ func explore(ctx context.Context, api cfapi.Client, cfg *config.Config, kind str
 		fmt.Println("http: zone discovery succeeded")
 		return nil
 	default:
-		return fmt.Errorf("unknown explore dataset %q", kind)
+		return unknownExploreError(kind)
 	}
 	var rows []map[string]any
 	if err := api.Get(ctx, path, nil, &rows); err != nil {

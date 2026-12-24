@@ -65,8 +65,8 @@ checkpoint age; a restart should not be needed to recover.
 
 ## Dry run behavior
 
-Run `-dry-run` with `-once` or with both `-since` and `-before`. Dry run polls Cloudflare but does
-not send OTLP requests. It reads the existing checkpoint to choose the window, then keeps checkpoint
+Run `-dry-run` with `-once` or with both `-since` and `-before`. Dry run polls Cloudflare without
+sending OTLP requests and does not require `otlp.endpoint`. It reads the existing checkpoint to choose the window, then keeps checkpoint
 advances in memory so the state file remains unchanged and a later run can collect the same window.
 It cannot be combined with `-reset-state` or used in daemon mode. `-datasets` also requires a
 one-shot or bounded-window run; an unknown collector name reports the valid names.
