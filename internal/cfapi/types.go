@@ -44,6 +44,11 @@ type GraphQLBatchQuerier interface {
 	QueryBatch(context.Context, []GraphQLBatchSelection) (map[string]json.RawMessage, error)
 }
 
+// DatasetSettingsReader reads Cloudflare GraphQL entitlement and limit metadata.
+type DatasetSettingsReader interface {
+	DatasetSettings(ctx context.Context, scope Scope, scopeID, dataset string) (DatasetSettings, error)
+}
+
 type DatasetSettings struct {
 	Enabled           bool     `json:"enabled"`
 	AvailableFields   []string `json:"availableFields"`

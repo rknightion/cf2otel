@@ -4,12 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"math"
 	"strings"
 	"time"
 
 	"github.com/rknightion/cf2otel/internal/cfapi"
+	"github.com/rknightion/cf2otel/internal/collector"
 	"github.com/rknightion/cf2otel/internal/semconv"
 	"github.com/rknightion/cf2otel/internal/telemetry"
 )
@@ -32,25 +32,9 @@ func (c *groupsCollector) collectDepth(ctx context.Context, request cfapi.GraphQ
 	if c.Name() != "d1.analytics" {
 		return nil, nil
 	}
-	capacity := settings.MaxNumberOfFields - 1
-	if capacity <= 0 {
-		return nil, nil
-	}
-	var fields []depthField
-	for _, f := range analyticsDepthFields() {
-		if hasAvailableField(settings.AvailableFields, f.field) {
-			fields = append(fields, f)
-		}
-	}
 	var points []metricValue
-	for len(fields) > 0 {
-		n := min(capacity, len(fields))
-		chunk := fields[:n]
-		fields = fields[n:]
-		request.WantedFields = []string{"dimensions.datetimeFiveMinutes"}
-		for _, f := range chunk {
-			request.WantedFields = append(request.WantedFields, f.field)
-		}
+	for _, chunk := range cfapi.ChunkBudgetFields(settings, []string{"dimensions.datetimeFiveMinutes"}, analyticsDepthFields(), func(f depthField) string { return f.field }) {
+		request.WantedFields = chunk.Fields
 		rows, err := c.queryDepthRows(ctx, request, settings)
 		if err != nil {
 			return nil, err
@@ -70,7 +54,7 @@ func (c *groupsCollector) collectDepth(ctx context.Context, request cfapi.GraphQ
 				latest = bucket
 			}
 		}
-		for _, f := range chunk {
+		for _, f := range chunk.Items {
 			var total float64
 			found := false
 			for _, row := range rows {
@@ -85,7 +69,7 @@ func (c *groupsCollector) collectDepth(ctx context.Context, request cfapi.GraphQ
 					value, err = cfapi.DepthCount(row, f.field)
 					exists = err == nil
 				} else {
-					value, exists, err = depthNumber(row, f.field)
+					value, exists, err = cfapi.DepthNumber(row, f.field)
 				}
 				if err != nil {
 					return nil, err
@@ -113,31 +97,6 @@ func (c *groupsCollector) collectDepth(ctx context.Context, request cfapi.GraphQ
 	return points, nil
 }
 
-func depthNumber(row map[string]any, field string) (float64, bool, error) {
-	part, key, _ := strings.Cut(field, ".")
-	group, _ := row[part].(map[string]any)
-	raw := group[key]
-	if n, ok := raw.(json.Number); ok {
-		value, err := n.Float64()
-		if err != nil {
-			return 0, false, fmt.Errorf("invalid optional D1 field %s: %w", field, err)
-		}
-		raw = value
-		group = map[string]any{key: value}
-		row = map[string]any{part: group}
-	}
-	if raw == nil {
-		return 0, false, nil
-	}
-	if n, ok := cfapi.PlatformNumericField(row, field); ok {
-		return n, true, nil
-	}
-	if n, ok := raw.(float64); ok && n < 0 && !math.IsInf(n, 0) {
-		return 0, false, nil
-	}
-	return 0, false, fmt.Errorf("invalid optional D1 field %s", field)
-}
-
 func (c *groupsCollector) queryDepthRows(ctx context.Context, request cfapi.GraphQLRequest, settings cfapi.DatasetSettings) ([]map[string]any, error) {
 	duration := time.Duration(settings.MaxDuration) * time.Second / d1BucketDuration * d1BucketDuration
 	if duration < d1BucketDuration || settings.NotOlderThan <= 0 {
@@ -156,11 +115,11 @@ func (c *groupsCollector) queryDepthRows(ctx context.Context, request cfapi.Grap
 			return nil, err
 		}
 		for _, row := range rows {
-			bucket, err := rowBucket(row)
+			bucket, err := collector.AlignedFiveMinuteRowBucket(row)
 			if err != nil {
 				return nil, err
 			}
-			if !bucket.Equal(bucket.Truncate(d1BucketDuration)) || bucket.Before(start) || !bucket.Before(end) || bucket.Add(d1BucketDuration).After(end) {
+			if !collector.InFiveMinuteWindow(bucket, start, end) {
 				return nil, errors.New("D1 depth returned an incomplete or out-of-window bucket")
 			}
 		}

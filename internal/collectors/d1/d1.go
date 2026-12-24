@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"log/slog"
 	"sort"
-	"strings"
 	"time"
 
 	"github.com/rknightion/cf2otel/internal/cfapi"
@@ -19,8 +18,8 @@ import (
 
 const (
 	d1QueryLimit         = 10000
-	d1BucketDuration     = 5 * time.Minute
-	d1MinimumQueryWindow = 5 * time.Minute
+	d1BucketDuration     = collector.FiveMinuteBucket
+	d1MinimumQueryWindow = collector.FiveMinuteBucket
 )
 
 type metricKind uint8
@@ -63,10 +62,6 @@ var datasets = []datasetSpec{
 	},
 }
 
-type settingsReader interface {
-	DatasetSettings(context.Context, cfapi.Scope, string, string) (cfapi.DatasetSettings, error)
-}
-
 type groupsCollector struct {
 	cfg       *config.Config
 	api       cfapi.Client
@@ -92,7 +87,7 @@ func (*groupsCollector) Lag() time.Duration             { return 10 * time.Minut
 
 // LagAt exposes only complete UTC five-minute buckets to the scheduler.
 func (c *groupsCollector) LagAt(now time.Time) time.Duration {
-	return now.Sub(now.UTC().Add(-c.Lag()).Truncate(5 * time.Minute))
+	return collector.FiveMinuteLagAt(now, c.Lag())
 }
 
 func (c *groupsCollector) CollectWindow(ctx context.Context, from, to time.Time, out telemetry.Emitter) (time.Time, error) {
@@ -102,34 +97,17 @@ func (c *groupsCollector) CollectWindow(ctx context.Context, from, to time.Time,
 	if c.cfg == nil || c.api == nil || c.cfg.Cloudflare.AccountID == "" {
 		return from, errors.New("D1 Groups collector requires a configured Cloudflare account and API")
 	}
-	reader, ok := c.api.(settingsReader)
-	if !ok {
-		return from, errors.New("cloudflare client does not expose D1 Groups dataset settings")
-	}
-	settings, err := reader.DatasetSettings(ctx, cfapi.AccountScope, c.cfg.Cloudflare.AccountID, c.spec.dataset)
-	if err != nil {
-		return from, fmt.Errorf("read D1 Groups settings for %s: %w", c.spec.dataset, err)
-	}
-	if !settings.Enabled {
-		return from, fmt.Errorf("D1 Groups dataset %s is disabled", c.spec.dataset)
-	}
-	if settings.MaxNumberOfFields <= 0 {
-		return from, fmt.Errorf("D1 Groups dataset %s has an invalid field limit", c.spec.dataset)
-	}
-	if settings.MaxPageSize <= 0 {
-		return from, fmt.Errorf("D1 Groups dataset %s has an invalid page-size limit", c.spec.dataset)
-	}
-	wanted, err := c.requiredFields(settings)
+	settings, err := cfapi.ReadAccountDatasetSettings(ctx, c.api, c.cfg.Cloudflare.AccountID, c.spec.dataset, false)
 	if err != nil {
 		return from, err
 	}
-	completeFrom := ceilBucket(from)
-	completeTo := floorBucket(to)
-	if completeTo.Before(from) {
-		completeTo = from
+	wanted, err := cfapi.SelectDatasetFields(c.spec.dataset, settings, c.requiredFields(), "dimensions."+resourceDimension)
+	if err != nil {
+		return from, err
 	}
-	if !completeFrom.Before(completeTo) {
-		return from, errors.New("window contains no complete five-minute bucket")
+	completeFrom, completeTo, err := collector.CompleteFiveMinuteWindow(from, to)
+	if err != nil {
+		return from, err
 	}
 	limit := min(d1QueryLimit, settings.MaxPageSize)
 	request := cfapi.GraphQLRequest{
@@ -179,36 +157,13 @@ func (c *groupsCollector) CollectWindow(ctx context.Context, from, to time.Time,
 	return completeTo, nil
 }
 
-func (c *groupsCollector) requiredFields(settings cfapi.DatasetSettings) ([]string, error) {
+func (c *groupsCollector) requiredFields() []string {
 	fields := make([]string, 0, len(c.spec.metrics)+1)
 	for _, metric := range c.spec.metrics {
 		fields = append(fields, metric.field)
 	}
 	fields = append(fields, "dimensions.datetimeFiveMinutes")
-	for _, field := range fields {
-		if !hasAvailableField(settings.AvailableFields, field) {
-			return nil, fmt.Errorf("D1 Groups dataset %s is missing required field %s", c.spec.dataset, field)
-		}
-	}
-	if len(fields) > settings.MaxNumberOfFields {
-		return nil, fmt.Errorf("D1 Groups dataset %s requires %d fields, limit %d", c.spec.dataset, len(fields), settings.MaxNumberOfFields)
-	}
-	if len(fields) < settings.MaxNumberOfFields && hasAvailableField(settings.AvailableFields, "dimensions."+resourceDimension) {
-		fields = append(fields, "dimensions."+resourceDimension)
-	}
-	return fields, nil
-}
-
-func hasAvailableField(available []string, wanted string) bool {
-	for _, field := range available {
-		if strings.EqualFold(field, wanted) {
-			return true
-		}
-		if prefix, suffix, ok := strings.Cut(wanted, "."); ok && strings.EqualFold(field, prefix+"_"+suffix) {
-			return true
-		}
-	}
-	return false
+	return fields
 }
 
 func (c *groupsCollector) queryRows(ctx context.Context, request cfapi.GraphQLRequest) ([]map[string]any, error) {
@@ -260,7 +215,7 @@ func (c *groupsCollector) aggregate(rows []map[string]any, from, to time.Time) (
 		if err != nil {
 			return nil, fmt.Errorf("D1 Groups dataset %s returned an invalid five-minute bucket", c.spec.dataset)
 		}
-		if bucket.Before(from) || !bucket.Before(to) || bucket.Add(d1BucketDuration).After(to) {
+		if !collector.InFiveMinuteWindow(bucket, from, to) {
 			continue
 		}
 		rowValues := make(map[string]float64, len(c.spec.metrics))
@@ -303,35 +258,7 @@ func (c *groupsCollector) aggregate(rows []map[string]any, from, to time.Time) (
 }
 
 func rowBucket(row map[string]any) (time.Time, error) {
-	dimensions, ok := row["dimensions"].(map[string]any)
-	if !ok {
-		return time.Time{}, errors.New("missing dimensions")
-	}
-	value, ok := dimensions["datetimeFiveMinutes"]
-	if !ok {
-		return time.Time{}, errors.New("missing datetimeFiveMinutes")
-	}
-	switch value := value.(type) {
-	case time.Time:
-		return value.UTC(), nil
-	case string:
-		parsed, err := time.Parse(time.RFC3339Nano, value)
-		return parsed.UTC(), err
-	default:
-		return time.Time{}, errors.New("invalid datetimeFiveMinutes type")
-	}
-}
-
-func floorBucket(value time.Time) time.Time {
-	return value.UTC().Truncate(d1BucketDuration)
-}
-
-func ceilBucket(value time.Time) time.Time {
-	floor := floorBucket(value)
-	if floor.Equal(value.UTC()) {
-		return floor
-	}
-	return floor.Add(d1BucketDuration)
+	return collector.FiveMinuteRowBucket(row)
 }
 
 // Account/statistic series never carry database identifiers.

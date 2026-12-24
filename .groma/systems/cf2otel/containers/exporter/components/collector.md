@@ -16,6 +16,8 @@ groma:
       file: internal/collector/splitter.go
     - scanner: go
       file: internal/collector/zones.go
+    - scanner: go
+      file: internal/collector/five_minute.go
   technology: Go
 description: Collector registration, scheduling, windows and checkpoints
 ---

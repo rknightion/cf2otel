@@ -4,13 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"math"
 	"strings"
 	"time"
 	"unicode/utf8"
 
 	"github.com/rknightion/cf2otel/internal/cfapi"
+	"github.com/rknightion/cf2otel/internal/collector"
 	"github.com/rknightion/cf2otel/internal/semconv"
 	"github.com/rknightion/cf2otel/internal/telemetry"
 )
@@ -33,29 +33,13 @@ func invocationDepthFields() []depthField {
 // Separate bounded field chunks have identical grouping but are not numerically
 // combined: every quantile remains the source's latest complete bucket value.
 func (c *datasetCollector) collectDepth(ctx context.Context, request cfapi.GraphQLRequest, settings cfapi.DatasetSettings, from, to time.Time) ([]metricPoint, error) {
-	if c.Name() != "durableobjects.invocations" || !availableField(settings.AvailableFields, "dimensions.scriptName") {
+	if c.Name() != "durableobjects.invocations" {
 		return nil, nil
 	}
 	dims := []string{durableObjectsTimeField, "dimensions.scriptName"}
-	capacity := settings.MaxNumberOfFields - len(dims)
-	if capacity <= 0 {
-		return nil, nil
-	}
-	var fields []depthField
-	for _, f := range invocationDepthFields() {
-		if availableField(settings.AvailableFields, f.field) {
-			fields = append(fields, f)
-		}
-	}
 	var points []metricPoint
-	for len(fields) > 0 {
-		n := min(capacity, len(fields))
-		chunk := fields[:n]
-		fields = fields[n:]
-		request.WantedFields = append([]string(nil), dims...)
-		for _, f := range chunk {
-			request.WantedFields = append(request.WantedFields, f.field)
-		}
+	for _, chunk := range cfapi.ChunkBudgetFields(settings, dims, invocationDepthFields(), func(f depthField) string { return f.field }) {
+		request.WantedFields = chunk.Fields
 		rows, err := c.queryDepthRows(ctx, request, settings, from, to)
 		if err != nil {
 			return nil, err
@@ -63,7 +47,7 @@ func (c *datasetCollector) collectDepth(ctx context.Context, request cfapi.Graph
 		latest := map[string]time.Time{}
 		seen := map[string]bool{}
 		for _, row := range rows {
-			for _, f := range chunk {
+			for _, f := range chunk.Items {
 				if f.statistic == "" {
 					if _, err := cfapi.DepthCount(row, f.field); err != nil {
 						return nil, err
@@ -100,7 +84,7 @@ func (c *datasetCollector) collectDepth(ctx context.Context, request cfapi.Graph
 			if _, ok := latest[script]; !ok {
 				continue
 			}
-			for _, f := range chunk {
+			for _, f := range chunk.Items {
 				var value float64
 				var exists bool
 				var err error
@@ -108,7 +92,7 @@ func (c *datasetCollector) collectDepth(ctx context.Context, request cfapi.Graph
 					value, err = cfapi.DepthCount(row, f.field)
 					exists = err == nil
 				} else {
-					value, exists, err = depthNumber(row, f.field)
+					value, exists, err = cfapi.DepthNumber(row, f.field)
 				}
 				if err != nil {
 					return nil, err
@@ -138,29 +122,6 @@ func (c *datasetCollector) collectDepth(ctx context.Context, request cfapi.Graph
 	return points, nil
 }
 
-func depthNumber(row map[string]any, field string) (float64, bool, error) {
-	part, key, _ := strings.Cut(field, ".")
-	group, _ := row[part].(map[string]any)
-	raw := group[key]
-	if n, ok := raw.(json.Number); ok {
-		value, err := n.Float64()
-		if err != nil {
-			return 0, false, fmt.Errorf("invalid optional Durable Objects field %s: %w", field, err)
-		}
-		raw = value
-	}
-	if raw == nil {
-		return 0, false, nil
-	}
-	if n, ok := cfapi.PlatformNumber(raw); ok {
-		return n, true, nil
-	}
-	if n, ok := raw.(float64); ok && n < 0 && !math.IsInf(n, 0) {
-		return 0, false, nil
-	}
-	return 0, false, fmt.Errorf("invalid optional Durable Objects field %s", field)
-}
-
 func (c *datasetCollector) queryDepthRows(ctx context.Context, request cfapi.GraphQLRequest, settings cfapi.DatasetSettings, from, to time.Time) ([]map[string]any, error) {
 	duration := time.Duration(settings.MaxDuration) * time.Second / durableObjectsBucket * durableObjectsBucket
 	if duration < durableObjectsBucket {
@@ -181,7 +142,7 @@ func (c *datasetCollector) queryDepthRows(ctx context.Context, request cfapi.Gra
 			if err != nil {
 				return nil, err
 			}
-			if bucket.Before(start) || !bucket.Before(end) || bucket.Add(durableObjectsBucket).After(end) {
+			if !collector.InFiveMinuteWindow(bucket, start, end) {
 				return nil, errors.New("durable objects depth returned an incomplete or out-of-window bucket")
 			}
 		}

@@ -30,6 +30,8 @@ groma:
       symbol: IntegralCount
     - scanner: go
       file: internal/cfapi/platform_number.go
+    - scanner: go
+      file: internal/cfapi/platform_settings.go
   technology: Go, HTTPS, GraphQL
 description: The only package that talks to Cloudflare, read-only by construction
 ---

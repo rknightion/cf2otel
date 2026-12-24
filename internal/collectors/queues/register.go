@@ -22,8 +22,8 @@ import (
 
 const (
 	queueQueryLimit         = 10000
-	queueBucketDuration     = 5 * time.Minute
-	queueMinimumQueryWindow = 5 * time.Minute
+	queueBucketDuration     = collector.FiveMinuteBucket
+	queueMinimumQueryWindow = collector.FiveMinuteBucket
 	queueDefaultSeriesLimit = 500
 	queueTimestampField     = "dimensions.datetimeFiveMinutes"
 	queueIDField            = "dimensions.queueId"
@@ -95,10 +95,6 @@ var datasets = []datasetSpec{
 	},
 }
 
-type settingsReader interface {
-	DatasetSettings(context.Context, cfapi.Scope, string, string) (cfapi.DatasetSettings, error)
-}
-
 type groupsCollector struct {
 	cfg       *config.Config
 	api       cfapi.Client
@@ -145,7 +141,7 @@ func (*groupsCollector) Lag() time.Duration             { return 10 * time.Minut
 
 // LagAt exposes only complete UTC five-minute buckets to the scheduler.
 func (c *groupsCollector) LagAt(now time.Time) time.Duration {
-	return now.Sub(now.UTC().Add(-c.Lag()).Truncate(5 * time.Minute))
+	return collector.FiveMinuteLagAt(now, c.Lag())
 }
 
 func (c *groupsCollector) CollectWindow(ctx context.Context, from, to time.Time, out telemetry.Emitter) (time.Time, error) {
@@ -158,23 +154,18 @@ func (c *groupsCollector) CollectWindow(ctx context.Context, from, to time.Time,
 	if out == nil {
 		return from, errors.New("queue Groups collector requires a telemetry emitter")
 	}
-	reader, ok := c.api.(settingsReader)
-	if !ok {
-		return from, errors.New("cloudflare client does not expose Queue Groups dataset settings")
-	}
-	settings, err := reader.DatasetSettings(ctx, cfapi.AccountScope, c.cfg.Cloudflare.AccountID, c.spec.dataset)
+	settings, err := cfapi.ReadAccountDatasetSettings(ctx, c.api, c.cfg.Cloudflare.AccountID, c.spec.dataset, true)
 	if err != nil {
-		return from, fmt.Errorf("read Queue Groups settings for %s: %w", c.spec.dataset, err)
+		return from, err
 	}
 	plan, err := buildQueryPlan(c.spec, settings)
 	if err != nil {
 		return from, err
 	}
 
-	completeFrom := ceilBucket(from.UTC())
-	completeTo := floorBucket(to.UTC())
-	if !completeFrom.Before(completeTo) {
-		return from, errors.New("window contains no complete five-minute bucket")
+	completeFrom, completeTo, err := collector.CompleteFiveMinuteWindow(from, to)
+	if err != nil {
+		return from, err
 	}
 	request := cfapi.GraphQLRequest{
 		Scope:        cfapi.AccountScope,
@@ -228,54 +219,21 @@ func (c *groupsCollector) CollectWindow(ctx context.Context, from, to time.Time,
 }
 
 func buildQueryPlan(spec datasetSpec, settings cfapi.DatasetSettings) (queryPlan, error) {
-	if !settings.Enabled {
-		return queryPlan{}, fmt.Errorf("queue Groups dataset %s is disabled", spec.dataset)
-	}
-	if settings.MaxNumberOfFields <= 0 {
-		return queryPlan{}, fmt.Errorf("queue Groups dataset %s has an invalid field limit", spec.dataset)
-	}
-	if settings.MaxPageSize <= 0 {
-		return queryPlan{}, fmt.Errorf("queue Groups dataset %s has no page-size limit", spec.dataset)
-	}
-	if settings.MaxDuration <= 0 || settings.NotOlderThan <= 0 {
-		return queryPlan{}, fmt.Errorf("queue Groups dataset %s has no duration or retention limit", spec.dataset)
-	}
-
-	fields := make([]string, 0, len(spec.metrics)+2)
+	required := make([]string, 0, len(spec.metrics)+2)
 	for _, metric := range spec.metrics {
-		if !availableField(settings.AvailableFields, metric.field) {
-			return queryPlan{}, fmt.Errorf("queue Groups dataset %s is missing required field %s", spec.dataset, metric.field)
-		}
-		fields = append(fields, metric.field)
+		required = append(required, metric.field)
 	}
-	if !availableField(settings.AvailableFields, queueTimestampField) {
-		return queryPlan{}, fmt.Errorf("queue Groups dataset %s is missing required field %s", spec.dataset, queueTimestampField)
-	}
-	fields = append(fields, queueTimestampField)
+	required = append(required, queueTimestampField)
+	optional := queueIDField
 	if spec.queueIDMax {
-		if !availableField(settings.AvailableFields, queueIDField) {
-			return queryPlan{}, fmt.Errorf("queue Groups dataset %s is missing required field %s", spec.dataset, queueIDField)
-		}
-		fields = append(fields, queueIDField)
-	} else if len(fields) < settings.MaxNumberOfFields && availableField(settings.AvailableFields, queueIDField) {
-		fields = append(fields, queueIDField)
+		required = append(required, queueIDField)
+		optional = ""
 	}
-	if len(fields) > settings.MaxNumberOfFields {
-		return queryPlan{}, fmt.Errorf("queue Groups dataset %s field limit %d is below its %d required fields", spec.dataset, settings.MaxNumberOfFields, len(fields))
+	fields, err := cfapi.SelectDatasetFields(spec.dataset, settings, required, optional)
+	if err != nil {
+		return queryPlan{}, err
 	}
 	return queryPlan{fields: fields, limit: min(queueQueryLimit, settings.MaxPageSize)}, nil
-}
-
-func availableField(available []string, wanted string) bool {
-	wanted = strings.ToLower(strings.TrimSpace(wanted))
-	flattened := strings.ReplaceAll(wanted, ".", "_")
-	for _, field := range available {
-		field = strings.ToLower(strings.TrimSpace(field))
-		if field == wanted || field == flattened {
-			return true
-		}
-	}
-	return false
 }
 
 func (c *groupsCollector) queryRows(ctx context.Context, request cfapi.GraphQLRequest) ([]map[string]any, error) {
@@ -305,7 +263,7 @@ func (c *groupsCollector) queryRowsMode(ctx context.Context, request cfapi.Graph
 			if parseErr != nil {
 				return nil, false, parseErr
 			}
-			if bucket.Before(leaf.From) || !bucket.Before(leaf.To) || bucket.Add(queueBucketDuration).After(leaf.To) {
+			if !collector.InFiveMinuteWindow(bucket, leaf.From, leaf.To) {
 				return nil, false, fmt.Errorf("queue Groups dataset %s returned a bucket outside its half-open query window", c.spec.dataset)
 			}
 		}
@@ -337,7 +295,7 @@ func (c *groupsCollector) aggregate(rows []map[string]any, from, to time.Time) (
 		if err != nil {
 			return nil, fmt.Errorf("queue Groups dataset %s returned an invalid five-minute bucket", c.spec.dataset)
 		}
-		if bucket.Before(from) || !bucket.Before(to) || bucket.Add(queueBucketDuration).After(to) {
+		if !collector.InFiveMinuteWindow(bucket, from, to) {
 			return nil, fmt.Errorf("queue Groups dataset %s returned an incomplete or out-of-window bucket", c.spec.dataset)
 		}
 		values := make(map[string]float64, len(c.spec.metrics))
@@ -414,27 +372,7 @@ func (c *groupsCollector) aggregate(rows []map[string]any, from, to time.Time) (
 }
 
 func rowBucket(row map[string]any) (time.Time, error) {
-	raw, ok := fieldValue(row, queueTimestampField)
-	if !ok {
-		return time.Time{}, errors.New("missing datetimeFiveMinutes")
-	}
-	var bucket time.Time
-	switch value := raw.(type) {
-	case time.Time:
-		bucket = value.UTC()
-	case string:
-		parsed, err := time.Parse(time.RFC3339Nano, value)
-		if err != nil {
-			return time.Time{}, err
-		}
-		bucket = parsed.UTC()
-	default:
-		return time.Time{}, errors.New("invalid datetimeFiveMinutes type")
-	}
-	if !bucket.Equal(bucket.Truncate(queueBucketDuration)) {
-		return time.Time{}, errors.New("datetimeFiveMinutes is not aligned to a five-minute bucket")
-	}
-	return bucket, nil
+	return collector.AlignedFiveMinuteRowBucket(row)
 }
 
 func fieldValue(row map[string]any, field string) (any, bool) {
@@ -486,19 +424,6 @@ func capSeries(collectorName string, values []metricValue, limit int) []metricVa
 		slog.Warn("platform metric series dropped", "collector", collectorName, "dropped", dropped)
 	}
 	return values
-}
-
-func floorBucket(value time.Time) time.Time {
-	return value.UTC().Truncate(queueBucketDuration)
-}
-
-func ceilBucket(value time.Time) time.Time {
-	value = value.UTC()
-	floor := floorBucket(value)
-	if floor.Equal(value) {
-		return floor
-	}
-	return floor.Add(queueBucketDuration)
 }
 
 var _ collector.WindowCollector = (*groupsCollector)(nil)

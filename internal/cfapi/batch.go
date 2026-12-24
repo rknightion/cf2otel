@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"math/big"
 	"strings"
 	"time"
@@ -177,4 +178,35 @@ func DepthCount(row map[string]any, field string) (float64, error) {
 		return 0, fmt.Errorf("invalid unsigned integral count %s", field)
 	}
 	return n.Float64()
+}
+
+// DepthNumber reads an optional finite nonnegative statistic from a platform
+// depth row. Missing/null values and finite negative sentinel values return
+// (0, false, nil); malformed or non-finite values fail.
+func DepthNumber(row map[string]any, field string) (float64, bool, error) {
+	part, key, ok := strings.Cut(field, ".")
+	var raw any
+	if !ok {
+		raw = row[field]
+	} else {
+		group, _ := row[part].(map[string]any)
+		raw = group[key]
+	}
+	if n, ok := raw.(json.Number); ok {
+		value, err := n.Float64()
+		if err != nil {
+			return 0, false, fmt.Errorf("invalid optional depth field %s: %w", field, err)
+		}
+		raw = value
+	}
+	if raw == nil {
+		return 0, false, nil
+	}
+	if n, ok := PlatformNumber(raw); ok {
+		return n, true, nil
+	}
+	if n, ok := raw.(float64); ok && n < 0 && !math.IsInf(n, 0) {
+		return 0, false, nil
+	}
+	return 0, false, fmt.Errorf("invalid optional depth field %s", field)
 }
