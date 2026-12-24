@@ -89,6 +89,23 @@ jobs:
           just-version: "1.60.0"
       - uses: rknightion/.github/.github/actions/setup-uv@296391240ac63a6a9b2d9a1682ff0fe0d96e04f6 # v1.65.0
       - run: uv sync --locked </dev/null
+      # promtool evaluates the Grafana dashboard and alert rule PromQL fixtures. The tarball is
+      # pinned by version and sha256 (from the release's sha256sums.txt); keep both in step.
+      - name: Install promtool
+        env:
+          PROMETHEUS_VERSION: "3.7.3"
+          PROMETHEUS_SHA256: fc9e5da126817438cf2820d9a7206c75e3122802ba8d20add3a6219a59ca6913
+        run: |
+          set -euo pipefail
+          archive="prometheus-${PROMETHEUS_VERSION}.linux-amd64.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 \
+            --output "${RUNNER_TEMP}/${archive}" \
+            "https://github.com/prometheus/prometheus/releases/download/v${PROMETHEUS_VERSION}/${archive}"
+          echo "${PROMETHEUS_SHA256}  ${RUNNER_TEMP}/${archive}" | sha256sum --check --strict -
+          mkdir -p "${RUNNER_TEMP}/promtool"
+          tar -xzf "${RUNNER_TEMP}/${archive}" -C "${RUNNER_TEMP}/promtool" --strip-components=1 "prometheus-${PROMETHEUS_VERSION}.linux-amd64/promtool"
+          rm -f "${RUNNER_TEMP}/${archive}"
+          echo "${RUNNER_TEMP}/promtool" >> "$GITHUB_PATH"
       - run: just python-check </dev/null
 
   groma-check:
