@@ -945,7 +945,8 @@ region, health pair, RTT. Degradation is per group:
 - A missing group omits only its signal. With no optional field advertised the
   existing request counts are unchanged.
 - `region` is selected only when a regional value group (health pair or RTT)
-  also fits, since alone it would split rows for no signal.
+  also fits, since alone it would split rows for no signal. Enabling origin names
+  alone does not cause `region` to be selected.
 - Without `region` for a zone, that zone's series carry the pool name only, so one gauge
   can mix series with and without `cloudflare.loadbalancers.region` when zones differ in
   what they advertise. Filter on the attribute's presence where that matters.
