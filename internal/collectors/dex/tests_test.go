@@ -491,8 +491,8 @@ func TestDEXConcurrentFetchBoundedOverlapAndDeterminism(t *testing.T) {
 				}
 				defer inFlight.Add(-1)
 
-				order := arrived.Add(1)
-				if order == 1 {
+				switch arrived.Add(1) {
+				case 1:
 					select {
 					case <-twoInFlight:
 					case <-ctx.Done():
@@ -504,7 +504,7 @@ func TestDEXConcurrentFetchBoundedOverlapAndDeterminism(t *testing.T) {
 					case <-ctx.Done():
 						return ctx.Err()
 					}
-				} else if order == 2 {
+				case 2:
 					close(twoInFlight)
 					defer close(secondDone)
 				}
