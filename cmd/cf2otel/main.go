@@ -147,8 +147,10 @@ func run(args []string) error {
 		emitter = telemetry.FilterEmitter(emitter, cfg.OTLP.MetricDenylist, cfg.OTLP.AttributeDenylist)
 	}
 	stats := selfobs.New(emitter, version, commit)
+	status := health.NewStatus()
 	if providers != nil {
 		providers.SetExportObserver(func(ctx context.Context, signal string, exportErr error) {
+			status.RecordExport(signal, exportErr, time.Now())
 			if err := stats.Export(ctx, signal, exportErr); err != nil {
 				slog.Error("self-observability export outcome emission failed")
 			}
@@ -211,6 +213,7 @@ func run(args []string) error {
 		if entry.Interval < cli.MinimumInterval {
 			return fmt.Errorf("collector %s interval %s is below minimum %s", entry.Collector.Name(), entry.Interval, cli.MinimumInterval)
 		}
+		status.RegisterCollector(entry.Collector.Name(), entry.Interval)
 	}
 	scheduler := collector.NewScheduler(registry, emitter, checkpoints)
 	if providers != nil {
@@ -218,6 +221,7 @@ func run(args []string) error {
 		scheduler.OnRun = providers.ObservePoll
 	}
 	scheduler.OnPoll = func(ctx context.Context, name string, duration time.Duration, err error, at time.Time) {
+		status.RecordPoll(name, err, at)
 		if e := stats.Poll(ctx, name, duration, err, at); e != nil {
 			slog.Error("self-observability emission failed", "error", e)
 		}
@@ -247,7 +251,7 @@ func run(args []string) error {
 		}()
 	}
 	go func() {
-		if e := health.Serve(ctx, cfg); e != nil {
+		if e := health.Serve(ctx, cfg, status); e != nil {
 			slog.Error("health server failed", "error", e)
 			stop()
 		}

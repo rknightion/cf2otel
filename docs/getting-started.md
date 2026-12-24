@@ -69,7 +69,7 @@ gh attestation verify "cf2otel_<version>_linux_amd64.tar.gz" \
 
 ## Check output
 
-The state directory holds checkpoints. Keep it on persistent storage across restarts. The loopback health endpoint defaults to `127.0.0.1:9464`; the image's healthcheck uses the local CLI probe. In Loki, OTLP log attributes are structured metadata. A query starts with the service label, for example:
+The state directory holds checkpoints. Keep it on persistent storage across restarts. The loopback health endpoint defaults to `127.0.0.1:9464`: `/healthz` reports process liveness for the image's `-healthcheck` CLI probe, and `/statusz` reports poll freshness and per-signal OTLP delivery status (see [health and pipeline status endpoints](troubleshooting.md#health-and-pipeline-status-endpoints)). In Loki, OTLP log attributes are structured metadata. A query starts with the service label, for example:
 
 ```logql
 {service_name="cf2otel"} | event_name="cloudflare.access.login"
