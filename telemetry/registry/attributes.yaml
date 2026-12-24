@@ -80,6 +80,18 @@ groups:
               value: "spans"
               brief: "Committed spans."
               stability: development
+            - id: operational_traces
+              value: "operational_traces"
+              brief: "Operational traces export pipeline."
+              stability: development
+            - id: unknown
+              value: "unknown"
+              brief: "Commit failure with no recorded signal."
+              stability: development
+            - id: logs_traces
+              value: "logs,traces"
+              brief: "Combined logs and traces commit failure."
+              stability: development
         stability: development
         brief: "Telemetry attribute `cf2otel.export.signal`."
       - id: cf2otel.identity.outcome
@@ -107,13 +119,17 @@ groups:
       - id: cf2otel.poll.outcome
         type:
           members:
-            - id: ok
-              value: "ok"
+            - id: success
+              value: "success"
               brief: "Poll completed successfully."
               stability: development
             - id: error
               value: "error"
               brief: "Poll failed."
+              stability: development
+            - id: canceled
+              value: "canceled"
+              brief: "Poll was canceled."
               stability: development
         stability: development
         brief: "Telemetry attribute `cf2otel.poll.outcome`."

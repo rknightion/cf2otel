@@ -5,7 +5,7 @@ reader: user
 
 # Signals
 
-All signals carry `service.name=cf2otel`. Cloudflare-specific names begin `cloudflare.*`; GenAI names follow `gen_ai.*`; the poller's own measurements begin `cf2otel.*`, apart from the [names every exporter shares](#names-shared-with-other-exporters), which begin `io.m7kni.exporter.*`. The [generated telemetry reference](telemetry.md) lists the registry schema. Its `cf2otel.poll.outcome` and `cf2otel.export.signal` values differ from the emitted values; see [completed poll diagnostics](#completed-poll-diagnostics) for those values.
+All signals carry `service.name=cf2otel`. Cloudflare-specific names begin `cloudflare.*`; GenAI names follow `gen_ai.*`; the poller's own measurements begin `cf2otel.*`, apart from the [names every exporter shares](#names-shared-with-other-exporters), which begin `io.m7kni.exporter.*`. The [generated telemetry reference](telemetry.md) lists the registry schema.
 
 ## Names shared with other exporters
 

@@ -581,6 +581,9 @@ Telemetry attribute `cf2otel.export.signal`.
 | `traces` | Traces export pipeline. |
 | `windows` | Committed collector windows. |
 | `spans` | Committed spans. |
+| `operational_traces` | Operational traces export pipeline. |
+| `unknown` | Commit failure with no recorded signal. |
+| `logs,traces` | Combined logs and traces commit failure. |
 
 ### `cf2otel.identity.outcome`
 
@@ -603,8 +606,9 @@ Telemetry attribute `cf2otel.poll.outcome`.
 
 | Value | Meaning |
 | --- | --- |
-| `ok` | Poll completed successfully. |
+| `success` | Poll completed successfully. |
 | `error` | Poll failed. |
+| `canceled` | Poll was canceled. |
 
 ### `cf2otel.poll.phase`
 
