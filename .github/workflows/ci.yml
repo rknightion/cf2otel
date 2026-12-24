@@ -24,7 +24,7 @@ jobs:
   changes:
     permissions:
       contents: read
-    uses: rknightion/.github/.github/workflows/changes.yml@48053f28285f785efb61965a7dbb265e4cc76e90 # v1.64.4
+    uses: rknightion/.github/.github/workflows/changes.yml@296391240ac63a6a9b2d9a1682ff0fe0d96e04f6 # v1.65.0
     with:
       version-files: |
         charts/cf2otel/Chart.yaml:$.version
@@ -59,7 +59,7 @@ jobs:
           persist-credentials: false
       # This job owns the race build cache and is the only one that saves it, at
       # most once a day on main. The other Go jobs restore it and save nothing.
-      - uses: rknightion/.github/.github/actions/setup-go@48053f28285f785efb61965a7dbb265e4cc76e90 # v1.64.4
+      - uses: rknightion/.github/.github/actions/setup-go@296391240ac63a6a9b2d9a1682ff0fe0d96e04f6 # v1.65.0
         with:
           scope: test
           save: 'true'
@@ -67,7 +67,7 @@ jobs:
         with:
           just-version: "1.60.0"
       # Go dashboard tests render a fixture with the locked Python helpers.
-      - uses: rknightion/.github/.github/actions/setup-uv@48053f28285f785efb61965a7dbb265e4cc76e90 # v1.64.4
+      - uses: rknightion/.github/.github/actions/setup-uv@296391240ac63a6a9b2d9a1682ff0fe0d96e04f6 # v1.65.0
       - run: uv sync --locked </dev/null
       # The Go slice of `just check`. Other jobs cover Python, golangci-lint (including govet)
       # and govulncheck. `go test -race ./...` compiles every package.
@@ -87,7 +87,7 @@ jobs:
       - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
         with:
           just-version: "1.60.0"
-      - uses: rknightion/.github/.github/actions/setup-uv@48053f28285f785efb61965a7dbb265e4cc76e90 # v1.64.4
+      - uses: rknightion/.github/.github/actions/setup-uv@296391240ac63a6a9b2d9a1682ff0fe0d96e04f6 # v1.65.0
       - run: uv sync --locked </dev/null
       - run: just python-check </dev/null
 
@@ -102,7 +102,7 @@ jobs:
         with:
           persist-credentials: false
       # The Go scanner loads packages through the Go toolchain.
-      - uses: rknightion/.github/.github/actions/setup-go@48053f28285f785efb61965a7dbb265e4cc76e90 # v1.64.4
+      - uses: rknightion/.github/.github/actions/setup-go@296391240ac63a6a9b2d9a1682ff0fe0d96e04f6 # v1.65.0
         with:
           scope: test
       - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
@@ -120,8 +120,8 @@ jobs:
           persist-credentials: false
       # This job also runs on documentation-only pull requests, which the check needs.
       - name: Check the docs
-        uses: rknightion/.github/.github/actions/docs-check@48053f28285f785efb61965a7dbb265e4cc76e90 # v1.64.4
-      - uses: rknightion/.github/.github/actions/setup-go@48053f28285f785efb61965a7dbb265e4cc76e90 # v1.64.4
+        uses: rknightion/.github/.github/actions/docs-check@296391240ac63a6a9b2d9a1682ff0fe0d96e04f6 # v1.65.0
+      - uses: rknightion/.github/.github/actions/setup-go@296391240ac63a6a9b2d9a1682ff0fe0d96e04f6 # v1.65.0
         with:
           scope: test
       - uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
@@ -137,7 +137,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: rknightion/.github/.github/actions/setup-go@48053f28285f785efb61965a7dbb265e4cc76e90 # v1.64.4
+      - uses: rknightion/.github/.github/actions/setup-go@296391240ac63a6a9b2d9a1682ff0fe0d96e04f6 # v1.65.0
         with:
           scope: test
       - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
@@ -173,7 +173,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: rknightion/.github/.github/actions/setup-go@48053f28285f785efb61965a7dbb265e4cc76e90 # v1.64.4
+      - uses: rknightion/.github/.github/actions/setup-go@296391240ac63a6a9b2d9a1682ff0fe0d96e04f6 # v1.65.0
         with:
           scope: test
       # Pull requests build one target (linux/amd64) to prove the tree compiles and the config is
@@ -230,7 +230,7 @@ jobs:
     if: github.event_name == 'pull_request'
     permissions:
       contents: read
-    uses: rknightion/.github/.github/workflows/privacy-sweep.yml@48053f28285f785efb61965a7dbb265e4cc76e90 # v1.64.4
+    uses: rknightion/.github/.github/workflows/privacy-sweep.yml@296391240ac63a6a9b2d9a1682ff0fe0d96e04f6 # v1.65.0
 
   # The Backlog.md board is retired: issues are the queue. A pull request may delete files under
   # backlog/ or move them out, never add or change one there. Reads the file list from the API, so
@@ -330,7 +330,7 @@ jobs:
       contents: read
       security-events: write
       actions: read
-    uses: rknightion/.github/.github/workflows/zizmor.yml@48053f28285f785efb61965a7dbb265e4cc76e90 # v1.64.4
+    uses: rknightion/.github/.github/workflows/zizmor.yml@296391240ac63a6a9b2d9a1682ff0fe0d96e04f6 # v1.65.0
     with:
       enforce: true
 
