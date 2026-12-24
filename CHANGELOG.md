@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.24.0](https://github.com/rknightion/cf2otel/compare/v0.23.3...v0.24.0) (2026-12-24)
+
+
+### Features
+
+* **config:** accept http/protobuf as alias for http in otlp.protocol ([#612](https://github.com/rknightion/cf2otel/issues/612)) ([77ef144](https://github.com/rknightion/cf2otel/commit/77ef144fac49e7b1277b5ce6180c2d8276871eba))
+* **health:** add loopback pipeline status endpoint ([#614](https://github.com/rknightion/cf2otel/issues/614)) ([834708b](https://github.com/rknightion/cf2otel/commit/834708be61460dd5c2be14ec4371bb99a20cbe4e))
+
+
+### Bug Fixes
+
+* **cli:** unblock print-effective-config, dry-run without OTLP, and explore errors ([#605](https://github.com/rknightion/cf2otel/issues/605)) ([83811c6](https://github.com/rknightion/cf2otel/commit/83811c62e5523747f6be868a78777fd0e430b17f))
+* **collector:** separate scheduler runtime state lock from global commit lock ([#610](https://github.com/rknightion/cf2otel/issues/610)) ([5988244](https://github.com/rknightion/cf2otel/commit/59882448e04bbc94a479cbdfcd7f8fc9ae658fa2))
+* **identity:** bound minute-bucket scan to match window in Lookup ([#609](https://github.com/rknightion/cf2otel/issues/609)) ([dd63263](https://github.com/rknightion/cf2otel/commit/dd63263a59e4b3082089e218662b6c20e0cdbec3))
+* **loadbalancers:** gate region selection on regional value groups ([#603](https://github.com/rknightion/cf2otel/issues/603)) ([013de6d](https://github.com/rknightion/cf2otel/commit/013de6dd809c321c7b3dc68025182706793548e1))
+
+
+### Performance
+
+* **dex:** fetch test results concurrently with bounded workers ([#608](https://github.com/rknightion/cf2otel/issues/608)) ([c5474a0](https://github.com/rknightion/cf2otel/commit/c5474a065890d08a20f788567f74889646016726))
+
+
+### Refactoring
+
+* **collectors:** share platform GraphQL bucket and depth helpers ([#611](https://github.com/rknightion/cf2otel/issues/611)) ([4d9d727](https://github.com/rknightion/cf2otel/commit/4d9d727fe06d67b260f84899c9aa7d6f5c429b08))
+* remove unused AppCatalog methods and WriteRedacted ([#602](https://github.com/rknightion/cf2otel/issues/602)) ([d192a4b](https://github.com/rknightion/cf2otel/commit/d192a4b502c8cb0c36fb9ebab40ef156f0e82a0c))
+
 ## [0.23.3](https://github.com/rknightion/cf2otel/compare/v0.23.2...v0.23.3) (2026-12-24)
 
 
