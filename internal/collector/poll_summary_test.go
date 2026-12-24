@@ -62,45 +62,58 @@ func TestPollSummaryCountsOnlyCheckpointedDelivery(t *testing.T) {
 	}
 }
 
-func TestPollPhasesIncludeEarlyLockWaitAndPanic(t *testing.T) {
-	store, err := NewFileStore(filepath.Join(t.TempDir(), "state.json"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	// A stored cursor skips the first-run cursor write, a file write of
-	// unbounded duration between the checkpoint read and the lock.
-	if err := store.Set("fixture", time.Now().Add(-time.Minute)); err != nil {
-		t.Fatal(err)
-	}
-	reads := &signalingStore{CheckpointStore: store, read: make(chan struct{})}
-	s := NewScheduler(nil, &recordingEmitter{}, reads)
-	var summary telemetry.PollSummary
-	s.OnRun = func(ctx context.Context, _ string) (context.Context, func(telemetry.PollSummary)) {
-		return ctx, func(v telemetry.PollSummary) { summary = v }
-	}
-	// Hold the lock for 30ms from the scheduler's checkpoint read, its last
-	// step before the early commit lock, not from the RunOnce call: setup
-	// before that read is unbounded on a loaded host.
-	commitMu.Lock()
-	released := make(chan struct{})
-	go func() { <-reads.read; time.Sleep(30 * time.Millisecond); commitMu.Unlock(); close(released) }()
-	err = s.RunOnce(context.Background(), Entry{Collector: &panicSummaryWindow{}})
-	<-released
-	if err == nil || summary.Outcome != "error" || summary.CollectSeconds < 0.01 || summary.CommitLockSeconds < 0.02 {
-		t.Fatalf("panic phases lost: %+v err=%v", summary, err)
-	}
-}
+func TestPollPhasesIncludeCommitLockWaitAndPanic(t *testing.T) {
+	// Issue #534 separated pre-fetch runtime state from commitMu, so a
+	// collector panicking during collection does not wait on commitMu, while a
+	// collector entering delivery records its commit-lock wait even if commit
+	// panics.
+	t.Run("collect_panic_skips_commit_lock", func(t *testing.T) {
+		store, err := NewFileStore(filepath.Join(t.TempDir(), "state.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := store.Set("fixture", time.Now().Add(-time.Minute)); err != nil {
+			t.Fatal(err)
+		}
+		s := NewScheduler(nil, &recordingEmitter{}, store)
+		var summary telemetry.PollSummary
+		s.OnRun = func(ctx context.Context, _ string) (context.Context, func(telemetry.PollSummary)) {
+			return ctx, func(v telemetry.PollSummary) { summary = v }
+		}
+		commitMu.Lock()
+		defer commitMu.Unlock()
+		err = s.RunOnce(context.Background(), Entry{Collector: &panicSummaryWindow{}})
+		if err == nil || summary.Outcome != "error" || summary.CollectSeconds < 0.01 || summary.CommitLockSeconds != 0 {
+			t.Fatalf("collect panic phases: %+v err=%v", summary, err)
+		}
+	})
 
-// signalingStore closes read on the first checkpoint read.
-type signalingStore struct {
-	CheckpointStore
-	once sync.Once
-	read chan struct{}
-}
-
-func (s *signalingStore) Get(name string) (time.Time, bool) {
-	s.once.Do(func() { close(s.read) })
-	return s.CheckpointStore.Get(name)
+	t.Run("commit_lock_wait_preserved_across_panic", func(t *testing.T) {
+		store, err := NewFileStore(filepath.Join(t.TempDir(), "state.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := store.Set("fixture", time.Now().Add(-time.Minute)); err != nil {
+			t.Fatal(err)
+		}
+		collected := make(chan struct{})
+		s := NewScheduler(nil, &recordingEmitter{}, store)
+		s.Flusher = &panicFlusher{}
+		var summary telemetry.PollSummary
+		s.OnRun = func(ctx context.Context, _ string) (context.Context, func(telemetry.PollSummary)) {
+			return ctx, func(v telemetry.PollSummary) { summary = v }
+		}
+		// Hold commitMu for 30ms from the end of collection, the last step
+		// before acquiring commitMu for delivery.
+		commitMu.Lock()
+		released := make(chan struct{})
+		go func() { <-collected; time.Sleep(30 * time.Millisecond); commitMu.Unlock(); close(released) }()
+		err = s.RunOnce(context.Background(), Entry{Collector: &signalingSummaryWindow{collected: collected}})
+		<-released
+		if err == nil || summary.Outcome != "error" || summary.CollectSeconds < 0.01 || summary.CommitLockSeconds < 0.02 {
+			t.Fatalf("commit panic phases lost: %+v err=%v", summary, err)
+		}
+	})
 }
 
 type panicSummaryWindow struct{ summaryWindow }
@@ -108,4 +121,26 @@ type panicSummaryWindow struct{ summaryWindow }
 func (*panicSummaryWindow) CollectWindow(context.Context, time.Time, time.Time, telemetry.Emitter) (time.Time, error) {
 	time.Sleep(10 * time.Millisecond)
 	panic("fixture")
+}
+
+type signalingSummaryWindow struct {
+	summaryWindow
+	once      sync.Once
+	collected chan struct{}
+}
+
+func (w *signalingSummaryWindow) CollectWindow(ctx context.Context, from, to time.Time, e telemetry.Emitter) (time.Time, error) {
+	time.Sleep(10 * time.Millisecond)
+	if err := e.LogEvent(ctx, "test.event", "x", from, 0); err != nil {
+		return from, err
+	}
+	w.once.Do(func() { close(w.collected) })
+	return to, nil
+}
+
+type panicFlusher struct{}
+
+func (*panicFlusher) BeginCommit() uint64 { return 0 }
+func (*panicFlusher) FlushCommit(context.Context, uint64) error {
+	panic("fixture commit panic")
 }

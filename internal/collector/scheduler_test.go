@@ -225,6 +225,327 @@ func TestConcurrentCommitIsolation(t *testing.T) {
 	}
 }
 
+type barrierFlusher struct {
+	mu       sync.Mutex
+	inFlight int
+	overlap  bool
+	blocked  bool
+	first    chan struct{}
+	release  chan struct{}
+}
+
+func (*barrierFlusher) BeginCommit() uint64 { return 0 }
+func (f *barrierFlusher) FlushCommit(_ context.Context, _ uint64) error {
+	f.mu.Lock()
+	f.inFlight++
+	if f.inFlight > 1 {
+		f.overlap = true
+	}
+	shouldBlock := !f.blocked
+	f.blocked = true
+	f.mu.Unlock()
+	defer func() {
+		f.mu.Lock()
+		f.inFlight--
+		f.mu.Unlock()
+	}()
+	if shouldBlock {
+		close(f.first)
+		<-f.release
+	}
+	return nil
+}
+
+func (f *barrierFlusher) overlapped() bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.overlap
+}
+
+type fetchSignalWindow struct {
+	name    string
+	entered chan struct{}
+	done    chan struct{}
+}
+
+func (w *fetchSignalWindow) Name() string                 { return w.name }
+func (*fetchSignalWindow) DefaultInterval() time.Duration { return time.Minute }
+func (*fetchSignalWindow) Lag() time.Duration             { return 0 }
+func (w *fetchSignalWindow) CollectWindow(ctx context.Context, from, to time.Time, e telemetry.Emitter) (time.Time, error) {
+	close(w.entered)
+	defer close(w.done)
+	if err := e.LogEvent(ctx, "test.event", "x", from, otellog.SeverityInfo); err != nil {
+		return from, err
+	}
+	return to, nil
+}
+
+type adaptiveFetchSignalWindow struct{ fetchSignalWindow }
+
+func (*adaptiveFetchSignalWindow) AdaptiveCommitWindow() bool { return true }
+
+type budgetedFetchSignalWindow struct{ adaptiveFetchSignalWindow }
+
+func (w *budgetedFetchSignalWindow) CollectWindowBudget(ctx context.Context, from, to time.Time, _ int, e telemetry.Emitter) (time.Time, error) {
+	return w.CollectWindow(ctx, from, to, e)
+}
+
+func TestConcurrentPollFetchesWhileCommitBlocked(t *testing.T) {
+	now := time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC)
+	from := now.Add(-time.Minute)
+	cases := []struct {
+		name  string
+		build func(entered, done chan struct{}) WindowCollector
+	}{
+		{
+			name: "plain",
+			build: func(entered, done chan struct{}) WindowCollector {
+				return &fetchSignalWindow{name: "concurrent.plain", entered: entered, done: done}
+			},
+		},
+		{
+			name: "adaptive",
+			build: func(entered, done chan struct{}) WindowCollector {
+				return &adaptiveFetchSignalWindow{fetchSignalWindow{name: "concurrent.adaptive", entered: entered, done: done}}
+			},
+		},
+		{
+			name: "budgeted",
+			build: func(entered, done chan struct{}) WindowCollector {
+				return &budgetedFetchSignalWindow{adaptiveFetchSignalWindow{fetchSignalWindow{name: "concurrent.budgeted", entered: entered, done: done}}}
+			},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			store, err := NewFileStore(filepath.Join(t.TempDir(), "state.json"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			entered := make(chan struct{})
+			done := make(chan struct{})
+			collectorB := tc.build(entered, done)
+			if err := store.Set("blocker", from); err != nil {
+				t.Fatal(err)
+			}
+			if err := store.Set(collectorB.Name(), from); err != nil {
+				t.Fatal(err)
+			}
+			flusher := &barrierFlusher{first: make(chan struct{}), release: make(chan struct{})}
+			s := NewScheduler(nil, &recordingEmitter{}, store)
+			s.Flusher = flusher
+			s.Now = func() time.Time { return now }
+
+			var releaseOnce sync.Once
+			release := func() { releaseOnce.Do(func() { close(flusher.release) }) }
+
+			entryA := Entry{Collector: &emitWindow{name: "blocker", n: 1}, Interval: time.Minute, MaxWindow: 5 * time.Minute}
+			entryB := Entry{Collector: collectorB, Interval: time.Minute, MaxWindow: 5 * time.Minute}
+
+			aDone := make(chan error, 1)
+			go func() { aDone <- s.RunOnce(context.Background(), entryA) }()
+			aWaited := false
+			defer func() {
+				release()
+				if !aWaited {
+					<-aDone
+				}
+			}()
+
+			select {
+			case <-flusher.first:
+			case <-time.After(5 * time.Second):
+				t.Fatal("blocker collector did not enter delivery")
+			}
+
+			bDone := make(chan error, 1)
+			go func() { bDone <- s.RunOnce(context.Background(), entryB) }()
+			bWaited := false
+			defer func() {
+				release()
+				if !bWaited {
+					<-bDone
+				}
+			}()
+
+			select {
+			case <-entered:
+			case <-time.After(250 * time.Millisecond):
+				t.Fatalf("collector %s stalled before fetch while another collector held commit lock", tc.name)
+			}
+			select {
+			case <-done:
+			case <-time.After(5 * time.Second):
+				t.Fatalf("collector %s did not finish fetch", tc.name)
+			}
+
+			// Commit serialization must still hold while collector A is in delivery.
+			select {
+			case err := <-bDone:
+				bWaited = true
+				t.Fatalf("collector %s committed while blocker held commit lock: err=%v", tc.name, err)
+			case <-time.After(20 * time.Millisecond):
+			}
+			if flusher.overlapped() {
+				t.Fatal("concurrent FlushCommit overlap detected")
+			}
+
+			release()
+			errA := <-aDone
+			aWaited = true
+			if errA != nil {
+				t.Fatalf("blocker run failed: %v", errA)
+			}
+			errB := <-bDone
+			bWaited = true
+			if errB != nil {
+				t.Fatalf("concurrent run failed: %v", errB)
+			}
+			if flusher.overlapped() {
+				t.Fatal("concurrent FlushCommit overlap detected after release")
+			}
+			if mark, ok := store.Get("blocker"); !ok || !mark.Equal(now) {
+				t.Fatalf("blocker checkpoint=%s ok=%v, want %s", mark, ok, now)
+			}
+			if mark, ok := store.Get(collectorB.Name()); !ok || !mark.Equal(now) {
+				t.Fatalf("concurrent checkpoint=%s ok=%v, want %s", mark, ok, now)
+			}
+		})
+	}
+}
+
+type routedCommitEmitter struct {
+	mu      sync.Mutex
+	current string
+}
+
+func (*routedCommitEmitter) Gauge(context.Context, string, float64, ...telemetry.Attr) error {
+	return nil
+}
+func (*routedCommitEmitter) Counter(context.Context, string, float64, ...telemetry.Attr) error {
+	return nil
+}
+func (*routedCommitEmitter) Histogram(context.Context, string, float64, ...telemetry.Attr) error {
+	return nil
+}
+func (e *routedCommitEmitter) LogEvent(_ context.Context, name, _ string, _ time.Time, _ otellog.Severity, _ ...telemetry.Attr) error {
+	e.mu.Lock()
+	e.current = name
+	e.mu.Unlock()
+	return nil
+}
+func (*routedCommitEmitter) Span(context.Context, telemetry.SpanSpec) error { return nil }
+
+func (e *routedCommitEmitter) last() string {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return e.current
+}
+
+type routedFlusher struct {
+	emitter *routedCommitEmitter
+}
+
+func (*routedFlusher) BeginCommit() uint64 { return 0 }
+func (f *routedFlusher) FlushCommit(ctx context.Context, _ uint64) error {
+	switch f.emitter.last() {
+	case "event.rej":
+		return errors.New("failed to send logs to http://127.0.0.1/v1/logs: 400 Bad Request (body: empty)")
+	case "event.adapt", "event.budget":
+		<-ctx.Done()
+		return &telemetry.ExportFailure{Signal: "logs", Err: ctx.Err()}
+	default:
+		return nil
+	}
+}
+
+type namedEventWindow struct {
+	name      string
+	eventName string
+}
+
+func (w *namedEventWindow) Name() string                 { return w.name }
+func (*namedEventWindow) DefaultInterval() time.Duration { return time.Minute }
+func (*namedEventWindow) Lag() time.Duration             { return 0 }
+func (w *namedEventWindow) CollectWindow(ctx context.Context, from, to time.Time, e telemetry.Emitter) (time.Time, error) {
+	if err := e.LogEvent(ctx, w.eventName, "x", from, otellog.SeverityInfo); err != nil {
+		return from, err
+	}
+	return to, nil
+}
+
+type adaptiveNamedEventWindow struct{ namedEventWindow }
+
+func (*adaptiveNamedEventWindow) AdaptiveCommitWindow() bool { return true }
+
+type budgetedNamedEventWindow struct{ adaptiveNamedEventWindow }
+
+func (w *budgetedNamedEventWindow) CollectWindowBudget(ctx context.Context, from, to time.Time, _ int, e telemetry.Emitter) (time.Time, error) {
+	return w.CollectWindow(ctx, from, to, e)
+}
+
+func TestConcurrentStateUpdatesAndPrefetchReads(t *testing.T) {
+	now := time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC)
+	from := now.Add(-4 * time.Minute)
+	store, err := NewFileStore(filepath.Join(t.TempDir(), "state.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rej := &namedEventWindow{name: "state.rej", eventName: "event.rej"}
+	adapt := &adaptiveNamedEventWindow{namedEventWindow{name: "state.adapt", eventName: "event.adapt"}}
+	budget := &budgetedNamedEventWindow{adaptiveNamedEventWindow{namedEventWindow{name: "state.budget", eventName: "event.budget"}}}
+	for _, name := range []string{rej.Name(), adapt.Name(), budget.Name()} {
+		if err := store.Set(name, from); err != nil {
+			t.Fatal(err)
+		}
+	}
+	emitter := &routedCommitEmitter{}
+	s := NewScheduler(nil, emitter, store)
+	s.Flusher = &routedFlusher{emitter: emitter}
+	s.Now = func() time.Time { return now }
+	s.CommitTimeout = 15 * time.Millisecond
+	s.CommitBudgetBytes = 4 * commitChunkBytes
+
+	rejEntry := Entry{Collector: rej, Interval: time.Minute, MaxWindow: 4 * time.Minute}
+	adaptEntry := Entry{Collector: adapt, Interval: time.Minute, MaxWindow: 4 * time.Minute}
+	budgetEntry := Entry{Collector: budget, Interval: time.Minute, MaxWindow: 4 * time.Minute}
+
+	var wg sync.WaitGroup
+	wg.Add(3)
+	go func() {
+		defer wg.Done()
+		for range 3 {
+			_ = s.RunOnce(context.Background(), rejEntry)
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		for range 2 {
+			_ = s.RunOnce(context.Background(), adaptEntry)
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		for range 2 {
+			_ = s.RunOnce(context.Background(), budgetEntry)
+		}
+	}()
+	wg.Wait()
+
+	if mark, ok := store.Get(rej.Name()); !ok || !mark.Equal(now) {
+		t.Fatalf("rejected collector checkpoint=%s ok=%v, want dropped window at %s", mark, ok, now)
+	}
+	if got := s.sourceWindowLimit(adapt, adaptEntry); got != time.Minute {
+		t.Fatalf("adaptive window limit=%s, want 1m after two deadlines", got)
+	}
+	if got := s.sourceWindowLimit(budget, budgetEntry); got != budgetEntry.MaxWindow {
+		t.Fatalf("budgeted source window limit=%s, want unchanged %s", got, budgetEntry.MaxWindow)
+	}
+	if got := s.commitBudget(budget); got != commitChunkBytes {
+		t.Fatalf("commit budget=%d, want %d after two deadlines", got, commitChunkBytes)
+	}
+}
+
 type cancelAwareFlusher struct{ started, release chan struct{} }
 
 func (*cancelAwareFlusher) BeginCommit() uint64 { return 0 }
