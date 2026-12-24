@@ -729,7 +729,7 @@ func (c Config) validate(dryRun bool) error {
 	if !dryRun {
 		add(c.OTLP.Endpoint != "", "otlp.endpoint is required")
 	}
-	add(c.OTLP.Protocol == "http" || c.OTLP.Protocol == "grpc", "otlp.protocol must be http or grpc")
+	add(c.OTLP.Protocol == "http" || c.OTLP.Protocol == "http/protobuf" || c.OTLP.Protocol == "grpc", "otlp.protocol must be http, http/protobuf or grpc")
 	// Grafana Cloud credentials are optional: a plain OTLP endpoint (such as a
 	// homelab collector) needs none. Setting only one of the pair is a mistake.
 	hasInstance, hasToken := c.OTLP.GrafanaCloud.InstanceID != "", c.OTLP.GrafanaCloud.Token != ""

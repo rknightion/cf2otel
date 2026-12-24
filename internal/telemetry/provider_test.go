@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -275,4 +276,89 @@ func BenchmarkFlushCommitSignals(b *testing.B) {
 		cancel()
 	}
 	b.StopTimer()
+}
+
+func TestHTTPProtobufMatchesHTTPProviders(t *testing.T) {
+	type signalRequest struct {
+		method      string
+		contentType string
+		bodyLen     int
+	}
+	for _, protocol := range []string{"http", "http/protobuf"} {
+		t.Run("protocol="+protocol, func(t *testing.T) {
+			var mu sync.Mutex
+			received := map[string]signalRequest{}
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				b, _ := io.ReadAll(r.Body)
+				mu.Lock()
+				received[r.URL.Path] = signalRequest{
+					method:      r.Method,
+					contentType: r.Header.Get("Content-Type"),
+					bodyLen:     len(b),
+				}
+				mu.Unlock()
+				w.WriteHeader(http.StatusOK)
+			}))
+			defer server.Close()
+
+			p, err := NewProviders(context.Background(), ProviderOptions{
+				Endpoint: server.URL,
+				Protocol: protocol,
+				Interval: time.Hour,
+			})
+			if err != nil {
+				t.Fatalf("NewProviders(%q): %v", protocol, err)
+			}
+
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			seq := p.BeginCommit()
+			at := time.Now()
+			if err := p.Emitter.Counter(ctx, "fixture.counter", 1); err != nil {
+				t.Fatal(err)
+			}
+			if err := p.Emitter.LogEvent(ctx, "fixture.log", "body", at, otellog.SeverityInfo); err != nil {
+				t.Fatal(err)
+			}
+			if err := p.Emitter.Span(ctx, SpanSpec{Name: "fixture.span", Start: at, End: at.Add(time.Millisecond), Kind: trace.SpanKindInternal}); err != nil {
+				t.Fatal(err)
+			}
+			if err := p.FlushCommit(ctx, seq); err != nil {
+				t.Fatalf("FlushCommit: %v", err)
+			}
+			if err := p.Shutdown(ctx); err != nil {
+				t.Fatalf("Shutdown: %v", err)
+			}
+
+			mu.Lock()
+			defer mu.Unlock()
+			for _, path := range []string{"/v1/metrics", "/v1/logs", "/v1/traces"} {
+				req, ok := received[path]
+				if !ok {
+					t.Fatalf("protocol %q did not send %s request; got %v", protocol, path, received)
+				}
+				if req.method != http.MethodPost || req.contentType != "application/x-protobuf" || req.bodyLen == 0 {
+					t.Fatalf("protocol %q %s = %+v", protocol, path, req)
+				}
+			}
+		})
+	}
+
+	if _, err := NewProviders(context.Background(), ProviderOptions{
+		Endpoint:   "http://collector.invalid:4318",
+		Protocol:   "http/protobuf",
+		InstanceID: "test",
+		Token:      "secret",
+	}); err == nil || !strings.Contains(err.Error(), "https") {
+		t.Fatalf("http/protobuf with credentials over http should require https, got %v", err)
+	}
+
+	for _, invalid := range []string{"http/xml", "HTTP/PROTOBUF"} {
+		if _, err := NewProviders(context.Background(), ProviderOptions{
+			Endpoint: "http://collector.invalid:4318",
+			Protocol: invalid,
+		}); err == nil || !strings.Contains(err.Error(), "unsupported OTLP protocol") {
+			t.Fatalf("NewProviders accepted invalid protocol %q: %v", invalid, err)
+		}
+	}
 }
