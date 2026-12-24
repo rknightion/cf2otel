@@ -17,6 +17,10 @@ import (
 	"github.com/rknightion/cf2otel/internal/telemetry"
 )
 
+// commitMu serializes OTLP delivery flushes and durable checkpoint commits
+// process-wide. When both commitMu and Scheduler.stateMu are held, commitMu
+// is always acquired first; stateMu is never held across I/O, callbacks or
+// commitMu.Lock.
 var commitMu sync.Mutex
 
 const commitTimeout = 90 * time.Second // SDK retries for up to one minute per export.
@@ -89,9 +93,10 @@ type Scheduler struct {
 	// keeps the defaults.
 	CommitTimeout     time.Duration
 	CommitBudgetBytes int
+	stateMu           sync.Mutex // guards failed400, adaptiveWindows and commitBudgets; never acquired before commitMu
 	failed400         map[string]rejectionState
-	adaptiveWindows   map[string]time.Duration // protected by commitMu, independent of rejection/cursor state
-	commitBudgets     map[string]reducedBudget // protected by commitMu; reduced payload budgets per budgeted collector
+	adaptiveWindows   map[string]time.Duration // independent of rejection/cursor state
+	commitBudgets     map[string]reducedBudget // reduced payload budgets per budgeted collector
 }
 
 func (s *Scheduler) commitTimeout() time.Duration {
@@ -269,7 +274,7 @@ func (s *Scheduler) runWindow(ctx context.Context, c WindowCollector, e Entry) e
 		}
 		// Leave the leading window for the normal cadence. Unbounded entries
 		// already cover their whole backlog in one commit.
-		limit := s.sourceWindowLimit(ctx, c, e)
+		limit := s.sourceWindowLimit(c, e)
 		if adaptiveWindow(c) && limit > 0 && limit < time.Second {
 			return fmt.Errorf("collector %s: adaptive source-window bound must be at least one second", c.Name())
 		}
@@ -318,14 +323,14 @@ func adaptiveWindow(c WindowCollector) bool {
 	return ok && adaptive.AdaptiveCommitWindow()
 }
 
-func (s *Scheduler) sourceWindowLimit(ctx context.Context, c WindowCollector, e Entry) time.Duration {
+func (s *Scheduler) sourceWindowLimit(c WindowCollector, e Entry) time.Duration {
 	limit := EffectiveCommitWindow(e)
 	if !adaptiveWindow(c) {
 		return limit
 	}
-	lockCommit(ctx)
+	s.stateMu.Lock()
 	reduced := s.adaptiveWindows[c.Name()]
-	commitMu.Unlock()
+	s.stateMu.Unlock()
 	if reduced > 0 && (limit <= 0 || reduced < limit) {
 		limit = reduced
 	}
@@ -335,18 +340,20 @@ func (s *Scheduler) sourceWindowLimit(ctx context.Context, c WindowCollector, e 
 	return limit.Truncate(time.Second)
 }
 
-// Called only under commitMu, after a typed required-signal deadline and the
-// independent aggregate context have both expired. Do not learn a smaller
-// source interval from authentication errors, 400s, or individual POST stalls.
+// Called after a typed required-signal deadline and the independent aggregate
+// commit context have both expired. Do not learn a smaller source interval
+// from authentication errors, 400s, or individual POST stalls.
 func (s *Scheduler) reduceSourceWindow(c WindowCollector, from, to time.Time, err error) error {
 	window := to.Sub(from)
 	retry := max(time.Second, (window / 2).Truncate(time.Second))
+	s.stateMu.Lock()
 	if s.adaptiveWindows == nil {
 		s.adaptiveWindows = map[string]time.Duration{}
 	}
 	if current := s.adaptiveWindows[c.Name()]; current == 0 || retry < current {
 		s.adaptiveWindows[c.Name()] = retry
 	}
+	s.stateMu.Unlock()
 	return &CommitDeadlineError{Collector: c.Name(), Window: window, RetryWindow: retry, Err: err}
 }
 
@@ -362,48 +369,56 @@ func (s *Scheduler) configuredCommitBudget() int {
 	return commitBudgetBytes
 }
 
-func (s *Scheduler) commitBudget(ctx context.Context, c WindowCollector) int {
-	lockCommit(ctx)
-	defer commitMu.Unlock()
-	if reduced := s.commitBudgets[c.Name()]; reduced.bytes > 0 {
+func (s *Scheduler) commitBudget(c WindowCollector) int {
+	s.stateMu.Lock()
+	reduced := s.commitBudgets[c.Name()]
+	s.stateMu.Unlock()
+	if reduced.bytes > 0 {
 		return reduced.bytes
 	}
 	return s.configuredCommitBudget()
 }
 
-// Called only under commitMu, with the same evidence as reduceSourceWindow.
-// The collector fetched no more than budget bytes, so halving the payload, not
-// the source interval, is what makes the next commit smaller.
+// Called with the same evidence as reduceSourceWindow. The collector fetched
+// no more than budget bytes, so halving the payload, not the source interval,
+// is what makes the next commit smaller.
 func (s *Scheduler) reduceCommitBudget(c WindowCollector, budget int, err error) error {
 	// Below one export chunk a smaller budget no longer makes a smaller commit.
 	retry := max(min(s.configuredCommitBudget(), commitChunkBytes), budget/2)
 	if retry > budget {
 		retry = budget
 	}
+	now := s.Now()
+	s.stateMu.Lock()
 	if s.commitBudgets == nil {
 		s.commitBudgets = map[string]reducedBudget{}
 	}
-	s.commitBudgets[c.Name()] = reducedBudget{bytes: retry, since: s.Now()}
+	s.commitBudgets[c.Name()] = reducedBudget{bytes: retry, since: now}
+	s.stateMu.Unlock()
 	return &CommitDeadlineError{Collector: c.Name(), Budget: budget, RetryBudget: retry, Err: err}
 }
 
-// Called only under commitMu after a successful commit. A reduced budget
-// doubles back towards the configured one after each quiet recovery interval
-// instead of lasting until restart.
+// Called after a successful commit. A reduced budget doubles back towards the
+// configured one after each quiet recovery interval instead of lasting until
+// restart.
 func (s *Scheduler) restoreCommitBudget(c WindowCollector) {
+	now := s.Now()
+	configured := s.configuredCommitBudget()
+	s.stateMu.Lock()
+	defer s.stateMu.Unlock()
 	reduced, found := s.commitBudgets[c.Name()]
-	if !found || s.Now().Sub(reduced.since) < commitBudgetRecovery {
+	if !found || now.Sub(reduced.since) < commitBudgetRecovery {
 		return
 	}
-	if restored := reduced.bytes * 2; restored < s.configuredCommitBudget() {
-		s.commitBudgets[c.Name()] = reducedBudget{bytes: restored, since: s.Now()}
+	if restored := reduced.bytes * 2; restored < configured {
+		s.commitBudgets[c.Name()] = reducedBudget{bytes: restored, since: now}
 		return
 	}
 	delete(s.commitBudgets, c.Name())
 }
 
 func (s *Scheduler) commitWindow(ctx context.Context, c WindowCollector, e Entry, from, to time.Time) (time.Time, error) {
-	lockCommit(ctx)
+	s.stateMu.Lock()
 	if pending, found := s.failed400[c.Name()]; found {
 		if pending.from.Equal(from) {
 			to = pending.to
@@ -411,14 +426,14 @@ func (s *Scheduler) commitWindow(ctx context.Context, c WindowCollector, e Entry
 			delete(s.failed400, c.Name())
 		}
 	}
-	commitMu.Unlock()
+	s.stateMu.Unlock()
 	buffer := &telemetry.Buffer{}
 	budgeted, isBudgeted := budgetedWindow(c)
 	budget := 0
 	var mark time.Time
 	var err error
 	if isBudgeted {
-		budget = s.commitBudget(ctx, c)
+		budget = s.commitBudget(c)
 	}
 	func() {
 		started := time.Now()
@@ -473,22 +488,26 @@ func (s *Scheduler) commitWindow(ctx context.Context, c WindowCollector, e Entry
 			}
 		}
 		outcome := "retry"
-		if s.failed400 == nil {
-			s.failed400 = map[string]rejectionState{}
-		}
+		s.stateMu.Lock()
 		if payloadRejected(err) {
+			if s.failed400 == nil {
+				s.failed400 = map[string]rejectionState{}
+			}
 			pending := s.failed400[c.Name()]
 			if !pending.from.Equal(from) || !pending.to.Equal(to) {
 				pending = rejectionState{from: from, to: to}
 			}
 			pending.count++
-			s.failed400[c.Name()] = pending
 			if pending.count >= 3 {
 				outcome = "dropped"
+				delete(s.failed400, c.Name())
+			} else {
+				s.failed400[c.Name()] = pending
 			}
 		} else {
 			delete(s.failed400, c.Name())
 		}
+		s.stateMu.Unlock()
 		_ = s.Emitter.Counter(commitCtx, semconv.MetricWindowCommitFailures, 1,
 			telemetry.Attr{Key: semconv.AttrCollector, Value: c.Name()},
 			telemetry.Attr{Key: semconv.AttrExportSignal, Value: telemetry.FailureSignals(err)},
@@ -496,10 +515,11 @@ func (s *Scheduler) commitWindow(ctx context.Context, c WindowCollector, e Entry
 		if outcome != "dropped" {
 			return from, err
 		}
-		delete(s.failed400, c.Name())
 		s.Logger.Error("window dropped after three payload rejections", "collector", c.Name(), "from", from, "to", to, "error", err)
 	} else {
+		s.stateMu.Lock()
 		delete(s.failed400, c.Name())
+		s.stateMu.Unlock()
 		if isBudgeted {
 			s.restoreCommitBudget(c)
 		}
@@ -689,7 +709,9 @@ func (s *Scheduler) skipGap(ctx context.Context, c WindowCollector, e Entry, fro
 	if err := s.Checkpoints.Set(c.Name(), mark); err != nil {
 		return err
 	}
+	s.stateMu.Lock()
 	delete(s.failed400, c.Name())
+	s.stateMu.Unlock()
 	if s.OnCheckpoint != nil {
 		s.OnCheckpoint(c.Name(), mark)
 	}
@@ -703,8 +725,8 @@ func pollSummary(ctx context.Context) *telemetry.PollSummary {
 	return s
 }
 
-// lockCommit accounts for every scheduler acquisition, including short state
-// reads that can queue behind another collector's long export.
+// lockCommit serializes window delivery and accounts for time spent waiting on
+// the process-wide commit lock.
 func lockCommit(ctx context.Context) {
 	started := time.Now()
 	commitMu.Lock()

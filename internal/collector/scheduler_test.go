@@ -414,6 +414,138 @@ func TestConcurrentPollFetchesWhileCommitBlocked(t *testing.T) {
 	}
 }
 
+type routedCommitEmitter struct {
+	mu      sync.Mutex
+	current string
+}
+
+func (*routedCommitEmitter) Gauge(context.Context, string, float64, ...telemetry.Attr) error {
+	return nil
+}
+func (*routedCommitEmitter) Counter(context.Context, string, float64, ...telemetry.Attr) error {
+	return nil
+}
+func (*routedCommitEmitter) Histogram(context.Context, string, float64, ...telemetry.Attr) error {
+	return nil
+}
+func (e *routedCommitEmitter) LogEvent(_ context.Context, name, _ string, _ time.Time, _ otellog.Severity, _ ...telemetry.Attr) error {
+	e.mu.Lock()
+	e.current = name
+	e.mu.Unlock()
+	return nil
+}
+func (*routedCommitEmitter) Span(context.Context, telemetry.SpanSpec) error { return nil }
+
+func (e *routedCommitEmitter) last() string {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return e.current
+}
+
+type routedFlusher struct {
+	emitter *routedCommitEmitter
+}
+
+func (*routedFlusher) BeginCommit() uint64 { return 0 }
+func (f *routedFlusher) FlushCommit(ctx context.Context, _ uint64) error {
+	switch f.emitter.last() {
+	case "event.rej":
+		return errors.New("failed to send logs to http://127.0.0.1/v1/logs: 400 Bad Request (body: empty)")
+	case "event.adapt", "event.budget":
+		<-ctx.Done()
+		return &telemetry.ExportFailure{Signal: "logs", Err: ctx.Err()}
+	default:
+		return nil
+	}
+}
+
+type namedEventWindow struct {
+	name      string
+	eventName string
+}
+
+func (w *namedEventWindow) Name() string                 { return w.name }
+func (*namedEventWindow) DefaultInterval() time.Duration { return time.Minute }
+func (*namedEventWindow) Lag() time.Duration             { return 0 }
+func (w *namedEventWindow) CollectWindow(ctx context.Context, from, to time.Time, e telemetry.Emitter) (time.Time, error) {
+	if err := e.LogEvent(ctx, w.eventName, "x", from, otellog.SeverityInfo); err != nil {
+		return from, err
+	}
+	return to, nil
+}
+
+type adaptiveNamedEventWindow struct{ namedEventWindow }
+
+func (*adaptiveNamedEventWindow) AdaptiveCommitWindow() bool { return true }
+
+type budgetedNamedEventWindow struct{ adaptiveNamedEventWindow }
+
+func (w *budgetedNamedEventWindow) CollectWindowBudget(ctx context.Context, from, to time.Time, _ int, e telemetry.Emitter) (time.Time, error) {
+	return w.CollectWindow(ctx, from, to, e)
+}
+
+func TestConcurrentStateUpdatesAndPrefetchReads(t *testing.T) {
+	now := time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC)
+	from := now.Add(-4 * time.Minute)
+	store, err := NewFileStore(filepath.Join(t.TempDir(), "state.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rej := &namedEventWindow{name: "state.rej", eventName: "event.rej"}
+	adapt := &adaptiveNamedEventWindow{namedEventWindow{name: "state.adapt", eventName: "event.adapt"}}
+	budget := &budgetedNamedEventWindow{adaptiveNamedEventWindow{namedEventWindow{name: "state.budget", eventName: "event.budget"}}}
+	for _, name := range []string{rej.Name(), adapt.Name(), budget.Name()} {
+		if err := store.Set(name, from); err != nil {
+			t.Fatal(err)
+		}
+	}
+	emitter := &routedCommitEmitter{}
+	s := NewScheduler(nil, emitter, store)
+	s.Flusher = &routedFlusher{emitter: emitter}
+	s.Now = func() time.Time { return now }
+	s.CommitTimeout = 15 * time.Millisecond
+	s.CommitBudgetBytes = 4 * commitChunkBytes
+
+	rejEntry := Entry{Collector: rej, Interval: time.Minute, MaxWindow: 4 * time.Minute}
+	adaptEntry := Entry{Collector: adapt, Interval: time.Minute, MaxWindow: 4 * time.Minute}
+	budgetEntry := Entry{Collector: budget, Interval: time.Minute, MaxWindow: 4 * time.Minute}
+
+	var wg sync.WaitGroup
+	wg.Add(3)
+	go func() {
+		defer wg.Done()
+		for range 3 {
+			_ = s.RunOnce(context.Background(), rejEntry)
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		for range 2 {
+			_ = s.RunOnce(context.Background(), adaptEntry)
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		for range 2 {
+			_ = s.RunOnce(context.Background(), budgetEntry)
+		}
+	}()
+	wg.Wait()
+
+	if mark, ok := store.Get(rej.Name()); !ok || !mark.Equal(now) {
+		t.Fatalf("rejected collector checkpoint=%s ok=%v, want dropped window at %s", mark, ok, now)
+	}
+	if got := s.sourceWindowLimit(adapt, adaptEntry); got != time.Minute {
+		t.Fatalf("adaptive window limit=%s, want 1m after two deadlines", got)
+	}
+	if got := s.sourceWindowLimit(budget, budgetEntry); got != budgetEntry.MaxWindow {
+		t.Fatalf("budgeted source window limit=%s, want unchanged %s", got, budgetEntry.MaxWindow)
+	}
+	if got := s.commitBudget(budget); got != commitChunkBytes {
+		t.Fatalf("commit budget=%d, want %d after two deadlines", got, commitChunkBytes)
+	}
+}
+
 type cancelAwareFlusher struct{ started, release chan struct{} }
 
 func (*cancelAwareFlusher) BeginCommit() uint64 { return 0 }
