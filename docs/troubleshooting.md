@@ -44,9 +44,14 @@ surface. Startup checkpoint age is observable before the first completed pull.
 
 The elapsed gauge retains the last completed duration while another poll runs, taking the maximum with current elapsed time. Repeated modest overruns therefore stay alertable; a faster completion clears the retained overrun.
 
+Window collectors can fetch data while another collector is delivering a window. Delivery and
+checkpoint commits are serialised across collectors, so a slow export can still delay a commit.
+Use `cf2otel.poll.phase.duration` to distinguish collection time from commit-lock wait and delivery.
+
 Check API limiter wait, request errors and retries, and OTLP export latency before changing the
-polling interval. AI Gateway full body capture requires three REST reads per request log and shares
-the API quota with other collectors. A larger interval can reduce polling pressure, but also delays
+polling interval. AI Gateway body capture reads each log's detail and makes up to two additional
+body reads when the detail has no complete body; these reads share the API quota with other collectors.
+A larger interval can reduce polling pressure, but also delays
 collection; a large backlog needs enough sustained throughput to shrink. Raw checkpoint age still
 matters for source retention: the Access login alert warns at 12 hours because its REST history
 reaches back only about a day.
@@ -66,7 +71,8 @@ checkpoint age; a restart should not be needed to recover.
 ## Dry run behavior
 
 Run `-dry-run` with `-once` or with both `-since` and `-before`. Dry run polls Cloudflare without
-sending OTLP requests and does not require `otlp.endpoint`. It reads the existing checkpoint to choose the window, then keeps checkpoint
+sending OTLP requests and does not require `otlp.endpoint`. Other configuration checks, including
+Cloudflare credentials, still apply. It reads the existing checkpoint to choose the window, then keeps checkpoint
 advances in memory so the state file remains unchanged and a later run can collect the same window.
 It cannot be combined with `-reset-state` or used in daemon mode. `-datasets` also requires a
 one-shot or bounded-window run; an unknown collector name reports the valid names.
@@ -74,6 +80,17 @@ one-shot or bounded-window run; an unknown collector name reports the valid name
 Each selected collector prints a summary such as `dry-run access.logins: records=4 metrics=7`.
 Records count log events and spans; metrics count gauge, counter, and histogram emissions. These
 counts describe what the run attempted to emit and are not delivery evidence.
+
+## Inspect configuration and permissions
+
+Run `cf2otel -config /path/to/config.yaml -print-effective-config` to print the loaded settings as
+JSON with secrets redacted, even when runtime validation would fail. Loading must still succeed, so
+malformed YAML, decoding errors and secrets in YAML must be fixed first. Use `-validate` to check
+the settings for normal operation.
+
+Use `-explore access`, `-explore ai_gateway` or `-explore http` to check visibility for those
+sources. An unknown target reports the valid names. Explore requires valid runtime configuration,
+including `otlp.endpoint`, and reports permission guidance for supported 403 responses.
 
 ## GraphQL query fails or returns less than expected
 

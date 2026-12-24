@@ -271,8 +271,8 @@ sample- or device-weighted aggregates. Missing/null optional averages are omitte
 not zero-filled. Review test names for sensitive content before opting in; IDs
 never become labels. See [DEX signal semantics](signals.md#dex-test-results).
 
-Each test is fetched independently through the shared retrying client. Failed
-tests do not block valid tests: their successful subset replaces all five metric
+Up to four test results are fetched concurrently through the shared retrying client and
+its Cloudflare rate limits. Failed tests do not block valid tests: their successful subset replaces all five metric
 families atomically and the poll still reports an error. If all detail requests
 fail, prior data retains its original expiry, three actual polling intervals.
 A genuinely empty complete catalog clears data; catalog failure does not. Names
