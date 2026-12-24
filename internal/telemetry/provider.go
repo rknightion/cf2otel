@@ -92,7 +92,7 @@ func NewProviders(ctx context.Context, o ProviderOptions) (*Providers, error) {
 	var tx, ox sdktrace.SpanExporter
 	var err error
 	switch o.Protocol {
-	case "", "http":
+	case "", "http", "http/protobuf":
 		u, parseErr := url.ParseRequestURI(base)
 		if parseErr != nil {
 			return nil, parseErr

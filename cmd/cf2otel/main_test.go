@@ -308,3 +308,70 @@ func TestExploreKeepsAccountIDInOneSegment(t *testing.T) {
 		t.Fatalf("made %d requests", got)
 	}
 }
+
+func TestOTLPProtocolHTTPProtobufCLI(t *testing.T) {
+	started := time.Now().UTC().Truncate(time.Second)
+	apiServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"success":true,"result":[],"result_info":{"per_page":1000}}`))
+	}))
+	defer apiServer.Close()
+
+	var otlpMetrics, otlpLogs, otlpTraces atomic.Int32
+	otlpServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.Copy(io.Discard, r.Body)
+		switch r.URL.Path {
+		case "/v1/metrics":
+			otlpMetrics.Add(1)
+		case "/v1/logs":
+			otlpLogs.Add(1)
+		case "/v1/traces":
+			otlpTraces.Add(1)
+		}
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer otlpServer.Close()
+
+	stateDir := t.TempDir()
+	configPath := filepath.Join(t.TempDir(), "config.yaml")
+	content := fmt.Sprintf("cloudflare:\n  account_id: test-account\n  api_base: %q\notlp:\n  endpoint: %q\n  protocol: http/protobuf\nstate:\n  dir: %q\nidentity:\n  enabled: false\n", apiServer.URL, otlpServer.URL, stateDir)
+	if err := os.WriteFile(configPath, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	checkpointPath := filepath.Join(stateDir, "checkpoints.json")
+	seed, err := json.Marshal(map[string]time.Time{"access.logins": started.Add(-5 * time.Minute)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(checkpointPath, seed, 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	t.Setenv("CF2OTEL_CLOUDFLARE__API_TOKEN", "test-token")
+
+	out, err := captureStdout(t, func() error {
+		return run([]string{"-config", configPath, "-validate"})
+	})
+	if err != nil || !strings.Contains(out, "config valid") {
+		t.Fatalf("-validate failed for http/protobuf: err=%v out=%q", err, out)
+	}
+
+	dryOut, err := captureStdout(t, func() error {
+		return run([]string{"-config", configPath, "-dry-run", "-once", "-datasets", "access.logins"})
+	})
+	if err != nil || !strings.Contains(dryOut, "dry-run access.logins:") {
+		t.Fatalf("-dry-run failed for http/protobuf: err=%v out=%q", err, dryOut)
+	}
+
+	if err := run([]string{"-config", configPath, "-once", "-datasets", "access.logins"}); err != nil {
+		t.Fatalf("-once export failed for http/protobuf: %v", err)
+	}
+	if otlpMetrics.Load() == 0 || otlpLogs.Load() == 0 || otlpTraces.Load() == 0 {
+		t.Fatalf("expected OTLP HTTP exports for all signals, got metrics=%d logs=%d traces=%d", otlpMetrics.Load(), otlpLogs.Load(), otlpTraces.Load())
+	}
+
+	t.Setenv("CF2OTEL_OTLP__PROTOCOL", "http/xml")
+	if err := run([]string{"-config", configPath, "-validate"}); err == nil || !strings.Contains(err.Error(), "otlp.protocol") {
+		t.Fatalf("-validate accepted invalid protocol: %v", err)
+	}
+}

@@ -1,6 +1,7 @@
 package config
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"sort"
@@ -199,5 +200,72 @@ func TestValidateForDryRun(t *testing.T) {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("ValidateForDryRun() error missing %q: %v", want, err)
 		}
+	}
+}
+
+func TestOTLPProtocolAlias(t *testing.T) {
+	if got := Default().OTLP.Protocol; got != "http" {
+		t.Fatalf("default otlp.protocol = %q, want http", got)
+	}
+
+	for _, source := range []string{"yaml", "env"} {
+		t.Run(source, func(t *testing.T) {
+			path := ""
+			if source == "yaml" {
+				path = filepath.Join(t.TempDir(), "config.yaml")
+				if err := os.WriteFile(path, []byte("otlp:\n  protocol: http/protobuf\n"), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			} else {
+				t.Setenv("CF2OTEL_OTLP__PROTOCOL", "http/protobuf")
+			}
+			t.Setenv("CF2OTEL_CLOUDFLARE__ACCOUNT_ID", "test-account")
+			t.Setenv("CF2OTEL_CLOUDFLARE__API_TOKEN", "test-token")
+			loaded, err := Load(path)
+			if err != nil {
+				t.Fatalf("Load: %v", err)
+			}
+			if loaded.OTLP.Protocol != "http/protobuf" {
+				t.Fatalf("loaded otlp.protocol = %q, want http/protobuf", loaded.OTLP.Protocol)
+			}
+			if err := loaded.ValidateForDryRun(); err != nil {
+				t.Fatalf("ValidateForDryRun() rejected http/protobuf: %v", err)
+			}
+			loaded.OTLP.Endpoint = "http://collector.invalid:4318"
+			if err := loaded.Validate(); err != nil {
+				t.Fatalf("Validate() rejected http/protobuf: %v", err)
+			}
+			raw, err := loaded.RedactedJSON()
+			if err != nil {
+				t.Fatalf("RedactedJSON: %v", err)
+			}
+			var decoded struct {
+				OTLP struct {
+					Protocol string `json:"protocol"`
+				} `json:"otlp"`
+			}
+			if err := json.Unmarshal(raw, &decoded); err != nil {
+				t.Fatalf("unmarshal RedactedJSON: %v", err)
+			}
+			if decoded.OTLP.Protocol != "http/protobuf" {
+				t.Fatalf("RedactedJSON otlp.protocol = %q, want http/protobuf", decoded.OTLP.Protocol)
+			}
+		})
+	}
+
+	for _, invalid := range []string{"http/xml", "HTTP/PROTOBUF", " http ", "http/json"} {
+		t.Run("reject="+invalid, func(t *testing.T) {
+			c := Default()
+			c.Cloudflare.AccountID = "test-account"
+			c.Cloudflare.APIToken = "test-token"
+			c.OTLP.Endpoint = "http://collector.invalid:4318"
+			c.OTLP.Protocol = invalid
+			if err := c.Validate(); err == nil || !strings.Contains(err.Error(), "otlp.protocol") {
+				t.Fatalf("Validate() accepted %q: %v", invalid, err)
+			}
+			if err := c.ValidateForDryRun(); err == nil || !strings.Contains(err.Error(), "otlp.protocol") {
+				t.Fatalf("ValidateForDryRun() accepted %q: %v", invalid, err)
+			}
+		})
 	}
 }
