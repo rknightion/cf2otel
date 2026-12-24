@@ -37,6 +37,19 @@ snapshot:
   version_template: "{{ incpatch .Version }}-snapshot"
 sboms:
   - artifacts: archive
+# Keyless cosign signature (GitHub OIDC) for the binary checksums manifest.
+# Requires id-token: write and cosign v3+ on PATH (installed via
+# rknightion/.github binaries.yml with install-cosign: true).
+signs:
+  - cmd: cosign
+    signature: "${artifact}.sigstore.json"
+    args:
+      - sign-blob
+      - "--bundle=${signature}"
+      - "${artifact}"
+      - "--yes"
+    artifacts: checksum
+    output: true
 changelog:
   use: github
   sort: asc
