@@ -218,3 +218,137 @@ func TestSameTimestampOverflowReplayKeepsDeterministicCandidates(t *testing.T) {
 		t.Fatalf("bounds: candidates=%d, fingerprints=%d, expiry entries=%d", idx.Len(), len(idx.seenRows), idx.seenOldest.Len())
 	}
 }
+
+func TestLookupScansOnlyMatchWindowBuckets(t *testing.T) {
+	const (
+		window    = 10 * time.Minute
+		retention = 23 * time.Hour
+	)
+	base := time.Date(2026, 9, 23, 0, 0, 0, 0, time.UTC)
+	lookupAt := base.Add(retention)
+
+	populate23h := func(t *testing.T) *MemoryIndex {
+		t.Helper()
+		idx, err := NewWithRetention(window, retention, 5000)
+		if err != nil {
+			t.Fatal(err)
+		}
+		// Fill 23h of minute buckets outside the [22:50, 23:00] match window.
+		for m := 0; m < 1370; m++ {
+			ts := base.Add(time.Duration(m) * time.Minute)
+			idx.Observe(Login{
+				ClientIP:  "192.0.2.10",
+				Host:      "app.internal",
+				UserEmail: "historical-user",
+				RayID:     fmt.Sprintf("ray-old-%d", m),
+				At:        ts,
+			})
+		}
+		// Observe a future-bucket candidate as well to exercise upper-bucket bounds.
+		idx.Observe(Login{
+			ClientIP:  "192.0.2.10",
+			Host:      "app.internal",
+			UserEmail: "future-bucket-user",
+			RayID:     "ray-next-bucket",
+			At:        lookupAt.Add(time.Minute),
+		})
+		return idx
+	}
+
+	t.Run("matching parity and 23h expiry", func(t *testing.T) {
+		idx := populate23h(t)
+
+		// Out-of-window same-key candidates just outside both ends must not match or cause ambiguity.
+		idx.Observe(Login{ClientIP: "192.0.2.10", Host: "app.internal", UserEmail: "just-before", RayID: "ray-just-before", At: lookupAt.Add(-window - time.Second)})
+		idx.Observe(Login{ClientIP: "192.0.2.10", Host: "app.internal", UserEmail: "just-after", RayID: "ray-just-after", At: lookupAt.Add(time.Second)})
+
+		// In-window candidates across multiple buckets for the same user pick the latest rank.
+		idx.Observe(Login{ClientIP: "192.0.2.10", Host: "app.internal", UserEmail: "user-a", RayID: "ray-lower", At: lookupAt.Add(-window)})
+		idx.Observe(Login{ClientIP: "192.0.2.10", Host: "app.internal", UserEmail: "user-a", RayID: "ray-mid", At: lookupAt.Add(-5 * time.Minute)})
+		idx.Observe(Login{ClientIP: "192.0.2.10", Host: "app.internal", UserEmail: "USER-A", RayID: "ray-upper", At: lookupAt})
+
+		// Exact lower-boundary hit and 1s miss on dedicated keys.
+		idx.Observe(Login{ClientIP: "192.0.2.11", Host: "app.internal", UserEmail: "user-b", RayID: "ray-b", At: lookupAt.Add(-window)})
+		idx.Observe(Login{ClientIP: "192.0.2.12", Host: "app.internal", UserEmail: "user-c", RayID: "ray-c", At: lookupAt.Add(-window - time.Second)})
+
+		// Mid-minute boundary check (bucket-aligned vs sub-minute offset).
+		midAt := lookupAt.Add(30 * time.Second)
+		idx.Observe(Login{ClientIP: "192.0.2.14", Host: "app.internal", UserEmail: "user-mid", RayID: "ray-mid-hit", At: midAt.Add(-window)})
+		idx.Observe(Login{ClientIP: "192.0.2.15", Host: "app.internal", UserEmail: "user-mid-miss", RayID: "ray-mid-miss", At: midAt.Add(-window - time.Second)})
+
+		// Ambiguity within window.
+		idx.Observe(Login{ClientIP: "192.0.2.13", Host: "app.internal", UserEmail: "user-d1", RayID: "ray-d1", At: lookupAt.Add(-window)})
+		idx.Observe(Login{ClientIP: "192.0.2.13", Host: "app.internal", UserEmail: "user-d2", RayID: "ray-d2", At: lookupAt})
+
+		if got := idx.Lookup("192.0.2.10", "app.internal", lookupAt); got != (Match{UserEmail: "USER-A", LoginRayID: "ray-upper", Inferred: true}) {
+			t.Fatalf("in-window match = %+v, want ray-upper", got)
+		}
+		if got := idx.Lookup("192.0.2.11", "app.internal", lookupAt); got != (Match{UserEmail: "user-b", LoginRayID: "ray-b", Inferred: true}) {
+			t.Fatalf("lower-boundary hit = %+v, want ray-b", got)
+		}
+		if got := idx.Lookup("192.0.2.12", "app.internal", lookupAt); got != (Match{}) {
+			t.Fatalf("lower-boundary miss = %+v, want empty", got)
+		}
+		if got := idx.Lookup("192.0.2.13", "app.internal", lookupAt); got != (Match{Ambiguous: true}) {
+			t.Fatalf("ambiguity = %+v, want ambiguous", got)
+		}
+		if got := idx.Lookup("192.0.2.99", "app.internal", lookupAt); got != (Match{}) {
+			t.Fatalf("unknown key = %+v, want empty", got)
+		}
+		if got := idx.Lookup("192.0.2.14", "app.internal", midAt); got != (Match{UserEmail: "user-mid", LoginRayID: "ray-mid-hit", Inferred: true}) {
+			t.Fatalf("mid-minute boundary hit = %+v, want ray-mid-hit", got)
+		}
+		if got := idx.Lookup("192.0.2.15", "app.internal", midAt); got != (Match{}) {
+			t.Fatalf("mid-minute boundary miss = %+v, want empty", got)
+		}
+		if got := idx.Stats(); got != (Stats{Matched: 3, Unmatched: 3, Ambiguous: 1}) {
+			t.Fatalf("stats = %+v, want {Matched:3 Unmatched:3 Ambiguous:1}", got)
+		}
+
+		// Advancing past retention via Lookup must still expire all retained buckets.
+		idx.Lookup("192.0.2.10", "app.internal", lookupAt.Add(retention+2*time.Minute))
+		if idx.Len() != 0 || len(idx.byMinute) != 0 || len(idx.seenRows) != 0 || idx.seenOldest.Len() != 0 {
+			t.Fatalf("retention expiry leaked state: len=%d buckets=%d seen=%d seenHeap=%d", idx.Len(), len(idx.byMinute), len(idx.seenRows), idx.seenOldest.Len())
+		}
+	})
+
+	t.Run("out-of-window buckets are not visited", func(t *testing.T) {
+		idx := populate23h(t)
+		decoyKey := normalizedKey("192.0.2.50", "decoy.internal")
+		idx.Observe(Login{ClientIP: "192.0.2.50", Host: "decoy.internal", UserEmail: "real-user", RayID: "ray-real", At: lookupAt})
+
+		// Plant decoy candidates in retained buckets outside [lookupAt-window, lookupAt].
+		// A full-map scan visits them and observes ambiguity; bounded lookup never reads those buckets.
+		outOfWindowBuckets := []int64{
+			base.Unix() / 60,                    // 23h earlier
+			lookupAt.Add(-window).Unix()/60 - 1, // 1 minute before match window
+			lookupAt.Unix()/60 + 1,              // 1 minute after lookupAt
+		}
+		idx.mu.Lock()
+		for i, bucket := range outOfWindowBuckets {
+			if idx.byMinute[bucket] == nil {
+				idx.byMinute[bucket] = make(map[key]map[*candidate]struct{})
+			}
+			if idx.byMinute[bucket][decoyKey] == nil {
+				idx.byMinute[bucket][decoyKey] = make(map[*candidate]struct{})
+			}
+			idx.byMinute[bucket][decoyKey][&candidate{
+				login: Login{
+					ClientIP:  "192.0.2.50",
+					Host:      "decoy.internal",
+					UserEmail: fmt.Sprintf("decoy-user-%d", i),
+					RayID:     fmt.Sprintf("ray-decoy-%d", i),
+					At:        lookupAt,
+				},
+				key:    decoyKey,
+				bucket: bucket,
+			}] = struct{}{}
+		}
+		idx.mu.Unlock()
+
+		want := Match{UserEmail: "real-user", LoginRayID: "ray-real", Inferred: true}
+		if got := idx.Lookup("192.0.2.50", "decoy.internal", lookupAt); got != want {
+			t.Fatalf("Lookup visited out-of-window bucket(s): got %+v, want %+v", got, want)
+		}
+	})
+}
