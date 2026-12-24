@@ -55,6 +55,12 @@ var (
 	ExportSignalWindows = ExportSignalKey.String("windows")
 	// ExportSignalSpans is the value "spans": Committed spans.
 	ExportSignalSpans = ExportSignalKey.String("spans")
+	// ExportSignalOperationalTraces is the value "operational_traces": Operational traces export pipeline.
+	ExportSignalOperationalTraces = ExportSignalKey.String("operational_traces")
+	// ExportSignalUnknown is the value "unknown": Commit failure with no recorded signal.
+	ExportSignalUnknown = ExportSignalKey.String("unknown")
+	// ExportSignalLogsTraces is the value "logs,traces": Combined logs and traces commit failure.
+	ExportSignalLogsTraces = ExportSignalKey.String("logs,traces")
 )
 
 // IdentityOutcomeKey is cf2otel.identity.outcome: Telemetry attribute `cf2otel.identity.outcome`.
@@ -78,10 +84,12 @@ const PollOutcomeKey = attribute.Key("cf2otel.poll.outcome")
 
 // Values of cf2otel.poll.outcome.
 var (
-	// PollOutcomeOk is the value "ok": Poll completed successfully.
-	PollOutcomeOk = PollOutcomeKey.String("ok")
+	// PollOutcomeSuccess is the value "success": Poll completed successfully.
+	PollOutcomeSuccess = PollOutcomeKey.String("success")
 	// PollOutcomeError is the value "error": Poll failed.
 	PollOutcomeError = PollOutcomeKey.String("error")
+	// PollOutcomeCanceled is the value "canceled": Poll was canceled.
+	PollOutcomeCanceled = PollOutcomeKey.String("canceled")
 )
 
 // PollPhaseKey is cf2otel.poll.phase: Telemetry attribute `cf2otel.poll.phase`.
