@@ -77,7 +77,7 @@ helm install cf2otel oci://ghcr.io/rknightion/charts/cf2otel -f private-values.y
 
 ### Release binaries
 
-Prebuilt Linux, macOS and Windows archives with SHA-256 checksums and SBOMs are published on [GitHub Releases](https://github.com/rknightion/cf2otel/releases).
+Prebuilt Linux, macOS and Windows archives with SHA-256 checksums, keyless Cosign signature bundles and SBOMs are published on [GitHub Releases](https://github.com/rknightion/cf2otel/releases). See [Verify release binaries](docs/getting-started.md#verify-release-binaries) before installing an archive.
 
 ## Documentation
 

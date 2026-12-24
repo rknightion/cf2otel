@@ -29,6 +29,44 @@ The example enables the registered collectors, with `aigateway.metrics` disabled
 
 The [Compose example](https://github.com/rknightion/cf2otel/blob/main/deploy/docker-compose.yaml) labels the container for a five-minute Watchtower schedule and zero cooldown when per-container schedules are enabled. It does not run Watchtower or change the configured image tag. If your Watchtower instance uses the `fastlane` scope, restore the `com.centurylinklabs.watchtower.scope: fastlane` label when adopting this example; otherwise that instance will not select the container.
 
+## Verify release binaries
+
+Each GitHub Release (both stable releases and `v<version>-rc.<n>` release candidates) publishes `cf2otel_<version>_SHA256SUMS` alongside a keyless Cosign Sigstore bundle (`cf2otel_<version>_SHA256SUMS.sigstore.json`). Verify the signature on `cf2otel_<version>_SHA256SUMS` before checking any archive against it.
+
+Signing runs inside the pinned `rknightion/.github` reusable workflow (`binaries.yml`) using GitHub Actions OIDC (`https://token.actions.githubusercontent.com`), so the certificate Subject Alternative Name names that reusable workflow rather than `rknightion/cf2otel`. Always constrain `--certificate-github-workflow-repository` and `--certificate-github-workflow-ref` alongside `--certificate-identity-regexp` so only runs from this repository's `main` branch pass.
+
+Download your platform archive, `cf2otel_<version>_SHA256SUMS` and `cf2otel_<version>_SHA256SUMS.sigstore.json` (where `<version>` is the release version without the leading `v`, for example `0.23.3` or `0.23.3-rc.2`), then verify the manifest and archive with Cosign v3+:
+
+```sh
+cosign verify-blob \
+  --bundle "cf2otel_<version>_SHA256SUMS.sigstore.json" \
+  --certificate-identity-regexp '^https://github\.com/rknightion/\.github/\.github/workflows/binaries\.yml@[0-9a-f]{40}$' \
+  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+  --certificate-github-workflow-repository "rknightion/cf2otel" \
+  --certificate-github-workflow-ref "refs/heads/main" \
+  "cf2otel_<version>_SHA256SUMS"
+
+sha256sum --ignore-missing -c "cf2otel_<version>_SHA256SUMS"
+```
+
+On macOS, replace `sha256sum` with `shasum -a 256`. `cosign verify-blob` prints `Verified OK`.
+
+To restrict verification to a specific release path or pin a single `rknightion/.github` commit SHA, add `--certificate-github-workflow-name` (and optionally `--certificate-github-workflow-trigger`) or replace `--certificate-identity-regexp` with `--certificate-identity` pointing at the exact reusable workflow ref pinned in the release workflow:
+
+| Release type | Calling workflow | `--certificate-github-workflow-name` | `--certificate-github-workflow-trigger` |
+| --- | --- | --- | --- |
+| Stable release | [`release-please.yml`](https://github.com/rknightion/cf2otel/blob/main/.github/workflows/release-please.yml) | `Release` | `push` |
+| Release asset rebuild | [`release-assets.yml`](https://github.com/rknightion/cf2otel/blob/main/.github/workflows/release-assets.yml) | `Release assets` | `workflow_dispatch` |
+| Release candidate | [`auto-rc.yml`](https://github.com/rknightion/cf2otel/blob/main/.github/workflows/auto-rc.yml) | `auto-rc` | `workflow_run` |
+
+You can also verify archive SLSA build provenance with `gh attestation verify` (`--signer-repo rknightion/.github` is required because provenance is attested by the same reusable workflow, and the subject must be an archive rather than `SHA256SUMS`):
+
+```sh
+gh attestation verify "cf2otel_<version>_linux_amd64.tar.gz" \
+  -R rknightion/cf2otel \
+  --signer-repo rknightion/.github
+```
+
 ## Check output
 
 The state directory holds checkpoints. Keep it on persistent storage across restarts. The loopback health endpoint defaults to `127.0.0.1:9464`; the image's healthcheck uses the local CLI probe. In Loki, OTLP log attributes are structured metadata. A query starts with the service label, for example:
