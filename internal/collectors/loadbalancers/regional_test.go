@@ -271,6 +271,93 @@ func TestOriginNameIsOptInCappedWithOther(t *testing.T) {
 	}
 }
 
+func TestOriginOptInGatesRegionOnRegionalValueGroups(t *testing.T) {
+	cases := []struct {
+		name       string
+		fields     []string
+		maxFields  int
+		wantQuery  []string
+		denyQuery  []string
+		wantHealth bool
+		wantRTT    bool
+	}{
+		{
+			name:      "origin-only-no-region",
+			fields:    []string{"count", "dimensions_selectedPoolName", "dimensions_region", "dimensions_selectedOriginName"},
+			maxFields: 4,
+			wantQuery: []string{"selectedOriginName"},
+			denyQuery: []string{"region"},
+		},
+		{
+			name:       "budget-fits-health-without-region",
+			fields:     []string{"count", "dimensions_selectedPoolName", "dimensions_region", "dimensions_selectedPoolHealthy", "dimensions_selectedPoolHealthChecksEnabled", "dimensions_selectedOriginName"},
+			maxFields:  4,
+			wantQuery:  []string{"selectedPoolHealthy", "selectedPoolHealthChecksEnabled"},
+			denyQuery:  []string{"region", "selectedOriginName"},
+			wantHealth: true,
+		},
+		{
+			name:       "health-pair-and-origin-select-region",
+			fields:     []string{"count", "dimensions_selectedPoolName", "dimensions_region", "dimensions_selectedPoolHealthy", "dimensions_selectedPoolHealthChecksEnabled", "dimensions_selectedOriginName"},
+			maxFields:  6,
+			wantQuery:  []string{"region", "selectedPoolHealthy", "selectedPoolHealthChecksEnabled", "selectedOriginName"},
+			wantHealth: true,
+		},
+		{
+			name:      "rtt-and-origin-budget-selects-region-and-rtt",
+			fields:    allLBFields,
+			maxFields: 4,
+			wantQuery: []string{"region", "selectedPoolAvgRttMs"},
+			denyQuery: []string{"selectedPoolHealthy", "selectedOriginName"},
+			wantRTT:   true,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			f := regionalFixture(t)
+			f.fields = tc.fields
+			f.settings = map[string]any{"maxNumberOfFields": tc.maxFields}
+			f.data = []any{
+				lbRow(10, map[string]any{"selectedPoolName": "alpha", "region": "WEU", "selectedPoolHealthy": 1, "selectedPoolHealthChecksEnabled": 1, "selectedPoolAvgRttMs": 40, "selectedOriginName": "o-big"}),
+			}
+			c, e, r := setupAPIWith(t, f.serve, time.Minute, 500, func(cfg *config.Config) {
+				cfg.LoadBalancers = config.LoadBalancersConfig{OriginNames: true, MaxOriginSeries: 10}
+			})
+			if err := run(c, e); err != nil {
+				t.Fatal(err)
+			}
+			q := f.dataQueries[0]
+			for _, w := range tc.wantQuery {
+				if !strings.Contains(q, w) {
+					t.Errorf("%s missing from %s", w, q)
+				}
+			}
+			for _, d := range tc.denyQuery {
+				if strings.Contains(q, d) {
+					t.Errorf("unexpected %s selected: %s", d, q)
+				}
+			}
+			if got := len(series(t, r, regionHealthMetric)) > 0; got != tc.wantHealth {
+				t.Errorf("health present=%v want %v", got, tc.wantHealth)
+			}
+			if got := len(series(t, r, rttMetric)) > 0; got != tc.wantRTT {
+				t.Errorf("rtt present=%v want %v", got, tc.wantRTT)
+			}
+			reqs := series(t, r, requestMetric)
+			if len(reqs) != 1 {
+				t.Errorf("unexpected request series count: %v", reqs)
+			}
+			total := 0.0
+			for _, v := range reqs {
+				total += v
+			}
+			if total != 10 {
+				t.Errorf("request total=%v want 10", total)
+			}
+		})
+	}
+}
+
 func TestRTTWithoutHealthPairTreatsZeroAsUnknown(t *testing.T) {
 	f := regionalFixture(t)
 	f.fields = []string{"count", "dimensions_selectedPoolName", "dimensions_region", "dimensions_selectedPoolAvgRttMs"}
