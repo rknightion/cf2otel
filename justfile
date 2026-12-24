@@ -178,11 +178,11 @@ vuln:
 
 # The Python slice of the gate, also run by hosted CI
 [group('check')]
-python-check: python-fmt-check python-lint typecheck verify-deployment-test gen-check
+python-check: python-fmt-check python-lint typecheck verify-deployment-test grafana-test gen-check
 
 # The Go and Python gate
 [group('check')]
-check: fmt-check lint typecheck vet test tidy-check build vuln gen-check
+check: fmt-check lint typecheck vet test tidy-check build vuln gen-check grafana-test
 
 # Confirm the requested revision through the provisioned Grafana read path.
 # Set CF2OTEL_DEPLOY_QUERY_URL and CF2OTEL_DEPLOY_TOKEN_FILE on the authorized
@@ -193,6 +193,13 @@ verify-deployment sha:
 # Exercise the deployment verifier without a live provider or real credentials.
 verify-deployment-test:
     uv run --locked python -B -m unittest discover -s scripts -p test_verify_deployment.py
+
+# Exercise Grafana dashboard and alert rule contracts (requires promtool on PATH)
+[group('check')]
+[no-exit-message]
+grafana-test:
+    command -v promtool >/dev/null || { echo "grafana-test: promtool not found on PATH" >&2; exit 1; }
+    uv run --locked python -B -m unittest discover -s grafana -p 'test_*.py'
 
 # Build release archives locally without publishing
 [group('build')]
