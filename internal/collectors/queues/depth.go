@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"math"
 	"time"
 	"unicode/utf8"
@@ -24,72 +23,57 @@ func (c *groupsCollector) collectDepth(ctx context.Context, request cfapi.GraphQ
 		return nil, nil
 	}
 	var points []metricValue
+	dims := []string{queueTimestampField, queueIDField}
 	// Root's queue-filter-proof.json validated the scalar string ReadMessage.
 	// queueId is internal grouping only; no action/outcome split of averages.
-	dims := []string{queueTimestampField, queueIDField}
-	capacity := settings.MaxNumberOfFields - len(dims)
-	if availableField(settings.AvailableFields, queueIDField) && capacity > 0 {
-		var fields []depthField
-		for _, f := range []depthField{{"avg.lagTime", semconv.MetricQueuesMessageLag, 1000}, {"avg.retryCount", semconv.MetricQueuesMessageRetries, 1}} {
-			if availableField(settings.AvailableFields, f.field) {
-				fields = append(fields, f)
-			}
+	for _, chunk := range cfapi.ChunkBudgetFields(settings, dims, []depthField{{"avg.lagTime", semconv.MetricQueuesMessageLag, 1000}, {"avg.retryCount", semconv.MetricQueuesMessageRetries, 1}}, func(f depthField) string { return f.field }) {
+		request.WantedFields = chunk.Fields
+		request.Filter = map[string]any{"actionType": "ReadMessage"}
+		rows, err := c.queryDepthRows(ctx, request, settings)
+		if err != nil {
+			return nil, err
 		}
-		for len(fields) > 0 {
-			n := min(capacity, len(fields))
-			chunk := fields[:n]
-			fields = fields[n:]
-			request.WantedFields = append([]string(nil), dims...)
-			for _, f := range chunk {
-				request.WantedFields = append(request.WantedFields, f.field)
-			}
-			request.Filter = map[string]any{"actionType": "ReadMessage"}
-			rows, err := c.queryDepthRows(ctx, request, settings)
+		var latest time.Time
+		seen := map[string]bool{}
+		for _, row := range rows {
+			bucket, err := rowBucket(row)
 			if err != nil {
 				return nil, err
 			}
-			var latest time.Time
-			seen := map[string]bool{}
+			raw, _ := fieldValue(row, queueIDField)
+			queue, ok := queueIdentifier(raw)
+			if !ok {
+				return nil, errors.New("missing internal Queue depth grouping")
+			}
+			keyBytes, _ := json.Marshal([]string{queue, bucket.Format(time.RFC3339Nano)})
+			key := string(keyBytes)
+			if seen[key] {
+				return nil, errors.New("duplicate ambiguous Queue average bucket")
+			}
+			seen[key] = true
+			if bucket.After(latest) {
+				latest = bucket
+			}
+		}
+		for _, f := range chunk.Items {
+			var maximum float64
+			found := false
 			for _, row := range rows {
-				bucket, err := rowBucket(row)
+				bucket, _ := rowBucket(row)
+				if !bucket.Equal(latest) {
+					continue
+				}
+				value, exists, err := cfapi.DepthNumber(row, f.field)
 				if err != nil {
 					return nil, err
 				}
-				raw, _ := fieldValue(row, queueIDField)
-				queue, ok := queueIdentifier(raw)
-				if !ok {
-					return nil, errors.New("missing internal Queue depth grouping")
-				}
-				keyBytes, _ := json.Marshal([]string{queue, bucket.Format(time.RFC3339Nano)})
-				key := string(keyBytes)
-				if seen[key] {
-					return nil, errors.New("duplicate ambiguous Queue average bucket")
-				}
-				seen[key] = true
-				if bucket.After(latest) {
-					latest = bucket
+				if exists && (!found || value > maximum) {
+					maximum = value
+					found = true
 				}
 			}
-			for _, f := range chunk {
-				var maximum float64
-				found := false
-				for _, row := range rows {
-					bucket, _ := rowBucket(row)
-					if !bucket.Equal(latest) {
-						continue
-					}
-					value, exists, err := depthNumber(row, f.field)
-					if err != nil {
-						return nil, err
-					}
-					if exists && (!found || value > maximum) {
-						maximum = value
-						found = true
-					}
-				}
-				if found {
-					points = append(points, metricValue{name: f.metric, kind: gaugeMetric, value: maximum / f.divisor})
-				}
+			if found {
+				points = append(points, metricValue{name: f.metric, kind: gaugeMetric, value: maximum / f.divisor})
 			}
 		}
 	}
@@ -99,7 +83,7 @@ func (c *groupsCollector) collectDepth(ctx context.Context, request cfapi.GraphQ
 	fields := append(append([]string(nil), dims...), "sum.billableOperations")
 	entitled := len(fields) <= settings.MaxNumberOfFields
 	for _, f := range fields {
-		entitled = entitled && availableField(settings.AvailableFields, f)
+		entitled = entitled && cfapi.AvailableField(settings.AvailableFields, f)
 	}
 	if entitled {
 		request.WantedFields = fields
@@ -150,27 +134,6 @@ func (c *groupsCollector) collectDepth(ctx context.Context, request cfapi.GraphQ
 		}
 	}
 	return points, nil
-}
-
-func depthNumber(row map[string]any, field string) (float64, bool, error) {
-	raw, _ := fieldValue(row, field)
-	if n, ok := raw.(json.Number); ok {
-		value, err := n.Float64()
-		if err != nil {
-			return 0, false, fmt.Errorf("invalid optional Queue field %s: %w", field, err)
-		}
-		raw = value
-	}
-	if raw == nil {
-		return 0, false, nil
-	}
-	if n, ok := cfapi.PlatformNumber(raw); ok {
-		return n, true, nil
-	}
-	if n, ok := raw.(float64); ok && n < 0 && !math.IsInf(n, 0) {
-		return 0, false, nil
-	}
-	return 0, false, fmt.Errorf("invalid optional Queue field %s", field)
 }
 
 func (c *groupsCollector) queryDepthRows(ctx context.Context, request cfapi.GraphQLRequest, settings cfapi.DatasetSettings) ([]map[string]any, error) {

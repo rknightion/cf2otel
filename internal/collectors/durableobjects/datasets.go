@@ -20,7 +20,7 @@ import (
 
 const (
 	durableObjectsQueryLimit = 10000
-	durableObjectsBucket     = 5 * time.Minute
+	durableObjectsBucket     = collector.FiveMinuteBucket
 	durableObjectsTimeField  = "dimensions.datetimeFiveMinutes"
 )
 
@@ -69,10 +69,6 @@ var durableObjectsDatasets = []datasetSpec{
 	},
 }
 
-type datasetSettingsReader interface {
-	DatasetSettings(context.Context, cfapi.Scope, string, string) (cfapi.DatasetSettings, error)
-}
-
 type datasetCollector struct {
 	cfg       *config.Config
 	api       cfapi.Client
@@ -91,7 +87,7 @@ func (*datasetCollector) Lag() time.Duration             { return 10 * time.Minu
 
 // LagAt exposes only complete UTC five-minute buckets to the scheduler.
 func (c *datasetCollector) LagAt(now time.Time) time.Duration {
-	return now.Sub(now.UTC().Add(-c.Lag()).Truncate(5 * time.Minute))
+	return collector.FiveMinuteLagAt(now, c.Lag())
 }
 
 type metricPoint struct {
@@ -118,38 +114,13 @@ func (c *datasetCollector) CollectWindow(ctx context.Context, from, to time.Time
 	if seriesLimit <= 0 {
 		return from, errors.New("platform.max_metric_series_per_window must be positive")
 	}
-	reader, ok := c.api.(datasetSettingsReader)
-	if !ok {
-		return from, errors.New("cloudflare client does not expose durable objects dataset settings")
-	}
-	settings, err := reader.DatasetSettings(ctx, cfapi.AccountScope, c.cfg.Cloudflare.AccountID, c.spec.dataset)
+	settings, err := cfapi.ReadAccountDatasetSettings(ctx, c.api, c.cfg.Cloudflare.AccountID, c.spec.dataset, true)
 	if err != nil {
-		return from, fmt.Errorf("read %s dataset settings: %w", c.spec.name, err)
+		return from, err
 	}
-	if !settings.Enabled {
-		return from, fmt.Errorf("durable objects dataset %s is disabled", c.spec.dataset)
-	}
-	if settings.MaxNumberOfFields <= 0 {
-		return from, fmt.Errorf("durable objects dataset %s has an invalid field limit", c.spec.dataset)
-	}
-	if settings.MaxPageSize <= 0 {
-		return from, fmt.Errorf("durable objects dataset %s has an invalid page-size limit", c.spec.dataset)
-	}
-	if settings.MaxDuration <= 0 || settings.NotOlderThan <= 0 {
-		return from, fmt.Errorf("durable objects dataset %s is missing its duration or retention limit", c.spec.dataset)
-	}
-	for _, field := range []string{c.spec.valueField, durableObjectsTimeField} {
-		if !availableField(settings.AvailableFields, field) {
-			return from, fmt.Errorf("durable objects dataset %s is missing required field %s", c.spec.dataset, field)
-		}
-	}
-
-	fields := []string{c.spec.valueField, durableObjectsTimeField}
-	if len(fields) > settings.MaxNumberOfFields {
-		return from, fmt.Errorf("durable objects dataset %s needs %d required fields, limit %d", c.spec.dataset, len(fields), settings.MaxNumberOfFields)
-	}
-	if len(fields) < settings.MaxNumberOfFields && availableField(settings.AvailableFields, "dimensions."+resourceDimension) {
-		fields = append(fields, "dimensions."+resourceDimension)
+	fields, err := cfapi.SelectDatasetFields(c.spec.dataset, settings, []string{c.spec.valueField, durableObjectsTimeField}, "dimensions."+resourceDimension)
+	if err != nil {
+		return from, err
 	}
 	limit := settings.MaxPageSize
 	if limit > durableObjectsQueryLimit {
@@ -165,13 +136,9 @@ func (c *datasetCollector) CollectWindow(ctx context.Context, from, to time.Time
 		Limit:        limit,
 	}
 
-	completeFrom := ceilBucket(from)
-	completeTo := floorBucket(to)
-	if completeTo.Before(from) {
-		completeTo = from
-	}
-	if !completeFrom.Before(completeTo) {
-		return from, errors.New("window contains no complete five-minute bucket")
+	completeFrom, completeTo, err := collector.CompleteFiveMinuteWindow(from, to)
+	if err != nil {
+		return from, err
 	}
 	rows, err := c.queryRows(ctx, request, completeFrom, completeTo)
 	if err != nil {
@@ -257,7 +224,7 @@ func (c *datasetCollector) aggregate(rows []map[string]any, from, to time.Time) 
 		if err != nil {
 			return 0, false, fmt.Errorf("row %d: %w", index, err)
 		}
-		if bucket.Before(from) || !bucket.Before(to) || bucket.Add(durableObjectsBucket).After(to) {
+		if !collector.InFiveMinuteWindow(bucket, from, to) {
 			continue
 		}
 		value, err := rowMetricValue(row, c.spec.valueField)
@@ -285,32 +252,7 @@ func (c *datasetCollector) aggregate(rows []map[string]any, from, to time.Time) 
 }
 
 func rowBucket(row map[string]any) (time.Time, error) {
-	dimensions, ok := row["dimensions"].(map[string]any)
-	if !ok {
-		return time.Time{}, errors.New("missing dimensions")
-	}
-	value, ok := dimensions["datetimeFiveMinutes"]
-	if !ok {
-		return time.Time{}, errors.New("missing dimensions.datetimeFiveMinutes")
-	}
-	var bucket time.Time
-	switch value := value.(type) {
-	case time.Time:
-		bucket = value
-	case string:
-		parsed, err := time.Parse(time.RFC3339Nano, value)
-		if err != nil {
-			return time.Time{}, errors.New("invalid dimensions.datetimeFiveMinutes")
-		}
-		bucket = parsed
-	default:
-		return time.Time{}, errors.New("invalid dimensions.datetimeFiveMinutes")
-	}
-	bucket = bucket.UTC()
-	if !bucket.Equal(bucket.Truncate(durableObjectsBucket)) {
-		return time.Time{}, errors.New("datetimeFiveMinutes is not aligned to a five-minute bucket")
-	}
-	return bucket, nil
+	return collector.AlignedFiveMinuteRowBucket(row)
 }
 
 func rowMetricValue(row map[string]any, field string) (float64, error) {
@@ -331,30 +273,6 @@ func rowMetricValue(row map[string]any, field string) (float64, error) {
 		return 0, errors.New("metric value is not a finite nonnegative number")
 	}
 	return value, nil
-}
-
-func availableField(available []string, wanted string) bool {
-	for _, field := range available {
-		if strings.EqualFold(field, wanted) {
-			return true
-		}
-		if prefix, suffix, ok := strings.Cut(wanted, "."); ok && strings.EqualFold(field, prefix+"_"+suffix) {
-			return true
-		}
-	}
-	return false
-}
-
-func floorBucket(value time.Time) time.Time {
-	return value.UTC().Truncate(durableObjectsBucket)
-}
-
-func ceilBucket(value time.Time) time.Time {
-	floor := floorBucket(value)
-	if floor.Equal(value.UTC()) {
-		return floor
-	}
-	return floor.Add(durableObjectsBucket)
 }
 
 func capMetricSeries(collectorName string, points []metricPoint, limit int, logger *slog.Logger) []metricPoint {
