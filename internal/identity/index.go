@@ -195,19 +195,27 @@ func (idx *MemoryIndex) Lookup(ip, host string, at time.Time) Match {
 	k := normalizedKey(ip, host)
 	var chosen *candidate
 	var user string
-	for _, keyed := range idx.byMinute {
-		for c := range keyed[k] {
-			if c.login.At.After(at) || at.Sub(c.login.At) > idx.window {
-				continue
+	if len(idx.byMinute) > 0 {
+		minBucket := at.Add(-idx.window).Unix() / 60
+		maxBucket := at.Unix() / 60
+		if span := maxBucket - minBucket; span >= 1440 && int64(len(idx.byMinute)) <= span {
+			for bucket, keyed := range idx.byMinute {
+				if bucket < minBucket || bucket > maxBucket {
+					continue
+				}
+				if match, ambiguous := idx.scanBucket(keyed[k], at, &user, &chosen); ambiguous {
+					return match
+				}
 			}
-			u := strings.ToLower(strings.TrimSpace(c.login.UserEmail))
-			if user != "" && user != u {
-				idx.stats.Ambiguous++
-				return Match{Ambiguous: true}
-			}
-			user = u
-			if chosen == nil || rankLess(chosen.login.At, chosen.fingerprint, c.login.At, c.fingerprint) {
-				chosen = c
+		} else {
+			for bucket := minBucket; bucket <= maxBucket; bucket++ {
+				keyed := idx.byMinute[bucket]
+				if keyed == nil {
+					continue
+				}
+				if match, ambiguous := idx.scanBucket(keyed[k], at, &user, &chosen); ambiguous {
+					return match
+				}
 			}
 		}
 	}
@@ -217,6 +225,24 @@ func (idx *MemoryIndex) Lookup(ip, host string, at time.Time) Match {
 	}
 	idx.stats.Matched++
 	return Match{UserEmail: chosen.login.UserEmail, LoginRayID: chosen.login.RayID, Inferred: true}
+}
+
+func (idx *MemoryIndex) scanBucket(bucketCandidates map[*candidate]struct{}, at time.Time, user *string, chosen **candidate) (Match, bool) {
+	for c := range bucketCandidates {
+		if c.login.At.After(at) || at.Sub(c.login.At) > idx.window {
+			continue
+		}
+		u := strings.ToLower(strings.TrimSpace(c.login.UserEmail))
+		if *user != "" && *user != u {
+			idx.stats.Ambiguous++
+			return Match{Ambiguous: true}, true
+		}
+		*user = u
+		if *chosen == nil || rankLess((*chosen).login.At, (*chosen).fingerprint, c.login.At, c.fingerprint) {
+			*chosen = c
+		}
+	}
+	return Match{}, false
 }
 
 func (idx *MemoryIndex) Stats() Stats {
