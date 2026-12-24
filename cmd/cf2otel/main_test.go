@@ -147,6 +147,98 @@ func TestUnknownDatasetListsValidNames(t *testing.T) {
 	}
 }
 
+func TestUnknownExploreTargetListsValidNames(t *testing.T) {
+	stateDir := t.TempDir()
+	configPath := writeRunConfig(t, stateDir, "http://localhost:1", "https://localhost:1")
+	t.Setenv("CF2OTEL_CLOUDFLARE__API_TOKEN", "test-token")
+	t.Setenv("CF2OTEL_OTLP__GRAFANA_CLOUD__TOKEN", "test-token")
+	err := run([]string{"-config", configPath, "-explore", "invalid-target"})
+	if err == nil {
+		t.Fatal("accepted unknown explore target")
+	}
+	for _, want := range []string{"invalid-target", "access", "ai_gateway", "http"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Fatalf("unknown explore target error missing %q: %v", want, err)
+		}
+	}
+}
+
+func TestPrintEffectiveConfigAllowsInvalidRuntimeConfig(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.yaml")
+	if err := os.WriteFile(path, []byte("log:\n  level: invalid-level\nstate:\n  dir: "+fmt.Sprintf("%q", t.TempDir())+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("CF2OTEL_CLOUDFLARE__API_TOKEN", "")
+	t.Setenv("CF2OTEL_OTLP__GRAFANA_CLOUD__TOKEN", "secret-otel-token")
+	t.Setenv("CF2OTEL_OTLP__HEADERS__X_CUSTOM", "secret-header")
+
+	output, err := captureStdout(t, func() error {
+		return run([]string{"-config", path, "-print-effective-config"})
+	})
+	if err != nil {
+		t.Fatalf("print-effective-config failed on invalid runtime config: %v", err)
+	}
+	var parsed map[string]any
+	if err := json.Unmarshal([]byte(output), &parsed); err != nil {
+		t.Fatalf("print-effective-config output is not valid JSON: %v\n%s", err, output)
+	}
+	if strings.Contains(output, "secret-otel-token") || strings.Contains(output, "secret-header") || !strings.Contains(output, "[REDACTED]") {
+		t.Fatalf("print-effective-config leaked secret or omitted redaction:\n%s", output)
+	}
+}
+
+func TestDryRunAllowsMissingOTLPEndpoint(t *testing.T) {
+	started := time.Now().UTC().Truncate(time.Second)
+	var cloudflareRequests atomic.Int32
+	apiServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		cloudflareRequests.Add(1)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"success":true,"result":[],"result_info":{"per_page":1000}}`))
+	}))
+	defer apiServer.Close()
+
+	stateDir := t.TempDir()
+	path := filepath.Join(t.TempDir(), "config.yaml")
+	content := fmt.Sprintf("cloudflare:\n  account_id: test-account\n  api_base: %q\nstate:\n  dir: %q\nidentity:\n  enabled: false\n", apiServer.URL, stateDir)
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	checkpointPath := filepath.Join(stateDir, "checkpoints.json")
+	seed, err := json.Marshal(map[string]time.Time{"access.logins": started.Add(-5 * time.Minute)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(checkpointPath, seed, 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	t.Setenv("CF2OTEL_CLOUDFLARE__API_TOKEN", "test-token")
+	output, err := captureStdout(t, func() error {
+		return run([]string{"-config", path, "-dry-run", "-once", "-datasets", "access.logins"})
+	})
+	if err != nil {
+		t.Fatalf("dry-run without otlp.endpoint failed: %v", err)
+	}
+	got, err := os.ReadFile(checkpointPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(got, seed) {
+		t.Fatalf("dry-run changed checkpoint bytes\n before: %s\n after:  %s", seed, got)
+	}
+	if cloudflareRequests.Load() == 0 {
+		t.Fatal("dry-run did not execute the seeded collector window")
+	}
+	if !strings.Contains(output, "dry-run access.logins: records=") {
+		t.Fatalf("dry-run summary missing collector line: %q", output)
+	}
+
+	t.Setenv("CF2OTEL_CLOUDFLARE__API_TOKEN", "")
+	if err := run([]string{"-config", path, "-dry-run", "-once", "-datasets", "access.logins"}); err == nil || !strings.Contains(err.Error(), "cloudflare.api_token is required") {
+		t.Fatalf("dry-run skipped Cloudflare credential validation: %v", err)
+	}
+}
+
 func writeRunConfig(t *testing.T, stateDir, apiBase, otlpEndpoint string) string {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "config.yaml")
