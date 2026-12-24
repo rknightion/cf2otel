@@ -102,6 +102,68 @@ Logs without a cost are omitted, and [delivery retries](delivery.md) can
 repeat logs, so the sum is not an exact bill. No matching data is treated as zero, and query errors
 are treated as OK. Check log delivery and Loki query health independently.
 
+## Health and pipeline status endpoints
+
+The loopback health listener (`health.listen`, default `127.0.0.1:9464`) serves two separate endpoints on loopback only and never binds externally:
+
+| Path | Purpose | Healthy | Unhealthy or not ready |
+| --- | --- | --- | --- |
+| `GET /healthz` | Process-only liveness | HTTP `200` with `{"status":"ok"}` | HTTP `503` when configuration is unavailable |
+| `GET /statusz` | Pipeline poll freshness and per-signal OTLP delivery status | HTTP `200` with `status: "ok"` | HTTP `503` with `status: "starting"` or `status: "unhealthy"` |
+
+`/healthz`, the `-healthcheck` CLI flag and the Helm chart probes stay process-only liveness checks. They continue to return healthy while `/statusz` reports `503`, so a transient Cloudflare or OTLP outage does not restart the container or drop it from Kubernetes readiness.
+
+`/statusz` returns a bounded JSON document without configuration values, raw error bodies, credentials or source identifiers:
+
+```json
+{
+  "status": "unhealthy",
+  "reasons": ["delivery_failure"],
+  "started_at": "2026-12-24T12:00:00Z",
+  "polls": {
+    "status": "ok",
+    "starting_collectors": [],
+    "stale_collectors": [],
+    "collectors": {
+      "access.logins": {
+        "status": "ok",
+        "interval_seconds": 300,
+        "stale_after_seconds": 900,
+        "last_success_at": "2026-12-24T12:04:12Z",
+        "age_seconds": 48,
+        "consecutive_failures": 0
+      }
+    }
+  },
+  "delivery": {
+    "status": "failing",
+    "failing_signals": ["logs"],
+    "signals": {
+      "logs": {
+        "status": "failing",
+        "last_failure_at": "2026-12-24T12:04:12Z",
+        "consecutive_failures": 1
+      },
+      "metrics": {
+        "status": "ok",
+        "last_success_at": "2026-12-24T12:04:30Z",
+        "consecutive_failures": 0
+      },
+      "traces": {
+        "status": "idle",
+        "consecutive_failures": 0
+      }
+    }
+  }
+}
+```
+
+The `reasons` array distinguishes why `/statusz` returned `503`:
+
+- `starting`: one or more registered collectors have not yet completed an initial successful poll, no collectors are registered, or no OTLP signal export has succeeded yet. Top-level `status` is `"starting"` when no failure condition is active.
+- `stale_polls`: one or more registered collectors have exceeded their staleness threshold. Each registered collector uses `3 * interval` derived from its actual registered polling interval (matching the `cf2otel-collector-stale` alert rule, for example 900 seconds for a 5-minute collector or 10800 seconds for an hourly collector). Before a collector's first success, staleness is measured from `started_at`, so a collector that never succeeds transitions from `"starting"` to `"stale"` once its threshold elapses. Disabled collectors are not registered and do not affect `/statusz`.
+- `delivery_failure`: the latest OTLP export failed for one or more signals. Signals (`logs`, `metrics`, `traces` and `operational_traces` once observed) are tracked independently, so a healthy signal cannot mask a failing signal. Signals that have not yet attempted an export report `"idle"` and do not block HTTP `200`. A failing signal returns to `"ok"` once a subsequent export for that signal succeeds.
+
 ## Container is unhealthy
 
 The health listener is loopback-only. Confirm that the config file and persistent state directory are readable or writable respectively by UID 65532, and that both secrets and the required account and OTLP settings are present.
