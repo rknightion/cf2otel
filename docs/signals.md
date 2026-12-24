@@ -944,7 +944,7 @@ region, health pair, RTT. Degradation is per group:
   because without the checks-enabled flag a disabled pool looks unhealthy.
 - A missing group omits only its signal. With no optional field advertised the
   existing request counts are unchanged.
-- `region` is selected only when a value group (health pair, RTT or the origin opt-in)
+- `region` is selected only when a regional value group (health pair or RTT)
   also fits, since alone it would split rows for no signal.
 - Without `region` for a zone, that zone's series carry the pool name only, so one gauge
   can mix series with and without `cloudflare.loadbalancers.region` when zones differ in
@@ -957,9 +957,10 @@ Unknown is omitted, never fabricated. A row with health checks disabled (or miss
 a missing or non-0/1 health value, a missing RTT or a missing region contributes
 nothing to the signal it cannot support. The monitors measure RTT, so a pool with
 health checks disabled reports 0 for "not measured": with the health pair selected, RTT
-counts only from rows with checks enabled; without the pair a reported 0 is treated as
-unknown. A disabled-checks pool never contributes an RTT of 0; an account or zone without load balancing
-emits no series and no error.
+counts only from rows with checks enabled, so an RTT of 0 with health checks enabled is
+counted as measured and has not been verified on a live account; without the pair a
+reported 0 is treated as unknown. A disabled-checks pool never contributes an RTT of 0;
+an account or zone without load balancing emits no series and no error.
 
 Aggregation within one pool and region and the trailing window: health is the
 **minimum** over rows (any unhealthy row reads 0); RTT is the **request-count-weighted

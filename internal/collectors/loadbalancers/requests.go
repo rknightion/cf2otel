@@ -166,32 +166,40 @@ func (c *healthCollector) requests(ctx context.Context, pools []pool, budget int
 			return none, fmt.Errorf("load balancer requests window exceeds duration or retention")
 		}
 		base := append([]string(nil), fields...)
-		// Region is only a label for the value groups; it is selected only when at least
-		// one of them (or the origin opt-in) also fits, else it would split rows for nothing.
-		values := [][]string{healthGroup, rttGroup}
-		if c.originNames {
-			values = append(values, originGroup)
+		// Region is only a label for the regional value groups (health or RTT); it is
+		// selected only when at least one of them also fits, else it splits rows for nothing.
+		// Origin name labels only the request gauge and never justifies selecting region.
+		type fieldGroup struct {
+			fields        []string
+			regionalValue bool
 		}
-		pick := func(withRegion bool) (picked []string, anyValue bool) {
+		values := []fieldGroup{
+			{fields: healthGroup, regionalValue: true},
+			{fields: rttGroup, regionalValue: true},
+		}
+		if c.originNames {
+			values = append(values, fieldGroup{fields: originGroup})
+		}
+		pick := func(withRegion bool) (picked []string, anyRegional bool) {
 			picked = append([]string(nil), base...)
 			groups := values
 			if withRegion {
-				groups = append([][]string{regionGroup}, values...)
+				groups = append([]fieldGroup{{fields: regionGroup}}, values...)
 			}
 			for _, group := range groups {
 				all := true
-				for _, f := range group {
+				for _, f := range group.fields {
 					all = all && advertised(s, f)
 				}
-				if all && len(picked)+len(group) <= s.MaxNumberOfFields {
-					picked = append(picked, group...)
-					anyValue = anyValue || &group[0] != &regionGroup[0]
+				if all && len(picked)+len(group.fields) <= s.MaxNumberOfFields {
+					picked = append(picked, group.fields...)
+					anyRegional = anyRegional || group.regionalValue
 				}
 			}
-			return picked, anyValue
+			return picked, anyRegional
 		}
-		fields, anyValue := pick(true)
-		if !anyValue {
+		fields, anyRegional := pick(true)
+		if !anyRegional {
 			fields, _ = pick(false)
 		}
 		limit := min(s.MaxPageSize, 10000)
