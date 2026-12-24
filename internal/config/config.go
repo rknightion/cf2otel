@@ -844,11 +844,3 @@ func validHTTPRouteTemplate(template string) bool {
 
 func (c Config) RedactedJSON() ([]byte, error) { return json.MarshalIndent(c, "", "  ") }
 func (c Config) String() string                { b, _ := c.RedactedJSON(); return string(b) }
-func (c Config) WriteRedacted(f *os.File) error {
-	b, err := c.RedactedJSON()
-	if err != nil {
-		return err
-	}
-	_, err = f.Write(b)
-	return err
-}
