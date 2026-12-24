@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.3](https://github.com/rknightion/cf2otel/compare/v0.23.2...v0.23.3) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** update module github.com/prometheus/common to v0.75.0 ([#596](https://github.com/rknightion/cf2otel/issues/596)) ([f660196](https://github.com/rknightion/cf2otel/commit/f66019686345ef696201ce8f2aa76e31d4da30a0))
+
 ## [0.23.2](https://github.com/rknightion/cf2otel/compare/v0.23.1...v0.23.2) (2026-12-23)
 
 
