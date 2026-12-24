@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/rknightion/cf2otel/internal/cfapi"
@@ -150,49 +151,60 @@ func (c *testsCollector) results(ctx context.Context, row testRow, q url.Values)
 	return metrics, nil
 }
 
-func (c *testsCollector) Collect(ctx context.Context, e telemetry.Emitter) error {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	batch, ok := e.(telemetry.SnapshotBatchEmitter)
-	if !ok {
-		return fmt.Errorf("DEX requires expiring snapshot batch emitter")
+const resultWorkers = 4
+
+type rowOutcome struct {
+	values []measurement
+	ok     bool
+	failed bool
+}
+
+func (c *testsCollector) fetchResults(ctx context.Context, rows []testRow, q url.Values) ([]measurement, int, int) {
+	if len(rows) == 0 {
+		return nil, 0, 0
 	}
-	if c.api == nil || c.account == "" || c.window < time.Hour || c.window > 168*time.Hour || c.maxTests < 1 || c.maxTests > 10000 || c.limit < 6 || c.limit > 5000 || c.interval <= 0 {
-		return fmt.Errorf("invalid DEX snapshot configuration")
+	workers := min(resultWorkers, len(rows))
+	outcomes := make([]rowOutcome, len(rows))
+	var next atomic.Int64
+	var wg sync.WaitGroup
+	for range workers {
+		wg.Go(func() {
+			for {
+				if ctx.Err() != nil {
+					return
+				}
+				i := int(next.Add(1)) - 1
+				if i >= len(rows) {
+					return
+				}
+				result, err := c.results(ctx, rows[i], q)
+				if err != nil {
+					outcomes[i] = rowOutcome{failed: true}
+					continue
+				}
+				outcomes[i] = rowOutcome{values: result, ok: true}
+			}
+		})
 	}
-	rows, err := c.catalog(ctx)
-	if err != nil {
-		return err
-	}
-	now := time.Now().UTC().Truncate(time.Millisecond)
-	q := url.Values{"from": {now.Add(-c.window).Format("2006-01-02T15:04:05.000Z")}, "to": {now.Format("2006-01-02T15:04:05.000Z")}, "interval": {"minute"}}
+	wg.Wait()
 	var values []measurement
 	successes, failed := 0, 0
-	for _, row := range rows {
-		result, err := c.results(ctx, row, q)
-		if err != nil {
+	for _, out := range outcomes {
+		if out.failed {
 			failed++
 			continue
 		}
-		successes++
-		values = append(values, result...)
-	}
-	if err := ctx.Err(); err != nil {
-		return err
-	}
-	if len(rows) > 0 && successes == 0 {
-		return fmt.Errorf("DEX all %d test result requests failed", failed)
-	}
-	sort.Slice(values, func(i, j int) bool {
-		a, b := values[i].key, values[j].key
-		if a.name != b.name {
-			return a.name < b.name
+		if out.ok {
+			successes++
+			values = append(values, out.values...)
 		}
-		if a.kind != b.kind {
-			return a.kind < b.kind
-		}
-		return a.metric < b.metric
-	})
+	}
+	return values, successes, failed
+}
+
+func (c *testsCollector) publish(ctx context.Context, batch telemetry.SnapshotBatchEmitter, values []measurement) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	// Sticky admission bounds named point identities across polls until restart.
 	// Reserve two HTTP plus four traceroute remainder identities in the total cap.
 	admitted := make(map[series]bool, len(c.admitted))
@@ -224,13 +236,60 @@ func (c *testsCollector) Collect(ctx context.Context, e telemetry.Emitter) error
 		a.value = a.value*(float64(a.count-1)/float64(a.count)) + m.value/float64(a.count)
 		remainders[key] = a
 	}
-	for key, a := range remainders {
-		snapshots[key.metric] = append(snapshots[key.metric], point(key, a.value))
+	remainderKeys := make([]series, 0, len(remainders))
+	for key := range remainders {
+		remainderKeys = append(remainderKeys, key)
+	}
+	sort.Slice(remainderKeys, func(i, j int) bool {
+		if remainderKeys[i].kind != remainderKeys[j].kind {
+			return remainderKeys[i].kind < remainderKeys[j].kind
+		}
+		return remainderKeys[i].metric < remainderKeys[j].metric
+	})
+	for _, key := range remainderKeys {
+		snapshots[key.metric] = append(snapshots[key.metric], point(key, remainders[key].value))
 	}
 	if err := batch.GaugeSnapshots(ctx, 3*c.interval, snapshots); err != nil {
 		return err
 	}
 	c.admitted = admitted
+	return nil
+}
+
+func (c *testsCollector) Collect(ctx context.Context, e telemetry.Emitter) error {
+	batch, ok := e.(telemetry.SnapshotBatchEmitter)
+	if !ok {
+		return fmt.Errorf("DEX requires expiring snapshot batch emitter")
+	}
+	if c.api == nil || c.account == "" || c.window < time.Hour || c.window > 168*time.Hour || c.maxTests < 1 || c.maxTests > 10000 || c.limit < 6 || c.limit > 5000 || c.interval <= 0 {
+		return fmt.Errorf("invalid DEX snapshot configuration")
+	}
+	rows, err := c.catalog(ctx)
+	if err != nil {
+		return err
+	}
+	now := time.Now().UTC().Truncate(time.Millisecond)
+	q := url.Values{"from": {now.Add(-c.window).Format("2006-01-02T15:04:05.000Z")}, "to": {now.Format("2006-01-02T15:04:05.000Z")}, "interval": {"minute"}}
+	values, successes, failed := c.fetchResults(ctx, rows, q)
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if len(rows) > 0 && successes == 0 {
+		return fmt.Errorf("DEX all %d test result requests failed", failed)
+	}
+	sort.Slice(values, func(i, j int) bool {
+		a, b := values[i].key, values[j].key
+		if a.name != b.name {
+			return a.name < b.name
+		}
+		if a.kind != b.kind {
+			return a.kind < b.kind
+		}
+		return a.metric < b.metric
+	})
+	if err := c.publish(ctx, batch, values); err != nil {
+		return err
+	}
 	if failed > 0 {
 		return fmt.Errorf("DEX %d of %d test result requests failed", failed, len(rows))
 	}
