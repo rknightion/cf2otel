@@ -2,7 +2,7 @@
 # the host config and root-only .env, never in this public template.
 services:
   cf2otel:
-    image: ghcr.io/rknightion/cf2otel:${CF2OTEL_VERSION:-0.25.0} # x-release-please-version
+    image: ghcr.io/rknightion/cf2otel:${CF2OTEL_VERSION:-0.25.1} # x-release-please-version
     restart: unless-stopped
     user: "65532:65532"
     read_only: true

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.25.1](https://github.com/rknightion/cf2otel/compare/v0.25.0...v0.25.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **deps:** update module google.golang.org/grpc to v1.86.0 ([#623](https://github.com/rknightion/cf2otel/issues/623)) ([c83fc73](https://github.com/rknightion/cf2otel/commit/c83fc73f731a6024b9b739858f93eeeee7f1b511))
+
 ## [0.25.0](https://github.com/rknightion/cf2otel/compare/v0.24.0...v0.25.0) (2026-12-25)
 
 
