@@ -2,6 +2,7 @@
 tier: guarded
 gate: just check && just groma-check
 ci-required: ci-success
+ci-budget: 23m
 release-on-push: yes
 deploy-on-push: yes
 deploy-verify: just verify-deployment {sha}
