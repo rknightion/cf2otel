@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"math"
+	"slices"
 	"sync"
 	"time"
 
@@ -306,8 +307,8 @@ func admit(now time.Time, buckets []*tokenBucket) time.Duration {
 			b.tokens--
 		}
 	}
-	for i := len(buckets) - 1; i >= 0; i-- {
-		buckets[i].mu.Unlock()
+	for _, bucket := range slices.Backward(buckets) {
+		bucket.mu.Unlock()
 	}
 	return delay
 }

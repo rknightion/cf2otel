@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"sync"
@@ -44,9 +45,7 @@ func (s *FileStore) Set(name string, t time.Time) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	next := make(map[string]time.Time, len(s.values)+1)
-	for k, v := range s.values {
-		next[k] = v
-	}
+	maps.Copy(next, s.values)
 	next[name] = t
 	b, err := json.Marshal(next)
 	if err != nil {

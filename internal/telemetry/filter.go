@@ -2,6 +2,7 @@ package telemetry
 
 import (
 	"context"
+	"slices"
 	"time"
 
 	"github.com/rknightion/cf2otel/internal/semconv"
@@ -183,8 +184,8 @@ func (e *filteredEmitter) Span(ctx context.Context, s SpanSpec) error {
 func (p *denyPolicy) points(input []GaugePoint) []GaugePoint {
 	out := make([]GaugePoint, 0, len(input))
 	seen := make(map[attribute.Distinct]struct{}, len(input))
-	for i := len(input) - 1; i >= 0; i-- {
-		point := GaugePoint{Value: input[i].Value, Attrs: append([]Attr(nil), p.attrs(input[i].Attrs)...)}
+	for _, entry := range slices.Backward(input) {
+		point := GaugePoint{Value: entry.Value, Attrs: append([]Attr(nil), p.attrs(entry.Attrs)...)}
 		set := attribute.NewSet(attrs(point.Attrs)...)
 		key := set.Equivalent()
 		if _, exists := seen[key]; exists {

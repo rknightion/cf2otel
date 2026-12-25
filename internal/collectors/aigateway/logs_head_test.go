@@ -130,7 +130,7 @@ func TestBudgetedListingStopsAtRowCapAndDeliversEveryRowOnce(t *testing.T) {
 	to := from.Add(time.Hour)
 	var rows []string
 	add := func(second, count int) {
-		for i := 0; i < count; i++ {
+		for i := range count {
 			at := from.Add(time.Duration(second)*time.Second + time.Duration(i)*time.Millisecond)
 			rows = append(rows, fmt.Sprintf(`{"id":"r%06d","created_at":%q,"path":"chat/completions","duration":1}`, len(rows), at.Format(time.RFC3339Nano)))
 		}
@@ -141,7 +141,7 @@ func TestBudgetedListingStopsAtRowCapAndDeliversEveryRowOnce(t *testing.T) {
 	for second := 2; len(rows) < 4*listRowCap; second++ {
 		add(second, 3)
 	}
-	api := &pagedAPI{rows: rows, fakeAPI: fakeAPI{detail: `{}`}}
+	api := &pagedAPI{rows: rows, detail: `{}`}
 	cfg := &config.Config{Cloudflare: config.CloudflareConfig{AccountID: "example"}, AIGateway: config.AIGatewayConfig{Gateways: []string{"gateway"}}}
 	logs := NewLogs(cfg, api)
 	seen := map[string]int{}

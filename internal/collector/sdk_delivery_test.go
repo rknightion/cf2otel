@@ -403,7 +403,7 @@ func TestRealSDKCredentialStallAndPayloadDrop(t *testing.T) {
 			s.Flusher = providers
 			s.Now = func() time.Time { return time.Date(2026, 9, 23, 12, 0, 0, 0, time.UTC) }
 			entry := collector.Entry{Collector: sdkWindow{}, Interval: time.Minute, InitialLookback: time.Minute}
-			for i := 0; i < 3; i++ {
+			for i := range 3 {
 				runErr := s.RunOnce(context.Background(), entry)
 				if runErr != nil && strings.Contains(runErr.Error(), "secret-prompt-sentinel") {
 					t.Fatal("OTLP response body leaked into scheduler error")

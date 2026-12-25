@@ -122,10 +122,7 @@ func (c *datasetCollector) CollectWindow(ctx context.Context, from, to time.Time
 	if err != nil {
 		return from, err
 	}
-	limit := settings.MaxPageSize
-	if limit > durableObjectsQueryLimit {
-		limit = durableObjectsQueryLimit
-	}
+	limit := min(settings.MaxPageSize, durableObjectsQueryLimit)
 	request := cfapi.GraphQLRequest{
 		Scope:        cfapi.AccountScope,
 		ScopeID:      c.cfg.Cloudflare.AccountID,
@@ -199,8 +196,7 @@ func (c *datasetCollector) queryRowsMode(ctx context.Context, request cfapi.Grap
 		}
 		return nil, isSaturated(err, leaf.Dataset), err
 	})
-	var window *collector.SaturatedWindowError
-	if errors.As(err, &window) {
+	if window, ok := errors.AsType[*collector.SaturatedWindowError](err); ok {
 		return nil, window.Cause
 	}
 	return rows, err

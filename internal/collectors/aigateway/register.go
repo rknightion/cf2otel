@@ -12,13 +12,10 @@ const maxExportWindow = 15 * time.Minute
 // deliberately absent until its ingestion lag has a safe upper bound.
 func Register(deps collector.Deps) {
 	if c := deps.Config.Collector("aigateway.logs"); c.Enabled {
-		window := c.MaxWindow
 		// Start with the existing maximum and preserve the configured lookback.
 		// Logs opt into scheduler subdivision if captured content exhausts the
 		// aggregate commit budget; successful commits keep the learned bound.
-		if window > maxExportWindow {
-			window = maxExportWindow
-		}
+		window := min(c.MaxWindow, maxExportWindow)
 		deps.Registry.RegisterWindow(NewLogs(deps.Config, deps.API), c.Interval, c.InitialLookback, window)
 	}
 	// Off unless configured. The cadence and window are pinned to five minutes

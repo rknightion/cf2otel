@@ -118,7 +118,7 @@ func moduleExportLookup(t *testing.T, pkg string) func(string) (io.ReadCloser, e
 		t.Fatalf("resolve package export data for %s: %v", pkg, err)
 	}
 	exports := make(map[string]string)
-	for _, line := range strings.Split(strings.TrimSpace(string(out)), "\n") {
+	for line := range strings.SplitSeq(strings.TrimSpace(string(out)), "\n") {
 		path, exportFile, ok := strings.Cut(line, "\t")
 		if ok && exportFile != "" {
 			exports[path] = exportFile

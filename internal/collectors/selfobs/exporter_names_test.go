@@ -112,7 +112,7 @@ func TestSharedExporterNamesOnMetricsPage(t *testing.T) {
 	// series returns the sample lines of one metric for one collector.
 	series := func(metric, name string) []string {
 		var out []string
-		for _, line := range strings.Split(page, "\n") {
+		for line := range strings.SplitSeq(page, "\n") {
 			if strings.HasPrefix(line, metric+"{") && strings.Contains(line, `io_m7kni_exporter_collector_name="`+name+`"`) {
 				out = append(out, line)
 			}

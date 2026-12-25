@@ -310,8 +310,7 @@ func (c *datasetCollector) queryRows(ctx context.Context, from, to time.Time, pl
 		}
 		return rows, false, nil
 	})
-	var window *collector.SaturatedWindowError
-	if errors.As(err, &window) {
+	if window, ok := errors.AsType[*collector.SaturatedWindowError](err); ok {
 		if errors.Is(window.Reason, collector.ErrWindowIrreducible) {
 			return nil, fmt.Errorf("R2 Groups dataset %s remains saturated at the irreducible five-minute bucket", c.spec.dataset)
 		}
@@ -409,7 +408,7 @@ func r2RowTime(row map[string]any) (time.Time, error) {
 
 func r2FieldValue(row map[string]any, field string) (any, bool) {
 	var current any = row
-	for _, part := range strings.Split(field, ".") {
+	for part := range strings.SplitSeq(field, ".") {
 		object, ok := current.(map[string]any)
 		if !ok {
 			return nil, false

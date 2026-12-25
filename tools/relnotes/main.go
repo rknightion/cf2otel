@@ -363,10 +363,7 @@ func gitSubject(repoDirectory, hash string) (string, error) {
 func gitPatchIDs(repoDirectory string, hashes []string) (map[string]string, error) {
 	patchIDs := make(map[string]string, len(hashes))
 	for start := 0; start < len(hashes); start += 128 {
-		end := start + 128
-		if end > len(hashes) {
-			end = len(hashes)
-		}
+		end := min(start+128, len(hashes))
 		commandArgs := []string{"-C", repoDirectory, "show", "--first-parent", "--no-walk", "--format=commit %H", "--binary", "--no-show-signature"}
 		commandArgs = append(commandArgs, hashes[start:end]...)
 		show := exec.Command("git", commandArgs...)
@@ -399,7 +396,7 @@ func gitPatchIDs(repoDirectory string, hashes []string) (map[string]string, erro
 		if patchStderr.Len() > 0 {
 			return nil, fmt.Errorf("git patch-id --stable: %s", strings.TrimSpace(patchStderr.String()))
 		}
-		for _, line := range strings.Split(strings.TrimSpace(patchOutput.String()), "\n") {
+		for line := range strings.SplitSeq(strings.TrimSpace(patchOutput.String()), "\n") {
 			fields := strings.Fields(line)
 			if len(fields) < 2 {
 				continue
@@ -463,7 +460,7 @@ func countNoteEntries(notes, normalizedDescription string) int {
 		}
 		current = ""
 	}
-	for _, line := range strings.Split(notes, "\n") {
+	for line := range strings.SplitSeq(notes, "\n") {
 		trimmed := strings.TrimSpace(line)
 		if trimmed == "" {
 			flush()

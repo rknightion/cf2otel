@@ -76,7 +76,7 @@ func run(ctx context.Context, args []string, out, errOut io.Writer) int {
 		fmt.Fprintln(errOut, "pushscan: cannot enumerate history")
 		return 2
 	}
-	for _, commit := range strings.Fields(string(commits)) {
+	for commit := range strings.FieldsSeq(string(commits)) {
 		parents, parentErr := s.git("rev-list", "--parents", "-n", "1", commit)
 		if parentErr != nil {
 			err = parentErr
@@ -156,7 +156,7 @@ func (s *scanner) configure(allowFile, literalFile string) error {
 		if err != nil {
 			return err
 		}
-		for _, line := range strings.Split(string(data), "\n") {
+		for line := range strings.SplitSeq(string(data), "\n") {
 			value := strings.TrimSuffix(line, "\r")
 			if value != "" {
 				s.literals = append(s.literals, value)
@@ -186,7 +186,7 @@ func (s *scanner) scanDiff(commit string, command, refs []string) error {
 	if err != nil {
 		return err
 	}
-	for _, name := range bytes.Split(names, []byte{0}) {
+	for name := range bytes.SplitSeq(names, []byte{0}) {
 		if len(name) == 0 {
 			continue
 		}
@@ -203,7 +203,7 @@ func (s *scanner) scanDiff(commit string, command, refs []string) error {
 			return err
 		}
 		inHunk := false
-		for _, line := range bytes.Split(patch, []byte{'\n'}) {
+		for line := range bytes.SplitSeq(patch, []byte{'\n'}) {
 			if bytes.HasPrefix(line, []byte("@@ ")) {
 				inHunk = true
 				continue

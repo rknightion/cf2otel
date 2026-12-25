@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"regexp"
 	"sort"
 	"strconv"
@@ -114,7 +115,7 @@ func (c *HTTPClient) graph(ctx context.Context, scope Scope, id, q string) (grap
 	var out graphResponse
 	b, _ := json.Marshal(map[string]string{"query": q})
 	var budgetErr *GraphQLBudgetError
-	for attempt := 0; attempt < 2; attempt++ {
+	for attempt := range 2 {
 		raw, err := c.do(ctx, "POST", "/graphql", nil, b)
 		if err != nil {
 			if budgetErr != nil {
@@ -253,7 +254,7 @@ func validRequest(r GraphQLRequest) error {
 		return errors.New("empty GraphQL scope ID")
 	}
 	for _, f := range append(append([]string{}, r.WantedFields...), r.JoinFields...) {
-		for _, part := range strings.Split(f, ".") {
+		for part := range strings.SplitSeq(f, ".") {
 			if !identifier.MatchString(part) {
 				return fmt.Errorf("invalid GraphQL field %q", f)
 			}
@@ -275,8 +276,8 @@ func intersect(wanted, available []string) []string {
 	for _, f := range available {
 		set[strings.ToLower(f)] = true
 		for _, prefix := range []string{"dimensions_", "sum_", "avg_", "max_", "uniq_", "quantiles_"} {
-			if strings.HasPrefix(f, prefix) {
-				set[strings.ToLower(strings.TrimSuffix(prefix, "_")+"."+strings.TrimPrefix(f, prefix))] = true
+			if after, ok := strings.CutPrefix(f, prefix); ok {
+				set[strings.ToLower(strings.TrimSuffix(prefix, "_")+"."+after)] = true
 			}
 		}
 	}
@@ -296,8 +297,8 @@ func selection(fields []string) string {
 	root := node{}
 	for _, field := range fields {
 		n := root
-		parts := strings.Split(field, ".")
-		for _, p := range parts {
+		parts := strings.SplitSeq(field, ".")
+		for p := range parts {
 			if n[p] == nil {
 				n[p] = node{}
 			}
@@ -420,9 +421,7 @@ func (c *HTTPClient) queryWithSettings(ctx context.Context, r GraphQLRequest, ou
 			}
 		}
 		filter := map[string]any{}
-		for k, v := range r.Filter {
-			filter[k] = v
-		}
+		maps.Copy(filter, r.Filter)
 		filter["datetime_geq"] = start.UTC().Format(time.RFC3339)
 		filter["datetime_lt"] = end.UTC().Format(time.RFC3339)
 		f, e := gqlValue(filter)
@@ -501,10 +500,7 @@ func fieldChunks(fields, join []string, max int) ([][]string, error) {
 	}
 	chunks := make([][]string, 0)
 	for len(rest) > 0 {
-		n := max - len(join)
-		if n > len(rest) {
-			n = len(rest)
-		}
+		n := min(max-len(join), len(rest))
 		chunk := append(append([]string{}, join...), rest[:n]...)
 		chunks = append(chunks, chunk)
 		rest = rest[n:]
@@ -609,8 +605,8 @@ func mergeJSON(left, right json.RawMessage) (json.RawMessage, error) {
 
 func normalField(field string) string {
 	for _, prefix := range []string{"dimensions_", "sum_", "avg_", "max_", "uniq_", "quantiles_"} {
-		if strings.HasPrefix(field, prefix) {
-			return strings.TrimSuffix(prefix, "_") + "." + strings.TrimPrefix(field, prefix)
+		if after, ok := strings.CutPrefix(field, prefix); ok {
+			return strings.TrimSuffix(prefix, "_") + "." + after
 		}
 	}
 	return field

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"math"
 	"math/big"
 	"strings"
@@ -75,9 +76,7 @@ func (c *HTTPClient) QueryBatch(ctx context.Context, selections []GraphQLBatchSe
 			limit = settings.MaxPageSize
 		}
 		filter := map[string]any{}
-		for k, v := range r.Filter {
-			filter[k] = v
-		}
+		maps.Copy(filter, r.Filter)
 		filter["datetime_geq"] = r.From.UTC().Format(time.RFC3339)
 		filter["datetime_lt"] = r.To.UTC().Format(time.RFC3339)
 		f, err := gqlValue(filter)

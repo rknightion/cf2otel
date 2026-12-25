@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -85,12 +86,7 @@ func advertised(s cfapi.DatasetSettings, wanted string) bool {
 }
 
 func contains(fields []string, want string) bool {
-	for _, f := range fields {
-		if f == want {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(fields, want)
 }
 
 // requests returns a replaceable, trailing-window count, not a cumulative

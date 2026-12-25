@@ -5,11 +5,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -293,10 +295,7 @@ func paginateFakeRows(rows []map[string]any, query url.Values, serverCap int) []
 	if start >= len(rows) {
 		return nil
 	}
-	end := start + limit
-	if end > len(rows) {
-		end = len(rows)
-	}
+	end := min(start+limit, len(rows))
 	return rows[start:end]
 }
 
@@ -711,13 +710,9 @@ func TestAccessAppsRequiresDomainForPublicMixedAndMalformedDestinations(t *testi
 			c := accessAppsExceptionContract(t)
 			domainRow := map[string]any{"id": "domain", "name": "domain app", "domain": "example.com"}
 			workerRow := map[string]any{"id": "invalid", "name": "domainless app"}
-			for key, value := range invalid.row {
-				workerRow[key] = value
-			}
+			maps.Copy(workerRow, invalid.row)
 			anotherBadRow := map[string]any{"id": "invalid-again", "name": "another domainless app"}
-			for key, value := range invalid.row {
-				anotherBadRow[key] = value
-			}
+			maps.Copy(anotherBadRow, invalid.row)
 			api := fakeAPI{contract: c, restRows: map[string][]map[string]any{"access-apps": {domainRow, workerRow, anotherBadRow}}}
 			diffs := probe(context.Background(), api, c)
 			want := "REST access-apps scope #1: missing field domain (2 of 3 rows)"
@@ -1007,12 +1002,7 @@ func hasRESTDiff(diffs []string, name string) bool {
 }
 
 func containsDiff(diffs []string, want string) bool {
-	for _, diff := range diffs {
-		if diff == want {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(diffs, want)
 }
 
 func equalDestinationTypes(got, want map[string][]string) bool {

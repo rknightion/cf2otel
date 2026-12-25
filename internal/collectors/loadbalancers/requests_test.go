@@ -3,6 +3,7 @@ package loadbalancers_test
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"net/http"
 	"strings"
 	"testing"
@@ -102,9 +103,7 @@ func (f *trafficFixture) serve(w http.ResponseWriter, r *http.Request) {
 			settings := map[string]any{}
 			if f.mode != "absent" {
 				s := map[string]any{"enabled": f.mode != "disabled", "availableFields": f.fields, "maxNumberOfFields": 2, "maxDuration": 3600, "notOlderThan": 86400, "maxPageSize": 100}
-				for k, v := range f.settings {
-					s[k] = v
-				}
+				maps.Copy(s, f.settings)
 				settings["loadBalancingRequestsAdaptiveGroups"] = s
 			}
 			node["settings"] = settings

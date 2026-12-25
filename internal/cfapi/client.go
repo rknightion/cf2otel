@@ -99,7 +99,7 @@ func (c *HTTPClient) do(ctx context.Context, method, path string, query url.Valu
 	if query != nil {
 		u.RawQuery = query.Encode()
 	}
-	for attempt := 0; attempt < 5; attempt++ {
+	for attempt := range 5 {
 		var reader io.Reader
 		if body != nil {
 			reader = bytes.NewReader(body)
@@ -174,7 +174,7 @@ func validPath(path string) bool {
 	if !ok || strings.ContainsAny(path, "?#") {
 		return false
 	}
-	for _, segment := range strings.Split(rest, "/") {
+	for segment := range strings.SplitSeq(rest, "/") {
 		value, err := url.PathUnescape(segment)
 		if err != nil || value == "" || strings.Contains(value, `\`) {
 			return false
@@ -426,7 +426,7 @@ func (c *HTTPClient) Cursors(ctx context.Context, path string, query url.Values,
 	rows := make([]json.RawMessage, 0)
 	seen := map[string]bool{}
 	cursor := ""
-	for i := 0; i < 10000; i++ {
+	for range 10000 {
 		q := cloneValues(query)
 		if cursor != "" {
 			q.Set("cursor", cursor)

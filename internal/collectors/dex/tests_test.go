@@ -352,7 +352,7 @@ func TestRegisteredDEXPaginationAndNameCap(t *testing.T) {
 			} else if mode == "ambiguous" {
 				rows = append(rows, row("opaque-a", "same-name", "http"), row("opaque-b", "same-name", "http"))
 			} else if page == 1 || mode == "repeated" {
-				for i := 0; i < 50; i++ {
+				for i := range 50 {
 					rows = append(rows, row(fmt.Sprintf("opaque-%d", i), fmt.Sprintf("probe-%02d", i), "http"))
 				}
 			} else if page == 2 {

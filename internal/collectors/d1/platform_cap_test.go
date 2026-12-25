@@ -112,7 +112,7 @@ func TestPlatformStickyCapThroughHTTP(t *testing.T) {
 			if window == nil {
 				t.Fatal("collector not registered")
 			}
-			for phase = 0; phase < 2; phase++ {
+			for phase = range 2 {
 				out := &telemetry.Buffer{}
 				start := from.Add(time.Duration(phase) * 5 * time.Minute)
 				mark, err := window.CollectWindow(context.Background(), start, start.Add(5*time.Minute), out)

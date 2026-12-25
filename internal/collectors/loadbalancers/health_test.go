@@ -281,7 +281,7 @@ func TestRegisteredHealthCatalogValidationAndStickyRemainder(t *testing.T) {
 		}
 	}
 	rows = nil
-	for i := 0; i < 1000; i++ {
+	for i := range 1000 {
 		rows = append(rows, row(fmt.Sprintf("opaque-%d", i), fmt.Sprintf("pool-%d", i)))
 	}
 	if err := run(c, e); err == nil {

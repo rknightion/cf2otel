@@ -18,10 +18,7 @@ func retryAfterDelay(value string, now time.Time) (time.Duration, bool) {
 		return time.Duration(seconds) * time.Second, true
 	}
 	if when, err := http.ParseTime(value); err == nil {
-		delay := when.Sub(now)
-		if delay < 0 {
-			delay = 0
-		}
+		delay := max(when.Sub(now), 0)
 		return delay, true
 	}
 	return 0, false
@@ -32,7 +29,7 @@ func retryAfterDelay(value string, now time.Time) (time.Duration, bool) {
 func ratelimitDelay(values []string, burst int) time.Duration {
 	var delay time.Duration
 	for _, value := range values {
-		for _, policy := range strings.Split(value, ",") {
+		for policy := range strings.SplitSeq(value, ",") {
 			parts := strings.Split(policy, ";")
 			if strings.TrimSpace(parts[0]) == "" {
 				continue

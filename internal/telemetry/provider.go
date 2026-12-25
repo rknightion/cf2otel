@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"net/http"
 	"net/url"
 	"os"
@@ -80,9 +81,7 @@ func NewProviders(ctx context.Context, o ProviderOptions) (*Providers, error) {
 		return nil, errors.New("OTLP endpoint required")
 	}
 	h := map[string]string{}
-	for k, v := range o.Headers {
-		h[k] = v
-	}
+	maps.Copy(h, o.Headers)
 	if o.InstanceID != "" && o.Token != "" {
 		h["Authorization"] = "Basic " + base64.StdEncoding.EncodeToString([]byte(o.InstanceID+":"+o.Token))
 	}

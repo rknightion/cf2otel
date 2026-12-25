@@ -118,7 +118,7 @@ func TestRegisteredDNSLifetimeCardinalityBudget(t *testing.T) {
 					api.zones = append(api.zones, cfapi.Zone{ID: id, Name: fmt.Sprintf("zone-%d-%d.example.com", window, z)})
 					key := id + "/" + groupsDataset
 					api.settings[key] = dnsSettings(6, "count", "dimensions_queryType", "dimensions_responseCode", "dimensions_responseCached", "dimensions_responseStale", "dimensions_protocol")
-					for q := 0; q < 13; q++ {
+					for q := range 13 {
 						for _, cached := range []bool{false, true} {
 							for _, protocol := range []string{"UDP", "TCP"} {
 								api.rows[key] = append(api.rows[key], map[string]any{"count": 2, "dimensions": map[string]any{"queryType": fmt.Sprintf("TYPE%d", q), "responseCode": "NOERROR", "responseCached": cached, "responseStale": false, "protocol": protocol}})

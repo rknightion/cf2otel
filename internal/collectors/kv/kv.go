@@ -163,8 +163,7 @@ func (c *groupsCollector) queryRows(ctx context.Context, request cfapi.GraphQLRe
 		}
 		return rows, saturated, err
 	})
-	var window *collector.SaturatedWindowError
-	if errors.As(err, &window) {
+	if window, ok := errors.AsType[*collector.SaturatedWindowError](err); ok {
 		if errors.Is(window.Reason, collector.ErrWindowIrreducible) {
 			return nil, fmt.Errorf("KV Groups query still saturates an irreducible five-minute window: %w", window.Cause)
 		}

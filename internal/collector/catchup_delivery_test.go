@@ -110,7 +110,7 @@ func TestCatchupOTLPSecondWindowFailureRecovery(t *testing.T) {
 	}
 	mu.Lock()
 	defer mu.Unlock()
-	for i := 0; i < 4; i++ {
+	for i := range 4 {
 		key := end.Add(-time.Hour + time.Duration(i)*15*time.Minute).Format(time.RFC3339)
 		if accepted[key] != 1 {
 			t.Fatalf("accepted %s %d times, want once", key, accepted[key])

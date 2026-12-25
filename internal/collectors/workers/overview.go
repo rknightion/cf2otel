@@ -104,10 +104,7 @@ func (c *overviewMetrics) CollectWindow(ctx context.Context, from, to time.Time,
 	if includeName {
 		wantedFields = append(wantedFields, "dimensions.scriptName")
 	}
-	limit := workersQueryLimit
-	if settings.MaxPageSize < limit {
-		limit = settings.MaxPageSize
-	}
+	limit := min(settings.MaxPageSize, workersQueryLimit)
 	request := cfapi.GraphQLRequest{
 		Scope:        cfapi.AccountScope,
 		ScopeID:      c.cfg.Cloudflare.AccountID,
@@ -179,8 +176,7 @@ func (c *overviewMetrics) queryWindow(ctx context.Context, request cfapi.GraphQL
 		}
 		return rows, saturated, err
 	})
-	var window *collector.SaturatedWindowError
-	if errors.As(err, &window) {
+	if window, ok := errors.AsType[*collector.SaturatedWindowError](err); ok {
 		if errors.Is(window.Reason, collector.ErrWindowIrreducible) {
 			return nil, fmt.Errorf("workers overview query still saturates a five-minute bucket: %w", window.Cause)
 		}

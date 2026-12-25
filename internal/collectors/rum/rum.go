@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -378,12 +379,7 @@ func dimensionValue(value any) string {
 }
 
 func contains(fields []string, wanted string) bool {
-	for _, field := range fields {
-		if field == wanted {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(fields, wanted)
 }
 
 var _ collector.WindowCollector = (*pageloads)(nil)

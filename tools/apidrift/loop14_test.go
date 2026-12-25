@@ -51,7 +51,7 @@ func TestLoop14GraphQLDriftIsDetected(t *testing.T) {
 		{"workersInvocationsAdaptive", "quantiles_cpuTimeP999"},
 	} {
 		t.Run(tc.dataset+"/"+tc.field, func(t *testing.T) {
-			api := &loop14API{fakeAPI: fakeAPI{contract: c}, missingDataset: tc.dataset, missingField: tc.field}
+			api := &loop14API{contract: c, missingDataset: tc.dataset, missingField: tc.field}
 			diffs := probe(context.Background(), api, c)
 			if !strings.Contains(strings.Join(diffs, "\n"), "missing field "+tc.field) {
 				t.Fatalf("missing collector field was not detected: %v", diffs)
@@ -65,7 +65,7 @@ func TestLoop14RESTProbeUsesDiscoveredScopesAndFilters(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	api := &loop14API{fakeAPI: fakeAPI{contract: c, queryLog: map[string][]url.Values{}}}
+	api := &loop14API{contract: c, queryLog: map[string][]url.Values{}}
 	if diffs := probe(context.Background(), api, c); len(diffs) != 0 {
 		t.Fatalf("valid shapes failed: %v", diffs)
 	}

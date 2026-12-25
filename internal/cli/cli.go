@@ -82,7 +82,7 @@ func Parse(args []string) (Options, error) {
 		return o, errors.New("-dry-run requires -once or both -since and -before")
 	}
 	if datasets != "" {
-		for _, d := range strings.Split(datasets, ",") {
+		for d := range strings.SplitSeq(datasets, ",") {
 			d = strings.TrimSpace(d)
 			if d == "" {
 				return o, errors.New("-datasets contains empty name")

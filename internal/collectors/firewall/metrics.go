@@ -121,8 +121,7 @@ func (c *metrics) CollectWindow(ctx context.Context, from, to time.Time, out tel
 		poll.Process(zone.ID)
 		rows, err := c.queryWindow(ctx, zone.ID, dataset, wanted, from, to)
 		if err != nil {
-			var gap *cfapi.RetentionGapError
-			if errors.As(err, &gap) {
+			if _, ok := errors.AsType[*cfapi.RetentionGapError](err); ok {
 				retentionGaps = append(retentionGaps, fmt.Errorf("zone firewall Groups dataset %s: %w", dataset, err))
 				continue
 			}

@@ -25,7 +25,7 @@ func write(w io.Writer) {
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "| YAML key | Environment variable |")
 	fmt.Fprintln(w, "| --- | --- |")
-	writeFields(w, reflect.TypeOf(config.Config{}), nil)
+	writeFields(w, reflect.TypeFor[config.Config](), nil)
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "A list setting, such as `http.hosts` or `cloudflare.zones`, takes a comma-separated value: `CF2OTEL_HTTP__HOSTS=a.example.com,b.example.com`. An empty value sets an empty list.")
 	fmt.Fprintln(w)
@@ -35,14 +35,13 @@ func write(w io.Writer) {
 }
 
 func writeFields(w io.Writer, t reflect.Type, path []string) {
-	for i := 0; i < t.NumField(); i++ {
-		field := t.Field(i)
-		key := strings.Split(field.Tag.Get("yaml"), ",")[0]
+	for field := range t.Fields() {
+		key, _, _ := strings.Cut(field.Tag.Get("yaml"), ",")
 		if key == "" || key == "-" {
 			continue
 		}
 		parts := append(append([]string{}, path...), key)
-		if field.Type.Kind() == reflect.Struct && field.Type != reflect.TypeOf(config.Secret("")) {
+		if field.Type.Kind() == reflect.Struct && field.Type != reflect.TypeFor[config.Secret]() {
 			writeFields(w, field.Type, parts)
 			continue
 		}

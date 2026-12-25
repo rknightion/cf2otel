@@ -371,7 +371,7 @@ func validFQDN(s string) bool {
 	if len(s) > 128 || !strings.Contains(s, ".") || isIP(s) {
 		return false
 	}
-	for _, label := range strings.Split(s, ".") {
+	for label := range strings.SplitSeq(s, ".") {
 		if len(label) == 0 || len(label) > 63 || label[0] == '-' || label[len(label)-1] == '-' {
 			return false
 		}

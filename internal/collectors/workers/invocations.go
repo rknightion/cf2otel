@@ -94,17 +94,11 @@ func (c *invocationsMetrics) CollectWindow(ctx context.Context, from, to time.Ti
 			return from, fmt.Errorf("workers invocations missing required field %s", f)
 		}
 	}
-	fieldLimit := settings.MaxNumberOfFields
-	if fieldLimit > 35 {
-		fieldLimit = 35
-	}
+	fieldLimit := min(settings.MaxNumberOfFields, 35)
 	if len(sumFields) > fieldLimit {
 		return from, errors.New("workers invocations required sums exceed field limit")
 	}
-	limit := settings.MaxPageSize
-	if limit > workersQueryLimit {
-		limit = workersQueryLimit
-	}
+	limit := min(settings.MaxPageSize, workersQueryLimit)
 	request := cfapi.GraphQLRequest{Scope: cfapi.AccountScope, ScopeID: c.cfg.Cloudflare.AccountID, Dataset: invocationsDataset, WantedFields: sumFields, Limit: limit}
 	rows, err := c.queryInvocations(ctx, request, start, end)
 	if err != nil {

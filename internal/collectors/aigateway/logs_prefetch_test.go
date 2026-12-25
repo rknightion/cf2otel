@@ -22,7 +22,7 @@ func TestLogDetailsOverlapAndKeepEmissionOrder(t *testing.T) {
 	from := time.Date(2026, 10, 20, 0, 0, 0, 0, time.UTC)
 	for _, spacing := range []time.Duration{time.Millisecond, time.Second} {
 		var list []string
-		for i := 0; i < rows; i++ {
+		for i := range rows {
 			list = append(list, fmt.Sprintf(`{"id":"row%d","created_at":%q,"path":"chat/completions","duration":1}`, i, from.Add(time.Duration(i)*spacing).Format(time.RFC3339Nano)))
 		}
 		for _, complete := range []bool{true, false} {
@@ -90,7 +90,7 @@ func TestBudgetBoundaryReusesCompletedDetail(t *testing.T) {
 			lower, _ := time.Parse(time.RFC3339Nano, r.URL.Query().Get("start_date"))
 			var list []string
 			if r.URL.Query().Get("page") == "1" {
-				for i := 0; i < 4; i++ {
+				for i := range 4 {
 					at := from.Add(time.Duration(i) * time.Second)
 					if !at.Before(lower) {
 						list = append(list, fmt.Sprintf(`{"id":"row%d","created_at":%q,"duration":1}`, i, at.Format(time.RFC3339)))

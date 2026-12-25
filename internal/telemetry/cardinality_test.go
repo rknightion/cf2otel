@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -42,9 +43,9 @@ type cardinalityCapture struct {
 func (c *cardinalityCapture) find(name string) *metricspb.Metric {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	for i := len(c.metrics) - 1; i >= 0; i-- {
-		if c.metrics[i].Name == name {
-			return c.metrics[i]
+	for _, v := range slices.Backward(c.metrics) {
+		if v.Name == name {
+			return v
 		}
 	}
 	return nil
@@ -160,7 +161,7 @@ func TestOverflowDatapointIsObservable(t *testing.T) {
 
 func assertCardinalitySeries(t *testing.T, p *Providers, capture *cardinalityCapture, count, want int, overflow bool) {
 	t.Helper()
-	for i := 0; i < count; i++ {
+	for i := range count {
 		if err := p.Emitter.Counter(context.Background(), semconv.MetricDNSQueries, 1, Attr{Key: semconv.AttrDNSZone, Value: fmt.Sprintf("zone-%d.example.com", i)}); err != nil {
 			t.Fatal(err)
 		}

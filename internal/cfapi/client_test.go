@@ -237,8 +237,7 @@ func TestFieldLimitRequiresJoinKey(t *testing.T) {
 	now := time.Now()
 	var out []map[string]any
 	err := c.Query(context.Background(), GraphQLRequest{Scope: ZoneScope, ScopeID: "zone", Dataset: "events", WantedFields: []string{"a", "b"}, From: now.Add(-time.Minute), To: now}, &out)
-	var limit *FieldLimitError
-	if !errors.As(err, &limit) {
+	if _, ok := errors.AsType[*FieldLimitError](err); !ok {
 		t.Fatalf("expected field limit, got %v", err)
 	}
 }

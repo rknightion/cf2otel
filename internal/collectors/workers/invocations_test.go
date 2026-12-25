@@ -23,7 +23,7 @@ import (
 func TestWorkersInvocationsAggregateStatusesAndLatestBucket(t *testing.T) {
 	cfg := workersTestConfig()
 	from := time.Date(2026, 9, 24, 10, 0, 0, 0, time.UTC)
-	api := &invocationTestAPI{workersTestAPI: workersTestAPI{settings: invocationSettings()}}
+	api := &invocationTestAPI{settings: invocationSettings()}
 	api.query = func(r cfapi.GraphQLRequest) ([]map[string]any, error) {
 		if strings.Contains(strings.Join(r.WantedFields, ","), "sum.requests") {
 			return []map[string]any{invocationRow(from, "example-worker", "ok"), invocationRow(from, "example-worker", "exception"), invocationRow(from.Add(5*time.Minute), "example-worker", "ok")}, nil
@@ -78,7 +78,7 @@ func TestWorkersInvocationsEntitlementBoundsAndSeriesCap(t *testing.T) {
 	settings := invocationSettings()
 	settings.AvailableFields = settings.AvailableFields[:6]
 	settings.MaxNumberOfFields = 6
-	api := &invocationTestAPI{workersTestAPI: workersTestAPI{settings: settings}}
+	api := &invocationTestAPI{settings: settings}
 	api.query = func(r cfapi.GraphQLRequest) ([]map[string]any, error) {
 		if len(r.WantedFields) != 6 {
 			t.Fatalf("selected unavailable quantile: %v", r.WantedFields)
@@ -114,7 +114,7 @@ func TestWorkersInvocationsFailClosedAndBisectSaturation(t *testing.T) {
 			if mode == "missing field" {
 				settings.AvailableFields = settings.AvailableFields[1:]
 			}
-			api := &invocationTestAPI{workersTestAPI: workersTestAPI{settings: settings}}
+			api := &invocationTestAPI{settings: settings}
 			api.query = func(r cfapi.GraphQLRequest) ([]map[string]any, error) {
 				if mode == "irreducible" || (mode == "split" && r.To.Sub(r.From) > workersBucket) {
 					return nil, fmt.Errorf("GraphQL dataset %s window saturated limit %d", r.Dataset, r.Limit)
@@ -268,7 +268,7 @@ func invocationRow(bucket time.Time, script, status string) map[string]any {
 func TestWorkersInvocationsRegisterAndExportAggregates(t *testing.T) {
 	cfg := workersTestConfig()
 	from := time.Date(2026, 9, 24, 10, 0, 0, 0, time.UTC)
-	api := &invocationTestAPI{workersTestAPI: workersTestAPI{settings: invocationSettings()}}
+	api := &invocationTestAPI{settings: invocationSettings()}
 	api.query = func(r cfapi.GraphQLRequest) ([]map[string]any, error) {
 		if r.Scope != cfapi.AccountScope || r.ScopeID != "synthetic-account" || r.Dataset != invocationTestDataset || len(r.WantedFields) > 35 {
 			t.Fatalf("invalid aggregate request: %+v", r)

@@ -116,8 +116,7 @@ func (c *detailCache) pruneBefore(mark time.Time) {
 func rawCapacitySlack(row logRow) int {
 	value := reflect.ValueOf(row)
 	slack := 0
-	for i := 0; i < value.NumField(); i++ {
-		field := value.Field(i)
+	for _, field := range value.Fields() {
 		if field.Kind() == reflect.Slice {
 			slack += (field.Cap() - field.Len()) * int(field.Type().Elem().Size())
 		}
