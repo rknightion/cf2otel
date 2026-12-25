@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.25.0](https://github.com/rknightion/cf2otel/compare/v0.24.0...v0.25.0) (2026-12-25)
+
+
+### Features
+
+* **telemetry:** allow plaintext http endpoints for unauthenticated OTLP gRPC ([#619](https://github.com/rknightion/cf2otel/issues/619)) ([29112e9](https://github.com/rknightion/cf2otel/commit/29112e915c31c0197cc14810f55dfbd54352e009))
+
+
+### Refactoring
+
+* apply Go 1.27 go fix modernization sweep and gate ([#621](https://github.com/rknightion/cf2otel/issues/621)) ([9e9dd9e](https://github.com/rknightion/cf2otel/commit/9e9dd9ed9546879814a2204caa33748b979c4b51))
+
 ## [0.24.0](https://github.com/rknightion/cf2otel/compare/v0.23.3...v0.24.0) (2026-12-24)
 
 
