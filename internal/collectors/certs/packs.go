@@ -66,8 +66,7 @@ func (c *packs) readZone(ctx context.Context, zone string) ([]pack, error) {
 }
 
 func permissionDenied(err error) bool {
-	var httpErr *cfapi.HTTPError
-	if errors.As(err, &httpErr) {
+	if httpErr, ok := errors.AsType[*cfapi.HTTPError](err); ok {
 		return httpErr.Status == 403 || httpErr.Code == 9109
 	}
 	// cfapi reports unsuccessful 2xx envelopes as a sanitized numeric-code error.

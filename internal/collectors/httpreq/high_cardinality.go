@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"maps"
 	"math"
 	"net/url"
 	"regexp"
@@ -133,9 +134,7 @@ func (c metrics) collectHighCardinality(ctx context.Context, zone cfapi.Zone, fr
 		// groups need the live-verified status range, so healthy path groups
 		// cannot saturate that query before local defensive validation.
 		filter := map[string]any{}
-		for key, value := range c.requestSourceFilter() {
-			filter[key] = value
-		}
+		maps.Copy(filter, c.requestSourceFilter())
 		if spec.toggle == "error_path" {
 			filter["edgeResponseStatus_geq"] = 400
 			filter["edgeResponseStatus_leq"] = 599

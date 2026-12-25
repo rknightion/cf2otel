@@ -112,7 +112,7 @@ func TestRegisteredHTTPFirewallBotDimensions(t *testing.T) {
 				rows := []map[string]any{{"count": 7, "dimensions": map[string]any{"action": "allow", "source": "fixture"}}}
 				if zoneA {
 					rows = nil
-					for i := 0; i < 34; i++ {
+					for i := range 34 {
 						d := map[string]any{"action": "block", "source": "fixture"}
 						if bot {
 							d["botScore"] = 10
@@ -156,7 +156,7 @@ func TestRegisteredHTTPFirewallBotDimensions(t *testing.T) {
 				recovered.Store(true)
 			}
 			// A second window proves that the source-name admissions remain sticky.
-			for window := 0; window < 2; window++ {
+			for range 2 {
 				out := &telemetry.Buffer{}
 				mark, err := c.CollectWindow(context.Background(), from, to, out)
 				if tc.incomplete && !recovered.Load() {
@@ -355,7 +355,7 @@ func TestRegisteredHTTPFirewallCapConservesEvents(t *testing.T) {
 				}
 				rows := []map[string]any{{"count": 2, "dimensions": map[string]any{"action": "allow", "source": "fixture"}}}
 				if enriched {
-					for i := 0; i < 5; i++ {
+					for i := range 5 {
 						rows = append(rows, map[string]any{"count": i + 1, "dimensions": map[string]any{"action": "block", "source": "fixture", "ruleId": fmt.Sprintf("rule-%c", 'a'+i), "clientRequestHTTPHost": fmt.Sprintf("host-%d", i), "clientCountryName": "ZZ"}})
 					}
 				} else {

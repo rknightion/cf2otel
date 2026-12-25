@@ -93,7 +93,7 @@ func TestLoadBalancerRequestsContractThroughHTTP(t *testing.T) {
 				_ = json.NewEncoder(w).Encode(map[string]any{"data": map[string]any{"viewer": map[string]any{"zones": []any{map[string]any{"settings": settings}}}}})
 			}))
 			defer server.Close()
-			api := lbSettingsProbe{fakeAPI: fakeAPI{contract: c}, client: cfapi.New(config.CloudflareConfig{APIBase: server.URL})}
+			api := lbSettingsProbe{contract: c, client: cfapi.New(config.CloudflareConfig{APIBase: server.URL})}
 			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 			defer cancel()
 			diffs := probe(ctx, api, c)

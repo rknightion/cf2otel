@@ -662,8 +662,7 @@ func TestRetentionAndMaximumDurationSettingsAreRespected(t *testing.T) {
 	if !errors.As(err, &gap) || gap.dataset != "emailSendingAdaptiveGroups" || !gap.floor.After(staleFrom) {
 		t.Errorf("retention failure must identify the email dataset and floor: gap=%v err=%v", gap, err)
 	}
-	var schedulerGap *cfapi.RetentionGapError
-	if errors.As(err, &schedulerGap) {
+	if schedulerGap, ok := errors.AsType[*cfapi.RetentionGapError](err); ok {
 		t.Errorf("email retention failure must not be eligible for scheduler skip: %v", schedulerGap)
 	}
 }

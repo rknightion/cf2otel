@@ -351,7 +351,7 @@ func TestRegisteredWebVitalsOmitMissingQuantilesAndRetainZero(t *testing.T) {
 			if missing == "empty" {
 				api.rows[key] = nil
 			}
-			for i := 0; i < 2; i++ {
+			for range 2 {
 				out := &telemetry.Buffer{}
 				mark, err := c.CollectWindow(context.Background(), to, to.Add(5*time.Minute), out)
 				if err != nil {

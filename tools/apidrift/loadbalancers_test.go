@@ -33,7 +33,7 @@ func TestLoadBalancerDocumentedDetailAndLiveCatalog(t *testing.T) {
 			t.Fatal("invented query parameters")
 		}
 	}
-	api := &lbProbeAPI{fakeAPI: fakeAPI{contract: c}}
+	api := &lbProbeAPI{contract: c}
 	if diffs := probe(context.Background(), api, c); len(diffs) != 0 {
 		t.Fatal(diffs)
 	}

@@ -246,10 +246,7 @@ func (s *Status) Snapshot(now time.Time) StatusReport {
 		if ref.IsZero() {
 			ref = s.startedAt
 		}
-		age := now.Sub(ref)
-		if age < 0 {
-			age = 0
-		}
+		age := max(now.Sub(ref), 0)
 		state := "ok"
 		if age > staleAfter {
 			state = "stale"

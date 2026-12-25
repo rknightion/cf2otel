@@ -29,10 +29,10 @@ func TestPublishedExamplesCoverConfigSurface(t *testing.T) {
 	}
 
 	chartConfig := nestedYAMLMap(t, chart, "config")
-	configType := reflect.TypeOf(Config{})
+	configType := reflect.TypeFor[Config]()
 	var missingSections []string
-	for i := 0; i < configType.NumField(); i++ {
-		section := strings.Split(configType.Field(i).Tag.Get("yaml"), ",")[0]
+	for field := range configType.Fields() {
+		section, _, _ := strings.Cut(field.Tag.Get("yaml"), ",")
 		if section == "" || section == "-" {
 			continue
 		}

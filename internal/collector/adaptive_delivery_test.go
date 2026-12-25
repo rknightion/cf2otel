@@ -68,7 +68,7 @@ func TestAdaptiveIndividualDeadlineAndExplicitRangeDoNotLearn(t *testing.T) {
 	s.Flusher = &stubFlusher{err: &telemetry.ExportFailure{Signal: "logs", Err: context.DeadlineExceeded}}
 	now := time.Date(2026, 9, 30, 12, 0, 0, 0, time.UTC)
 	s.Now = func() time.Time { return now }
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		if err := s.RunOnce(context.Background(), entry); !errors.Is(err, context.DeadlineExceeded) {
 			t.Fatalf("individual timeout returned %v", err)
 		}

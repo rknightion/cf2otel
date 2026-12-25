@@ -123,8 +123,7 @@ func TestBatchFailsClosedBeforeData(t *testing.T) {
 				t.Fatalf("result=%v err=%v posts=%d", result, err, dataPosts)
 			}
 			if name == "retention" {
-				var gap *RetentionGapError
-				if !errors.As(err, &gap) {
+				if _, ok := errors.AsType[*RetentionGapError](err); !ok {
 					t.Errorf("untyped retention gap: %v", err)
 				}
 			}

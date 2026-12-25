@@ -157,7 +157,7 @@ func TestCommitFailureAndPayloadDrop(t *testing.T) {
 			s.Now = func() time.Time { return now }
 			w := &emitWindow{name: "test." + tc.name, n: 1}
 			entry := Entry{Collector: w, Interval: time.Minute, InitialLookback: time.Minute}
-			for i := 0; i < 3; i++ {
+			for i := range 3 {
 				now = now.Add(time.Minute)
 				runErr := s.RunOnce(context.Background(), entry)
 				if i < 2 || !tc.drop {

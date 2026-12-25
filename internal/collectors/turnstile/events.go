@@ -95,10 +95,7 @@ func (c *eventMetrics) CollectWindow(ctx context.Context, from, to time.Time, ou
 			return from, fmt.Errorf("turnstile dataset is missing required field %s", field)
 		}
 	}
-	limit := turnstileQueryLimit
-	if settings.MaxPageSize < limit {
-		limit = settings.MaxPageSize
-	}
+	limit := min(settings.MaxPageSize, turnstileQueryLimit)
 	request := cfapi.GraphQLRequest{
 		Scope:        cfapi.AccountScope,
 		ScopeID:      c.cfg.Cloudflare.AccountID,
@@ -152,8 +149,7 @@ func (c *eventMetrics) queryWindow(ctx context.Context, request cfapi.GraphQLReq
 		}
 		return rows, saturated, err
 	})
-	var window *collector.SaturatedWindowError
-	if errors.As(err, &window) {
+	if window, ok := errors.AsType[*collector.SaturatedWindowError](err); ok {
 		if errors.Is(window.Reason, collector.ErrWindowIrreducible) {
 			return nil, fmt.Errorf("turnstile query still saturates a five-minute bucket: %w", window.Cause)
 		}

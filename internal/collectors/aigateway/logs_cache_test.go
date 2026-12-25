@@ -16,7 +16,7 @@ func TestDetailRetentionBoundsAndIdentity(t *testing.T) {
 	row := namedRow{gateway: "one", row: logRow{ID: "same", CreatedAt: now}}
 	result := fetchedLog{fetchedAt: now}
 	var cache detailCache
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		r := row
 		r.row.ID = fmt.Sprint(i)
 		cache.put(r, result)

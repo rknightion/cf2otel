@@ -12,6 +12,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -294,12 +295,7 @@ func selected(name string, names []string) bool {
 	if len(names) == 0 {
 		return true
 	}
-	for _, n := range names {
-		if n == name {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(names, name)
 }
 func runOnce(ctx context.Context, s *collector.Scheduler, o cli.Options, accounting ...*dryRunEmitter) error {
 	var errs []error
@@ -454,10 +450,8 @@ func validateExploreTarget(kind string) error {
 		return nil
 	}
 	target := strings.ToLower(kind)
-	for _, valid := range exploreTargets {
-		if target == valid {
-			return nil
-		}
+	if slices.Contains(exploreTargets, target) {
+		return nil
 	}
 	return unknownExploreError(kind)
 }

@@ -8,9 +8,11 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -168,17 +170,13 @@ func r2Row(at time.Time, group map[string]any, dimensions map[string]any) map[st
 	dimensions = cloneR2Map(dimensions)
 	dimensions["datetimeFiveMinutes"] = at.UTC().Format(time.RFC3339)
 	row := map[string]any{"dimensions": dimensions}
-	for key, value := range group {
-		row[key] = value
-	}
+	maps.Copy(row, group)
 	return row
 }
 
 func cloneR2Map(values map[string]any) map[string]any {
 	copy := make(map[string]any, len(values))
-	for key, value := range values {
-		copy[key] = value
-	}
+	maps.Copy(copy, values)
 	return copy
 }
 
@@ -734,12 +732,7 @@ func sortedR2Keys(values map[string]bool) []string {
 }
 
 func r2HasString(values []string, wanted string) bool {
-	for _, value := range values {
-		if value == wanted {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(values, wanted)
 }
 
 func withoutR2String(values []string, removed string) []string {

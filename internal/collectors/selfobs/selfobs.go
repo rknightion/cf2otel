@@ -3,6 +3,7 @@ package selfobs
 import (
 	"context"
 	"errors"
+	"maps"
 	"sync"
 	"time"
 
@@ -129,17 +130,11 @@ func (s *Stats) Checkpoint(name string, at time.Time) {
 func (s *Stats) Collect(ctx context.Context, now time.Time) error {
 	s.mu.Lock()
 	last := make(map[string]time.Time, len(s.lastSuccess))
-	for k, v := range s.lastSuccess {
-		last[k] = v
-	}
+	maps.Copy(last, s.lastSuccess)
 	points := make(map[string]time.Time, len(s.checkpoints))
-	for k, v := range s.checkpoints {
-		points[k] = v
-	}
+	maps.Copy(points, s.checkpoints)
 	polls := make(map[string]pollingState, len(s.polling))
-	for name, p := range s.polling {
-		polls[name] = p
-	}
+	maps.Copy(polls, s.polling)
 	s.mu.Unlock()
 	var errs []error
 	for name, p := range polls {

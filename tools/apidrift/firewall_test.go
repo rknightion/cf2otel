@@ -41,7 +41,7 @@ func TestFirewallRulesetProbeUsesDiscoveredID(t *testing.T) {
 			if err := validateContract(c); err != nil {
 				t.Fatalf("canonical firewall contract rejected: %v", err)
 			}
-			api := &firewallProbeAPI{fakeAPI: fakeAPI{contract: c}, phase: tc.phase, omitRules: tc.omitRules}
+			api := &firewallProbeAPI{contract: c, phase: tc.phase, omitRules: tc.omitRules}
 			diffs := probe(context.Background(), api, c)
 			if api.detailRead != tc.wantDetail {
 				t.Fatalf("detail read=%v want=%v", api.detailRead, tc.wantDetail)
@@ -76,7 +76,7 @@ func TestFirewallGroupsCanarySelectsEligibleZone(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			c := contract{GraphQL: []graphContract{{Scope: cfapi.ZoneScope, Dataset: "firewallEventsAdaptiveGroups", RequiredFields: []string{"count"}, AllowDisabled: true}}}
-			api := &firewallGroupsAPI{fakeAPI: fakeAPI{contract: c}, fields: fields, settings: cfapi.DatasetSettings{Enabled: true, MaxDuration: tc.duration, NotOlderThan: tc.retention, MaxNumberOfFields: tc.maxFields, MaxPageSize: tc.page}}
+			api := &firewallGroupsAPI{contract: c, fields: fields, settings: cfapi.DatasetSettings{Enabled: true, MaxDuration: tc.duration, NotOlderThan: tc.retention, MaxNumberOfFields: tc.maxFields, MaxPageSize: tc.page}}
 			before := time.Now().UTC()
 			_, output := captureFirewallProbe(t, api, c)
 			assertFirewallOutputSanitized(t, output)
@@ -159,7 +159,7 @@ func TestFirewallGroupsCanaryThroughHTTP(t *testing.T) {
 			}))
 			defer srv.Close()
 			c := contract{GraphQL: []graphContract{{Scope: cfapi.ZoneScope, Dataset: "firewallEventsAdaptiveGroups", RequiredFields: []string{"count"}, AllowDisabled: true}}}
-			api := &firewallHTTPAPI{firewallGroupsAPI: firewallGroupsAPI{fakeAPI: fakeAPI{contract: c}}, client: cfapi.New(config.CloudflareConfig{APIBase: srv.URL, APIToken: "fixture", Timeout: time.Second, MaxResponseBytes: 4096})}
+			api := &firewallHTTPAPI{contract: c, client: cfapi.New(config.CloudflareConfig{APIBase: srv.URL, APIToken: "fixture", Timeout: time.Second, MaxResponseBytes: 4096})}
 			diffs, output := captureFirewallProbe(t, api, c)
 			assertFirewallOutputSanitized(t, output+strings.Join(diffs, "\n"))
 			if result == "rejected" || result == "entitlement_refresh" {

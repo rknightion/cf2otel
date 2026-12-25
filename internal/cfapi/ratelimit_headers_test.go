@@ -168,8 +168,7 @@ func TestGraphQLBudgetPausesOnlyGraphQL(t *testing.T) {
 	defer cancel()
 	start := time.Now()
 	_, err := New(cfg).DatasetSettings(ctx, ZoneScope, "fixture", "events")
-	var budgetError *GraphQLBudgetError
-	if !errors.As(err, &budgetError) {
+	if _, ok := errors.AsType[*GraphQLBudgetError](err); !ok {
 		t.Errorf("budget error did not preserve rate-limit type: %v", err)
 	}
 	graphqlBudget.mu.Lock()

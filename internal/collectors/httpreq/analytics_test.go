@@ -191,7 +191,7 @@ func TestRegisteredVisitsAdditiveOptionalAndZero(t *testing.T) {
 			for i, v := range visits {
 				rows = append(rows, map[string]any{"count": 7, "dimensions": map[string]any{"clientRequestHTTPHost": "www.example.com", "edgeResponseStatus": 200 + i*300, "cacheStatus": "hit"}, "sum": map[string]any{"edgeResponseBytes": 4096, "visits": v}, "avg": map[string]any{"originResponseDurationMs": 1000}})
 			}
-			api := &visitsAPI{fakeAPI: fakeAPI{groupSettings: &settings, rows: map[string][]map[string]any{"httpRequestsAdaptiveGroups": rows}}}
+			api := &visitsAPI{groupSettings: &settings, rows: map[string][]map[string]any{"httpRequestsAdaptiveGroups": rows}}
 			reg := collector.NewRegistry()
 			Register(collector.Deps{Config: &cfg, API: api, Registry: reg})
 			for _, entry := range reg.Entries() {

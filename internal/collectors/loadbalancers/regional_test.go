@@ -172,7 +172,7 @@ func TestRegionalFallsBackWhenExtendedQuerySaturates(t *testing.T) {
 	f.dataFn = func(q string) []any {
 		if strings.Contains(q, "region") {
 			var rows []any
-			for i := 0; i < 100; i++ {
+			for i := range 100 {
 				rows = append(rows, lbRow(1, map[string]any{"selectedPoolName": "alpha", "region": "WEU", "selectedPoolHealthy": 1, "selectedPoolHealthChecksEnabled": 1, "selectedPoolAvgRttMs": i}))
 			}
 			return rows
@@ -197,7 +197,7 @@ func TestRegionalFallsBackWhenExtendedQuerySaturates(t *testing.T) {
 func TestRegionalSeriesShareCapWithOtherBucket(t *testing.T) {
 	f := regionalFixture(t)
 	f.data = nil
-	for i := 0; i < 6; i++ {
+	for i := range 6 {
 		f.data = append(f.data, lbRow(1, map[string]any{"selectedPoolName": "alpha", "region": fmt.Sprintf("R%d", i), "selectedPoolHealthy": i % 2, "selectedPoolHealthChecksEnabled": 1, "selectedPoolAvgRttMs": 10 * (i + 1)}))
 	}
 	// Two pool-health slots are used (alpha, beta flags); 4 left for requests (1) and regional.

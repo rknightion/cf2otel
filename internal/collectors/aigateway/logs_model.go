@@ -24,7 +24,7 @@ func normalizeModel(raw string) string {
 }
 
 func validModelIdentifier(model string) bool {
-	for _, segment := range strings.Split(model, "/") {
+	for segment := range strings.SplitSeq(model, "/") {
 		if segment == "" || segment == "." || segment == ".." {
 			return false
 		}

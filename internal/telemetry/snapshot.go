@@ -3,6 +3,7 @@ package telemetry
 import (
 	"context"
 	"errors"
+	"maps"
 	"sort"
 	"time"
 
@@ -129,9 +130,7 @@ func (e *otelEmitter) GaugeSnapshots(ctx context.Context, ttl time.Duration, sna
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	for name, s := range added {
-		e.snapshots[name] = s
-	}
+	maps.Copy(e.snapshots, added)
 	expires := time.Now().Add(ttl)
 	for _, name := range names {
 		s := e.snapshots[name]

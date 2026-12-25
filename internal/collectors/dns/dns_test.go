@@ -4,8 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"maps"
 	"net/url"
 	"reflect"
+	"slices"
 	"testing"
 	"time"
 
@@ -73,9 +75,7 @@ func TestEventsEmitRawDNSQueryFields(t *testing.T) {
 		"ipVersion": "IPv4", "sampleInterval": 1, "querySize": 24, "responseSize": 100,
 	}
 	upperBoundRow := make(map[string]any, len(row))
-	for key, value := range row {
-		upperBoundRow[key] = value
-	}
+	maps.Copy(upperBoundRow, row)
 	upperBoundRow["datetime"] = to.Format(time.RFC3339Nano)
 	api := &fakeAPI{
 		zones: []cfapi.Zone{{ID: "zone-one", Name: "example.test"}},
@@ -368,10 +368,5 @@ func hasDNSAttr(attrs []telemetry.Attr, key, value string) bool {
 }
 
 func containsField(fields []string, wanted string) bool {
-	for _, field := range fields {
-		if field == wanted {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(fields, wanted)
 }

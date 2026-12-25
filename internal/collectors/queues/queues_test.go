@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"net/url"
 	"sort"
 	"strings"
@@ -132,12 +133,8 @@ func queueRow(at time.Time, groups, dimensions map[string]any) map[string]any {
 	row := map[string]any{"dimensions": map[string]any{
 		"datetimeFiveMinutes": at.UTC().Format(time.RFC3339),
 	}}
-	for key, value := range dimensions {
-		row["dimensions"].(map[string]any)[key] = value
-	}
-	for key, value := range groups {
-		row[key] = value
-	}
+	maps.Copy(row["dimensions"].(map[string]any), dimensions)
+	maps.Copy(row, groups)
 	return row
 }
 

@@ -225,8 +225,8 @@ type httpGroupSettingsProvider interface {
 func httpGroupFieldName(field string) string {
 	field = strings.ToLower(field)
 	for _, prefix := range []string{"dimensions", "avg", "sum", "quantiles"} {
-		if strings.HasPrefix(field, prefix+"_") {
-			return prefix + "." + strings.TrimPrefix(field, prefix+"_")
+		if after, ok := strings.CutPrefix(field, prefix+"_"); ok {
+			return prefix + "." + after
 		}
 	}
 	return field
@@ -400,8 +400,7 @@ func (c events) CollectWindow(ctx context.Context, from, to time.Time, e telemet
 		poll.Process(zone.ID)
 		rows, err := c.queryWindow(ctx, zone, from, to)
 		if err != nil {
-			var gap *cfapi.RetentionGapError
-			if errors.As(err, &gap) {
+			if _, ok := errors.AsType[*cfapi.RetentionGapError](err); ok {
 				retentionGaps = append(retentionGaps, fmt.Errorf("zone HTTP events: %w", err))
 				continue
 			}
@@ -476,8 +475,7 @@ func (c events) queryWindow(ctx context.Context, zone cfapi.Zone, from, to time.
 		}
 		return rows, saturated, err
 	})
-	var window *collector.SaturatedWindowError
-	if errors.As(err, &window) {
+	if window, ok := errors.AsType[*collector.SaturatedWindowError](err); ok {
 		if errors.Is(window.Reason, collector.ErrWindowIrreducible) {
 			return nil, fmt.Errorf("HTTP events still saturate a one-minute query window: %w", window.Cause)
 		}
@@ -519,8 +517,7 @@ func (c metrics) CollectWindow(ctx context.Context, from, to time.Time, e teleme
 		poll.Process(zone.ID)
 		points, err := c.collectBreakdowns(ctx, zone, from, to)
 		if err != nil {
-			var gap *cfapi.RetentionGapError
-			if errors.As(err, &gap) {
+			if _, ok := errors.AsType[*cfapi.RetentionGapError](err); ok {
 				retentionGaps = append(retentionGaps, fmt.Errorf("zone HTTP breakdowns: %w", err))
 				continue
 			}
@@ -565,8 +562,7 @@ func (c metrics) CollectWindow(ctx context.Context, from, to time.Time, e teleme
 			err = c.api.Query(ctx, req, &rows)
 		}
 		if err != nil {
-			var gap *cfapi.RetentionGapError
-			if errors.As(err, &gap) {
+			if _, ok := errors.AsType[*cfapi.RetentionGapError](err); ok {
 				retentionGaps = append(retentionGaps, fmt.Errorf("zone HTTP groups: %w", err))
 				continue
 			}
@@ -657,8 +653,7 @@ func (c metrics) CollectWindow(ctx context.Context, from, to time.Time, e teleme
 		if len(latencyFields) > 2 {
 			points, variants, err := c.collectLatencies(ctx, zone, from, to, latencyFields, allowed, hostsByZone)
 			if err != nil {
-				var gap *cfapi.RetentionGapError
-				if errors.As(err, &gap) {
+				if _, ok := errors.AsType[*cfapi.RetentionGapError](err); ok {
 					retentionGaps = append(retentionGaps, err)
 					continue
 				}

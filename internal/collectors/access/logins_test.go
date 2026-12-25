@@ -47,14 +47,8 @@ func (a *loginAPI) Get(_ context.Context, path string, q url.Values, out any) er
 	if len(all) > 2 {
 		all = append(all[:2], append(all[1:2], all[2:]...)...)
 	}
-	start := (page - 1) * 2
-	if start > len(all) {
-		start = len(all)
-	}
-	end := start + 2
-	if end > len(all) {
-		end = len(all)
-	}
+	start := min((page-1)*2, len(all))
+	end := min(start+2, len(all))
 	b, err := json.Marshal(map[string]any{"result": all[start:end], "result_info": map[string]any{"page": page, "per_page": 2, "count": end - start, "total_count": 0}})
 	if err != nil {
 		return err

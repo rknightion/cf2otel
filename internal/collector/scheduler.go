@@ -143,10 +143,7 @@ func (s *Scheduler) runEntry(ctx context.Context, e Entry) {
 	}
 	h := fnv.New32a()
 	_, _ = h.Write([]byte(e.Collector.Name()))
-	delay := time.Duration(h.Sum32()%1000) * interval / 1000
-	if delay > time.Minute {
-		delay = time.Minute
-	}
+	delay := min(time.Duration(h.Sum32()%1000)*interval/1000, time.Minute)
 	timer := time.NewTimer(delay)
 	defer timer.Stop()
 	select {
@@ -384,10 +381,7 @@ func (s *Scheduler) commitBudget(c WindowCollector) int {
 // is what makes the next commit smaller.
 func (s *Scheduler) reduceCommitBudget(c WindowCollector, budget int, err error) error {
 	// Below one export chunk a smaller budget no longer makes a smaller commit.
-	retry := max(min(s.configuredCommitBudget(), commitChunkBytes), budget/2)
-	if retry > budget {
-		retry = budget
-	}
+	retry := min(max(min(s.configuredCommitBudget(), commitChunkBytes), budget/2), budget)
 	now := s.Now()
 	s.stateMu.Lock()
 	if s.commitBudgets == nil {
@@ -449,8 +443,7 @@ func (s *Scheduler) commitWindow(ctx context.Context, c WindowCollector, e Entry
 		}
 	}()
 	if err != nil {
-		var gap *cfapi.RetentionGapError
-		if errors.As(err, &gap) {
+		if _, ok := errors.AsType[*cfapi.RetentionGapError](err); ok {
 			if err := s.skipGap(ctx, c, e, from, to, err); err != nil {
 				return from, err
 			}
@@ -553,12 +546,12 @@ func (s *Scheduler) commitWindow(ctx context.Context, c WindowCollector, e Entry
 }
 func payloadRejected(err error) bool {
 	seenPayload := false
-	for _, line := range strings.Split(err.Error(), "\n") {
+	for line := range strings.SplitSeq(err.Error(), "\n") {
 		line = strings.TrimSpace(line)
 		if line == "" || line == "background OTLP export failed" {
 			continue
 		}
-		status := strings.SplitN(line, "(body:", 2)[0]
+		status, _, _ := strings.Cut(line, "(body:")
 		if strings.Contains(status, ": 400 Bad Request ") || strings.Contains(status, "OTLP partial success:") {
 			seenPayload = true
 			continue

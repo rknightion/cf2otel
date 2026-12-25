@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -180,13 +181,7 @@ func TestEventsFilterWindowBoundariesAndDeduplicate(t *testing.T) {
 		if field == "datetime" || field == "rayName" {
 			continue
 		}
-		found := false
-		for _, requested := range api.queries[0].WantedFields {
-			if requested == field {
-				found = true
-				break
-			}
-		}
+		found := slices.Contains(api.queries[0].WantedFields, field)
 		if !found {
 			t.Errorf("raw field superset omitted %q", field)
 		}

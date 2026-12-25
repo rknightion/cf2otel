@@ -188,8 +188,7 @@ func (c *groupsCollector) queryRowsMode(ctx context.Context, request cfapi.Graph
 		}
 		return rows, saturated, err
 	})
-	var window *collector.SaturatedWindowError
-	if errors.As(err, &window) {
+	if window, ok := errors.AsType[*collector.SaturatedWindowError](err); ok {
 		if errors.Is(window.Reason, collector.ErrWindowIrreducible) {
 			return nil, fmt.Errorf("D1 Groups query still saturates an irreducible five-minute window: %w", window.Cause)
 		}

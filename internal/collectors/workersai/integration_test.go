@@ -198,7 +198,7 @@ func TestPublicConfigRejectsWindowShorterThanSourceBucket(t *testing.T) {
 			}
 			firstQuery := len(fetched)
 			previous := now.Add(-41 * time.Minute) // source holdback plus public lookback
-			for cycle := 0; cycle < 3; cycle++ {
+			for cycle := range 3 {
 				if cycle == 2 {
 					store, err = collector.NewFileStore(checkpointPath)
 					if err != nil {

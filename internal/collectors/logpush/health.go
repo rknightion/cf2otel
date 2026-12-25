@@ -97,10 +97,7 @@ func (c *healthMetrics) CollectWindow(ctx context.Context, from, to time.Time, o
 			return from, fmt.Errorf("logpush health dataset is missing required field %s", field)
 		}
 	}
-	limit := logpushQueryLimit
-	if settings.MaxPageSize < limit {
-		limit = settings.MaxPageSize
-	}
+	limit := min(settings.MaxPageSize, logpushQueryLimit)
 	request := cfapi.GraphQLRequest{
 		Scope:        cfapi.AccountScope,
 		ScopeID:      c.cfg.Cloudflare.AccountID,
@@ -178,8 +175,7 @@ func (c *healthMetrics) queryWindow(ctx context.Context, request cfapi.GraphQLRe
 		}
 		return rows, saturated, err
 	})
-	var window *collector.SaturatedWindowError
-	if errors.As(err, &window) {
+	if window, ok := errors.AsType[*collector.SaturatedWindowError](err); ok {
 		if errors.Is(window.Reason, collector.ErrWindowIrreducible) {
 			return nil, fmt.Errorf("logpush health query still saturates a five-minute bucket: %w", window.Cause)
 		}

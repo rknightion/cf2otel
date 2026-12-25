@@ -239,7 +239,7 @@ func TestEmptyRangeSkipsPatchIDScanning(t *testing.T) {
 	repo := newTestRepo(t)
 	writeRepoFile(t, repo, "base.txt", "base\n")
 	commitAt(t, repo, "chore: start history", "2026-01-01T00:00:00Z")
-	for index := 0; index < 4; index++ {
+	for index := range 4 {
 		writeRepoFile(t, repo, fmt.Sprintf("history-%d.txt", index), fmt.Sprintf("entry %d\n", index))
 		commitAt(t, repo, fmt.Sprintf("fix: released change %d", index), fmt.Sprintf("2026-01-%02dT00:00:00Z", index+2))
 	}
@@ -321,8 +321,7 @@ func TestCLIRenderedOnlyInputContract(t *testing.T) {
 			output, err := cmd.CombinedOutput()
 			code := 0
 			if err != nil {
-				var exitErr *exec.ExitError
-				if errors.As(err, &exitErr) {
+				if exitErr, ok := errors.AsType[*exec.ExitError](err); ok {
 					code = exitErr.ExitCode()
 				} else {
 					t.Fatal(err)

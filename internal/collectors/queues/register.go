@@ -269,8 +269,7 @@ func (c *groupsCollector) queryRowsMode(ctx context.Context, request cfapi.Graph
 		}
 		return rows, false, nil
 	})
-	var window *collector.SaturatedWindowError
-	if errors.As(err, &window) {
+	if window, ok := errors.AsType[*collector.SaturatedWindowError](err); ok {
 		if errors.Is(window.Reason, collector.ErrWindowIrreducible) {
 			return nil, fmt.Errorf("queue Groups dataset %s remains saturated at the irreducible five-minute bucket", c.spec.dataset)
 		}
@@ -377,7 +376,7 @@ func rowBucket(row map[string]any) (time.Time, error) {
 
 func fieldValue(row map[string]any, field string) (any, bool) {
 	var value any = row
-	for _, part := range strings.Split(field, ".") {
+	for part := range strings.SplitSeq(field, ".") {
 		object, ok := value.(map[string]any)
 		if !ok {
 			return nil, false

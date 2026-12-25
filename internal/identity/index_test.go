@@ -161,7 +161,7 @@ func TestCapacityEvictionBoundsReplayMetadata(t *testing.T) {
 	if got := idx.Lookup(retained.ClientIP, retained.Host, retained.At); got != (Match{UserEmail: retained.UserEmail, LoginRayID: retained.RayID, Inferred: true}) {
 		t.Fatalf("retained row lookup = %+v", got)
 	}
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		newer := retained
 		newer.At = at.Add(time.Duration(i+2) * time.Minute)
 		idx.Observe(newer)
@@ -234,7 +234,7 @@ func TestLookupScansOnlyMatchWindowBuckets(t *testing.T) {
 			t.Fatal(err)
 		}
 		// Fill 23h of minute buckets outside the [22:50, 23:00] match window.
-		for m := 0; m < 1370; m++ {
+		for m := range 1370 {
 			ts := base.Add(time.Duration(m) * time.Minute)
 			idx.Observe(Login{
 				ClientIP:  "192.0.2.10",

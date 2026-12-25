@@ -41,7 +41,7 @@ func TestDepthRegisterHTTP(t *testing.T) {
 						return
 					}
 					rows := []map[string]any{}
-					for i := 0; i < 2; i++ {
+					for i := range 2 {
 						at := from.Add(time.Duration(i) * 5 * time.Minute)
 						if !strings.Contains(q, "datetime_geq:\""+at.Format(time.RFC3339)+"\"") {
 							continue

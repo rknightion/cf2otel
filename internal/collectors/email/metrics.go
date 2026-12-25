@@ -121,14 +121,8 @@ func (c *metrics) CollectWindow(ctx context.Context, from, to time.Time, out tel
 			return from, fmt.Errorf("%s zone dataset settings: %w", c.spec.name, err)
 		}
 
-		queryLimit := settings.MaxPageSize
-		if queryLimit > emailGraphQLMaxLimit {
-			queryLimit = emailGraphQLMaxLimit
-		}
-		maxBuckets := int(settings.MaxDuration / int64(emailBucket/time.Second))
-		if maxBuckets > queryLimit {
-			maxBuckets = queryLimit
-		}
+		queryLimit := min(settings.MaxPageSize, emailGraphQLMaxLimit)
+		maxBuckets := min(int(settings.MaxDuration/int64(emailBucket/time.Second)), queryLimit)
 		for segmentStart := windowStart; segmentStart.Before(windowEnd); {
 			segmentEnd := segmentStart.Add(time.Duration(maxBuckets) * emailBucket)
 			if segmentEnd.After(windowEnd) {
@@ -252,8 +246,7 @@ func (c *metrics) queryCompleteBuckets(ctx context.Context, zoneID string, from,
 		}
 		var rows []map[string]any
 		if err := c.api.Query(ctx, request, &rows); err != nil {
-			var gap *cfapi.RetentionGapError
-			if errors.As(err, &gap) {
+			if gap, ok := errors.AsType[*cfapi.RetentionGapError](err); ok {
 				return nil, false, &emailRetentionError{dataset: c.spec.dataset, floor: gap.Floor}
 			}
 			_, saturated := cfapi.AsSaturation(err)
@@ -265,8 +258,7 @@ func (c *metrics) queryCompleteBuckets(ctx context.Context, zoneID string, from,
 		}
 		return []float64{sum}, false, nil
 	})
-	var window *collector.SaturatedWindowError
-	if errors.As(err, &window) {
+	if _, ok := errors.AsType[*collector.SaturatedWindowError](err); ok {
 		return 0, fmt.Errorf("irreducible saturated five-minute bucket for dataset %s", c.spec.dataset)
 	}
 	if err != nil {

@@ -58,7 +58,7 @@ func TestResponseUsageReachesEverySignal(t *testing.T) {
 			if tc.cap > 0 {
 				cfg.AIGateway.MaxBodyBytes = tc.cap
 			}
-			api := &usageBodyAPI{fakeAPI: fakeAPI{list: fmt.Sprintf(`{"result":[{%s"id":"row","created_at":"2026-10-20T00:00:00Z","duration":1,"model":"fixture"}]}`, tc.gateway), detail: `{}`, request: `{}`, response: tc.body}}
+			api := &usageBodyAPI{list: fmt.Sprintf(`{"result":[{%s"id":"row","created_at":"2026-10-20T00:00:00Z","duration":1,"model":"fixture"}]}`, tc.gateway), detail: `{}`, request: `{}`, response: tc.body}
 			out := &fakeEmitter{}
 			from := time.Date(2026, 10, 20, 0, 0, 0, 0, time.UTC)
 			mark, err := NewLogs(&cfg, api).CollectWindow(context.Background(), from, from.Add(time.Minute), out)

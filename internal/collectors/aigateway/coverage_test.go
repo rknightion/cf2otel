@@ -79,10 +79,7 @@ func (f *coverageAPI) Get(_ context.Context, path string, q url.Values, out any)
 		}
 	}
 	sort.SliceStable(rows, func(i, j int) bool { return rows[i].CreatedAt.Before(rows[j].CreatedAt) })
-	first := (page - 1) * perPage
-	if first > len(rows) {
-		first = len(rows)
-	}
+	first := min((page-1)*perPage, len(rows))
 	last := min(first+perPage, len(rows))
 	encoded, err := json.Marshal(rows[first:last])
 	if err != nil {
@@ -380,7 +377,7 @@ func TestCoverageRetryRecomputesTheSameWindow(t *testing.T) {
 		t.Fatalf("failed commit advanced to %s or emitted %+v", mark, sink.Metrics)
 	}
 	// Each later tick commits one window: the retried one, then the next.
-	for tick := 0; tick < 2; tick++ {
+	for range 2 {
 		now = now.Add(5 * time.Minute)
 		if err := s.RunOnce(context.Background(), entries[0]); err != nil {
 			t.Fatal(err)
@@ -505,7 +502,7 @@ func TestCoverageRegisteredSchedulerUsesOneClockForWindowEnd(t *testing.T) {
 				// Three runs drain a cold 30-minute lookback with the scheduler's
 				// four-window bound and leading-window deferral, including
 				// the previously failing tail.
-				for run := 0; run < 3; run++ {
+				for run := range 3 {
 					if err := s.RunOnce(context.Background(), entry); err != nil {
 						t.Fatalf("registered startup run %d: %v", run, err)
 					}

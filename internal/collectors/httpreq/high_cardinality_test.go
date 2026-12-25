@@ -167,7 +167,7 @@ func TestRegisteredHighCardinalityHTTP(t *testing.T) {
 						// Retain the out-of-range row above to exercise local defense too.
 						if mode == "healthy-path-saturation" && alias == "high_error_route" && !hasErrorRange {
 							rows = nil
-							for i := 0; i < 10000; i++ {
+							for i := range 10000 {
 								rows = append(rows, map[string]any{"count": 1, "dimensions": map[string]any{"clientRequestPath": "/healthy/" + time.Unix(int64(i), 0).Format("150405"), "edgeResponseStatus": 200}})
 							}
 						}

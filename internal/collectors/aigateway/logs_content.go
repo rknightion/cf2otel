@@ -79,7 +79,7 @@ func safeHeaders(raw json.RawMessage) string {
 			return ""
 		}
 		headers = make(map[string]any)
-		for _, line := range strings.Split(s, "\n") {
+		for line := range strings.SplitSeq(s, "\n") {
 			key, value, ok := strings.Cut(strings.TrimSpace(line), ":")
 			if ok {
 				headers[strings.TrimSpace(key)] = strings.TrimSpace(value)

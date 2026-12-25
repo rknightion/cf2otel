@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -90,7 +91,7 @@ func NewMetrics(cfg *config.Config, api cfapi.Client) *metrics {
 	if limit := cfg.OTLP.MetricCardinalityLimit; limit > 0 {
 		budget = min(budget, max(1, limit-1))
 	}
-	return &metrics{base: base{cfg: cfg, api: api}, admitted: make(map[string]struct{}), seriesBudget: budget}
+	return &metrics{cfg: cfg, api: api, admitted: make(map[string]struct{}), seriesBudget: budget}
 }
 
 func (*events) Name() string                    { return "dns.events" }
@@ -503,12 +504,7 @@ func numericValue(value any) (float64, bool) {
 }
 
 func contains(fields []string, wanted string) bool {
-	for _, field := range fields {
-		if field == wanted {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(fields, wanted)
 }
 
 var _ collector.WindowCollector = (*events)(nil)

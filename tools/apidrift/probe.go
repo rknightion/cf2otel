@@ -755,7 +755,7 @@ func hasNonNullField(row map[string]any, path string) bool {
 
 func fieldValue(row map[string]any, path string) (any, bool) {
 	var current any = row
-	for _, part := range strings.Split(path, ".") {
+	for part := range strings.SplitSeq(path, ".") {
 		object, ok := current.(map[string]any)
 		if !ok {
 			return nil, false

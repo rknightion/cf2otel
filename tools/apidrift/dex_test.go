@@ -32,7 +32,7 @@ func TestDEXDocumentedOnlyValidationAndSkip(t *testing.T) {
 	if err := validateContract(c); err != nil {
 		t.Fatalf("documented-only detail contract invalid: %v", err)
 	}
-	api := &dexProbeAPI{fakeAPI: fakeAPI{contract: c}}
+	api := &dexProbeAPI{contract: c}
 	diffs := probe(context.Background(), api, c)
 	if len(diffs) != 0 {
 		t.Fatalf("canary differences: %v", diffs)

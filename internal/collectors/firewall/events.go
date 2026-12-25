@@ -62,8 +62,7 @@ func (c *events) CollectWindow(ctx context.Context, from, to time.Time, out tele
 		poll.Process(zone.ID)
 		rows, err := c.queryWindow(ctx, zone, from, to)
 		if err != nil {
-			var gap *cfapi.RetentionGapError
-			if errors.As(err, &gap) {
+			if _, ok := errors.AsType[*cfapi.RetentionGapError](err); ok {
 				retentionGaps = append(retentionGaps, fmt.Errorf("zone firewall events: %w", err))
 				continue
 			}
@@ -130,8 +129,7 @@ func (c *events) queryWindow(ctx context.Context, zone cfapi.Zone, from, to time
 		}
 		return rows, saturated, err
 	})
-	var window *collector.SaturatedWindowError
-	if errors.As(err, &window) {
+	if window, ok := errors.AsType[*collector.SaturatedWindowError](err); ok {
 		if errors.Is(window.Reason, collector.ErrWindowIrreducible) {
 			return nil, fmt.Errorf("firewall events still saturate a one-minute query window: %w", window.Cause)
 		}

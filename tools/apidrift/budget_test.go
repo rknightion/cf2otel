@@ -113,7 +113,7 @@ func budgetDefaultLimiterWitness(t *testing.T) {
 	cfg := config.Default().Cloudflare
 	cfg.APIBase = server.URL
 	cfg.Timeout = 10 * time.Second
-	api := pacedContractAPI{fakeAPI: fakeAPI{contract: c}, client: cfapi.New(cfg)}
+	api := pacedContractAPI{contract: c, client: cfapi.New(cfg)}
 	ctx, cancel := context.WithTimeout(context.Background(), 570*time.Second)
 	defer cancel()
 	started := time.Now()

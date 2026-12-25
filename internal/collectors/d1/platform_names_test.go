@@ -113,7 +113,7 @@ func TestPlatformNamesThroughHTTP(t *testing.T) {
 			if window == nil {
 				t.Fatal("collector not registered")
 			}
-			for iteration := 0; iteration < 2; iteration++ {
+			for range 2 {
 				out := &telemetry.Buffer{}
 				mark, err := window.CollectWindow(context.Background(), from, from.Add(5*time.Minute), out)
 				if err != nil {

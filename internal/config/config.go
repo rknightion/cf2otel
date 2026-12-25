@@ -334,9 +334,8 @@ var listKeys = func() map[string]bool {
 	keys := map[string]bool{}
 	var walk func(t reflect.Type, prefix string)
 	walk = func(t reflect.Type, prefix string) {
-		for i := 0; i < t.NumField(); i++ {
-			field := t.Field(i)
-			key := strings.Split(field.Tag.Get("yaml"), ",")[0]
+		for field := range t.Fields() {
+			key, _, _ := strings.Cut(field.Tag.Get("yaml"), ",")
 			if key == "" || key == "-" {
 				continue
 			}
@@ -350,7 +349,7 @@ var listKeys = func() map[string]bool {
 			}
 		}
 	}
-	walk(reflect.TypeOf(Config{}), "")
+	walk(reflect.TypeFor[Config](), "")
 	return keys
 }()
 
@@ -825,7 +824,7 @@ func validHighCardinalityHost(host string) bool {
 	if len(host) == 0 || len(host) > 253 || net.ParseIP(host) != nil {
 		return false
 	}
-	for _, label := range strings.Split(host, ".") {
+	for label := range strings.SplitSeq(host, ".") {
 		if !httpDNSLabel.MatchString(label) {
 			return false
 		}
@@ -844,7 +843,7 @@ func validHTTPRouteTemplate(template string) bool {
 			return false
 		}
 	}
-	for _, part := range strings.Split(template[1:], "/") {
+	for part := range strings.SplitSeq(template[1:], "/") {
 		if part == ":number" || part == ":uuid" || part == ":hex" {
 			continue
 		}

@@ -139,7 +139,7 @@ func TestRegisterIndividualPOSTTimeoutDoesNotSubdivide(t *testing.T) {
 	scheduler := collector.NewScheduler(registry, metrics, store)
 	scheduler.Flusher = providers
 	scheduler.Now = func() time.Time { return from.Add(16 * time.Minute) }
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		err := scheduler.RunOnce(context.Background(), registry.Entries()[0])
 		var aggregate *collector.CommitDeadlineError
 		if !errors.Is(err, context.DeadlineExceeded) || errors.As(err, &aggregate) {
@@ -159,7 +159,7 @@ func TestRegisterAdaptiveDeliveryBudget(t *testing.T) {
 	rows := make([]map[string]any, 0, 53)
 	times := map[string]time.Time{}
 	rows = append(rows, map[string]any{"id": "outside-lower", "created_at": from.Add(-time.Millisecond), "duration": 1})
-	for i := 0; i < 50; i++ {
+	for i := range 50 {
 		at := from.Add(time.Duration(i/2)*18*time.Second + 500*time.Millisecond)
 		if i == 26 || i == 27 {
 			at = from.Add(225 * time.Second)
@@ -344,7 +344,7 @@ func TestRegisterAdaptiveDeliveryBudget(t *testing.T) {
 	// Later deadlines are allowed while the budget settles; each one must
 	// leave the checkpoint and the metrics of the failed slice untouched.
 	deadlines := 1
-	for run := 0; run < 20; run++ {
+	for run := range 20 {
 		before, requests := previous, metrics.requests
 		err = scheduler.RunOnce(ctx, entry)
 		if err != nil {

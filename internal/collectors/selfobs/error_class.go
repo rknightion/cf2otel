@@ -14,16 +14,13 @@ import (
 // precedence: entitlement, HTTP auth/rate limit, timeout, schema, other.
 // Never parse error text: it can contain secrets and has unbounded cardinality.
 func errorClass(err error) string {
-	var entitlement *cfapi.UnentitledError
-	if errors.As(err, &entitlement) {
+	if _, ok := errors.AsType[*cfapi.UnentitledError](err); ok {
 		return "unentitled"
 	}
-	var budget *cfapi.GraphQLBudgetError
-	if errors.As(err, &budget) {
+	if _, ok := errors.AsType[*cfapi.GraphQLBudgetError](err); ok {
 		return "rate_limited"
 	}
-	var response *cfapi.HTTPError
-	if errors.As(err, &response) {
+	if response, ok := errors.AsType[*cfapi.HTTPError](err); ok {
 		switch response.Status {
 		case http.StatusTooManyRequests:
 			return "rate_limited"

@@ -361,9 +361,7 @@ func TestStatuszConcurrentRaceSafety(t *testing.T) {
 		}(i)
 	}
 	for range 4 {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			for range 25 {
 				if err := Probe(context.Background(), srv.URL); err != nil {
 					t.Errorf("/healthz failed under concurrency: %v", err)
@@ -383,7 +381,7 @@ func TestStatuszConcurrentRaceSafety(t *testing.T) {
 					t.Errorf("unexpected status code %d", resp.StatusCode)
 				}
 			}
-		}()
+		})
 	}
 	time.Sleep(50 * time.Millisecond)
 	close(stop)

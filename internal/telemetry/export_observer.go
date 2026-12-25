@@ -47,8 +47,7 @@ func FailureSignals(err error) string {
 		if e == nil {
 			return
 		}
-		var failure *ExportFailure
-		if errors.As(e, &failure) {
+		if failure, ok := errors.AsType[*ExportFailure](e); ok {
 			set[failure.Signal] = true
 		}
 		if joined, ok := e.(interface{ Unwrap() []error }); ok {
@@ -123,7 +122,7 @@ func safeExportError(err error) error {
 	if err == nil {
 		return nil
 	}
-	statusLine := strings.SplitN(err.Error(), "(body:", 2)[0]
+	statusLine, _, _ := strings.Cut(err.Error(), "(body:")
 	for code := 100; code <= 599; code++ {
 		name := http.StatusText(code)
 		if name != "" && strings.Contains(statusLine, fmt.Sprintf(": %d %s", code, name)) {

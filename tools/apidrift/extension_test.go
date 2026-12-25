@@ -44,10 +44,10 @@ func TestHealthCheckDisabledPlanAndEnabledDrift(t *testing.T) {
 	if err := validateContract(c); err != nil {
 		t.Fatalf("health checks must allow disabled Free plans: %v", err)
 	}
-	if diffs := probe(context.Background(), healthSettingsAPI{fakeAPI: fakeAPI{contract: c}, disabled: true}, c); len(diffs) != 0 {
+	if diffs := probe(context.Background(), healthSettingsAPI{contract: c, disabled: true}, c); len(diffs) != 0 {
 		t.Fatalf("disabled health checks should skip field and duration checks: %v", diffs)
 	}
-	if diffs := probe(context.Background(), healthSettingsAPI{fakeAPI: fakeAPI{contract: c}, missing: true}, c); !strings.Contains(strings.Join(diffs, "\n"), "missing field avg_rttMs") {
+	if diffs := probe(context.Background(), healthSettingsAPI{contract: c, missing: true}, c); !strings.Contains(strings.Join(diffs, "\n"), "missing field avg_rttMs") {
 		t.Fatalf("enabled health-check drift was masked: %v", diffs)
 	}
 	c.GraphQL[len(c.GraphQL)-1].Dataset = "unrelatedDataset"
