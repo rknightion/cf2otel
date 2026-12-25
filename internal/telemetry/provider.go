@@ -125,28 +125,48 @@ func NewProviders(ctx context.Context, o ProviderOptions) (*Providers, error) {
 			return nil, err
 		}
 	case "grpc":
-		u, parseErr := url.Parse(base)
-		if parseErr != nil || u.Host == "" || u.Scheme != "https" {
-			return nil, errors.New("gRPC endpoint must be an https URL")
+		u, parseErr := url.ParseRequestURI(base)
+		if parseErr != nil {
+			return nil, parseErr
 		}
-		endpoint := u.Host
-		mx, err = otlpmetricgrpc.New(ctx, otlpmetricgrpc.WithEndpoint(endpoint), otlpmetricgrpc.WithHeaders(h))
+		if u.Scheme != "http" && u.Scheme != "https" {
+			return nil, errors.New("gRPC endpoint must be an http or https URL")
+		}
+		if u.Host == "" {
+			return nil, errors.New("OTLP endpoint requires a host")
+		}
+		if len(h) > 0 && u.Scheme != "https" {
+			return nil, errors.New("credential-bearing OTLP endpoint must use https")
+		}
+		// Use WithEndpointURL so the URL scheme overrides any OTEL_EXPORTER_OTLP*_INSECURE
+		// or OTEL_EXPORTER_OTLP*_ENDPOINT environment variable and never downgrades TLS.
+		metricOpts := []otlpmetricgrpc.Option{otlpmetricgrpc.WithEndpointURL(base), otlpmetricgrpc.WithHeaders(h)}
+		logOpts := []otlploggrpc.Option{otlploggrpc.WithEndpointURL(base), otlploggrpc.WithHeaders(h)}
+		traceOpts := []otlptracegrpc.Option{otlptracegrpc.WithEndpointURL(base), otlptracegrpc.WithHeaders(h), otlptracegrpc.WithRetry(otlptracegrpc.RetryConfig{Enabled: false})}
+		if u.Scheme == "http" {
+			metricOpts = append(metricOpts, otlpmetricgrpc.WithInsecure())
+			logOpts = append(logOpts, otlploggrpc.WithInsecure())
+			traceOpts = append(traceOpts, otlptracegrpc.WithInsecure())
+		}
+		mx, err = otlpmetricgrpc.New(ctx, metricOpts...)
 		if err != nil {
 			return nil, err
 		}
-		lx, err = otlploggrpc.New(ctx, otlploggrpc.WithEndpoint(endpoint), otlploggrpc.WithHeaders(h), otlploggrpc.WithRetry(otlploggrpc.RetryConfig{Enabled: false}))
+		commitLogOpts := append([]otlploggrpc.Option(nil), logOpts...)
+		commitLogOpts = append(commitLogOpts, otlploggrpc.WithRetry(otlploggrpc.RetryConfig{Enabled: false}))
+		lx, err = otlploggrpc.New(ctx, commitLogOpts...)
 		if err != nil {
 			return nil, err
 		}
-		plx, err = otlploggrpc.New(ctx, otlploggrpc.WithEndpoint(endpoint), otlploggrpc.WithHeaders(h))
+		plx, err = otlploggrpc.New(ctx, logOpts...)
 		if err != nil {
 			return nil, err
 		}
-		tx, err = otlptracegrpc.New(ctx, otlptracegrpc.WithEndpoint(endpoint), otlptracegrpc.WithHeaders(h), otlptracegrpc.WithRetry(otlptracegrpc.RetryConfig{Enabled: false}))
+		tx, err = otlptracegrpc.New(ctx, traceOpts...)
 		if err != nil {
 			return nil, err
 		}
-		ox, err = otlptracegrpc.New(ctx, otlptracegrpc.WithEndpoint(endpoint), otlptracegrpc.WithHeaders(h), otlptracegrpc.WithRetry(otlptracegrpc.RetryConfig{Enabled: false}))
+		ox, err = otlptracegrpc.New(ctx, traceOpts...)
 		if err != nil {
 			return nil, err
 		}

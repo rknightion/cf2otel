@@ -208,49 +208,51 @@ func TestOTLPProtocolAlias(t *testing.T) {
 		t.Fatalf("default otlp.protocol = %q, want http", got)
 	}
 
-	for _, source := range []string{"yaml", "env"} {
-		t.Run(source, func(t *testing.T) {
-			path := ""
-			if source == "yaml" {
-				path = filepath.Join(t.TempDir(), "config.yaml")
-				if err := os.WriteFile(path, []byte("otlp:\n  protocol: http/protobuf\n"), 0o600); err != nil {
-					t.Fatal(err)
+	for _, protocol := range []string{"http/protobuf", "grpc"} {
+		for _, source := range []string{"yaml", "env"} {
+			t.Run(protocol+"/"+source, func(t *testing.T) {
+				path := ""
+				if source == "yaml" {
+					path = filepath.Join(t.TempDir(), "config.yaml")
+					if err := os.WriteFile(path, []byte("otlp:\n  protocol: "+protocol+"\n"), 0o600); err != nil {
+						t.Fatal(err)
+					}
+				} else {
+					t.Setenv("CF2OTEL_OTLP__PROTOCOL", protocol)
 				}
-			} else {
-				t.Setenv("CF2OTEL_OTLP__PROTOCOL", "http/protobuf")
-			}
-			t.Setenv("CF2OTEL_CLOUDFLARE__ACCOUNT_ID", "test-account")
-			t.Setenv("CF2OTEL_CLOUDFLARE__API_TOKEN", "test-token")
-			loaded, err := Load(path)
-			if err != nil {
-				t.Fatalf("Load: %v", err)
-			}
-			if loaded.OTLP.Protocol != "http/protobuf" {
-				t.Fatalf("loaded otlp.protocol = %q, want http/protobuf", loaded.OTLP.Protocol)
-			}
-			if err := loaded.ValidateForDryRun(); err != nil {
-				t.Fatalf("ValidateForDryRun() rejected http/protobuf: %v", err)
-			}
-			loaded.OTLP.Endpoint = "http://collector.invalid:4318"
-			if err := loaded.Validate(); err != nil {
-				t.Fatalf("Validate() rejected http/protobuf: %v", err)
-			}
-			raw, err := loaded.RedactedJSON()
-			if err != nil {
-				t.Fatalf("RedactedJSON: %v", err)
-			}
-			var decoded struct {
-				OTLP struct {
-					Protocol string `json:"protocol"`
-				} `json:"otlp"`
-			}
-			if err := json.Unmarshal(raw, &decoded); err != nil {
-				t.Fatalf("unmarshal RedactedJSON: %v", err)
-			}
-			if decoded.OTLP.Protocol != "http/protobuf" {
-				t.Fatalf("RedactedJSON otlp.protocol = %q, want http/protobuf", decoded.OTLP.Protocol)
-			}
-		})
+				t.Setenv("CF2OTEL_CLOUDFLARE__ACCOUNT_ID", "test-account")
+				t.Setenv("CF2OTEL_CLOUDFLARE__API_TOKEN", "test-token")
+				loaded, err := Load(path)
+				if err != nil {
+					t.Fatalf("Load: %v", err)
+				}
+				if loaded.OTLP.Protocol != protocol {
+					t.Fatalf("loaded otlp.protocol = %q, want %q", loaded.OTLP.Protocol, protocol)
+				}
+				if err := loaded.ValidateForDryRun(); err != nil {
+					t.Fatalf("ValidateForDryRun() rejected %s: %v", protocol, err)
+				}
+				loaded.OTLP.Endpoint = "http://collector.invalid:4318"
+				if err := loaded.Validate(); err != nil {
+					t.Fatalf("Validate() rejected %s: %v", protocol, err)
+				}
+				raw, err := loaded.RedactedJSON()
+				if err != nil {
+					t.Fatalf("RedactedJSON: %v", err)
+				}
+				var decoded struct {
+					OTLP struct {
+						Protocol string `json:"protocol"`
+					} `json:"otlp"`
+				}
+				if err := json.Unmarshal(raw, &decoded); err != nil {
+					t.Fatalf("unmarshal RedactedJSON: %v", err)
+				}
+				if decoded.OTLP.Protocol != protocol {
+					t.Fatalf("RedactedJSON otlp.protocol = %q, want %q", decoded.OTLP.Protocol, protocol)
+				}
+			})
+		}
 	}
 
 	for _, invalid := range []string{"http/xml", "HTTP/PROTOBUF", " http ", "http/json"} {
