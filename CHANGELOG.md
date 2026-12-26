@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.26.1](https://github.com/rknightion/cf2otel/compare/v0.26.0...v0.26.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **helm:** add 11 missing collectors to chart values and enforce full collector coverage ([#633](https://github.com/rknightion/cf2otel/issues/633)) ([ecf7b50](https://github.com/rknightion/cf2otel/commit/ecf7b507d45c9783660e4c657501269c9eac16c9))
+
 ## [0.26.0](https://github.com/rknightion/cf2otel/compare/v0.25.0...v0.26.0) (2026-12-26)
 
 
