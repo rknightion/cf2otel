@@ -203,7 +203,7 @@ RULES = [
         2640,
         CERT_EXPIRY,
         0,
-        "NoData",
+        "Ok",
     ),
     (
         "cf2otel-certificate-status",
@@ -213,7 +213,7 @@ RULES = [
         2645,
         CERT_STATUS,
         0,
-        "NoData",
+        "Ok",
     ),
     (
         "cf2otel-tunnel-unhealthy",
@@ -222,7 +222,7 @@ RULES = [
         2641,
         tunnel_unhealthy_expr(),
         0,
-        "NoData",
+        "Ok",
     ),
     (
         "cf2otel-collector-stale",
@@ -249,7 +249,7 @@ RULES = [
         404,
         checkpoint_backlog_expr(),
         BACKLOG_INTERVALS,
-        "NoData",
+        "Ok",
     ),
     (
         "cf2otel-api-unreachable",
