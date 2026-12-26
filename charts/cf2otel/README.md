@@ -83,5 +83,5 @@ Restart the pod after changing these Secrets so cf2otel reads the new values
 and files.
 
 <!-- x-release-please-start-version -->
-Chart and app version: 0.26.0.
+Chart and app version: 0.26.1.
 <!-- x-release-please-end -->
