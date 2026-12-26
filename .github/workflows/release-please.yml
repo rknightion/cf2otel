@@ -78,9 +78,23 @@ jobs:
       id-token: write # obtains keyless signing credentials
       packages: write # supports reusable release tooling package access
       attestations: write # publishes provenance attestations
-    uses: rknightion/.github/.github/workflows/binaries.yml@97bf28985eafdc3d0eeddeff9c639e27c7a04ecf # v1.67.2
+    uses: rknightion/.github/.github/workflows/binaries.yml@2a7445a6d28b0e02e7cc315ec42d1e670746f35e # v1.68.0
     with:
       release-tag: ${{ needs.release-please.outputs.tag_name }}
+      require-draft: true
       install-cosign: true
       goreleaser-args: "release --clean --skip=docker"
       pre-cmd: "go install github.com/anchore/syft/cmd/syft@v1.42.3"
+
+  finalise:
+    needs: [release-please, publish, binaries]
+    if: needs.release-please.outputs.tag_name != ''
+    permissions:
+      contents: write # publish only after all required publishers finish
+    uses: rknightion/.github/.github/workflows/finalise-release.yml@2a7445a6d28b0e02e7cc315ec42d1e670746f35e # v1.68.0
+    with:
+      release-tag: ${{ needs.release-please.outputs.tag_name }}
+      publisher-results: ${{ needs.publish.result }},${{ needs.binaries.result }}
+      registry-paths: |
+        ghcr.io/${{ github.repository }}
+        ghcr.io/${{ github.repository_owner }}/charts/cf2otel
