@@ -23,11 +23,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: rknightion/.github/.github/actions/setup-go@28aeb18a5e015f3a2df873d98bcd2e79659a0ee4 # v1.65.3
+      - uses: rknightion/.github/.github/actions/setup-go@565a17310d5329160c7fcedacd5c4e1006db71b3 # v1.67.1
         with:
           scope: test
       - name: Read schema probe token
-        uses: rknightion/.github/.github/actions/bao-secret@28aeb18a5e015f3a2df873d98bcd2e79659a0ee4 # v1.65.3
+        uses: rknightion/.github/.github/actions/bao-secret@565a17310d5329160c7fcedacd5c4e1006db71b3 # v1.67.1
         with:
           role: rknightion-cf2otel
           path: rknightion/cf2otel
