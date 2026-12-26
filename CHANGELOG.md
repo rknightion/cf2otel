@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.26.0](https://github.com/rknightion/cf2otel/compare/v0.25.0...v0.26.0) (2026-12-26)
+
+
+### Features
+
+* **chart:** support optional environment and volume settings ([#627](https://github.com/rknightion/cf2otel/issues/627)) ([e6cd2fa](https://github.com/rknightion/cf2otel/commit/e6cd2fa2f6cec34dad6a32f66bd6422a202f2e8f))
+
+
+### Bug Fixes
+
+* **deps:** update module google.golang.org/grpc to v1.86.0 ([#623](https://github.com/rknightion/cf2otel/issues/623)) ([c83fc73](https://github.com/rknightion/cf2otel/commit/c83fc73f731a6024b9b739858f93eeeee7f1b511))
+
 ## [0.25.0](https://github.com/rknightion/cf2otel/compare/v0.24.0...v0.25.0) (2026-12-25)
 
 
