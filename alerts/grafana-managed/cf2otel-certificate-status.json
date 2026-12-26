@@ -86,7 +86,7 @@
       "skipinvestigation": "true",
       "source": "cf2otel"
     },
-    "noDataState": "NoData",
+    "noDataState": "Ok",
     "panelRef": {
       "dashboardUID": "cf2otel",
       "panelID": 2645
