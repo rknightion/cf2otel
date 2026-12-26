@@ -117,6 +117,9 @@ config:
     dex.tests:
       enabled: false
       interval: 5m
+    loadbalancers.health:
+      enabled: false
+      interval: 5m
     warp.fleet:
       enabled: false
       interval: 5m
@@ -126,15 +129,28 @@ config:
       enabled: true
     access.scim:
       enabled: true
+    access.seats: # Independent user seat flags; not an additive billing-user total.
+      enabled: true
+      interval: 15m
     inventory.access:
       enabled: true
     httpreq.events:
       enabled: true
     httpreq.metrics:
       enabled: true
+    httpreq.threats: # Complete UTC-hour rollups, at least 10m holdback.
+      enabled: true
+      interval: 1h
+      initial_lookback: 1h
+      max_window: 1h
+    httpreq.transfer: # Account eyeball-only MTD snapshot, no checkpoint.
+      enabled: true
+      interval: 1h
     aigateway.logs:
       enabled: true
     aigateway.metrics:
+      enabled: false
+    aigateway.coverage:
       enabled: false
     audit.logs:
       enabled: true
@@ -154,10 +170,16 @@ config:
       enabled: true
     workers.overview:
       enabled: true
+    workers.invocations:
+      enabled: true
     turnstile.events:
       enabled: true
     logpush.health:
       enabled: true
+    logpush.failures:
+      enabled: false
+    healthchecks.events:
+      enabled: false
     d1.analytics:
       enabled: true
     d1.queries:
@@ -202,6 +224,14 @@ config:
       enabled: true
     selfobs:
       enabled: true
+    certs.packs: # Snapshot, no checkpoint key.
+      enabled: false
+      interval: 1h
+    tunnels.status: # Snapshot, no checkpoint key.
+      enabled: false
+      interval: 1m
+    workersai.metrics:
+      enabled: false
   identity:
     enabled: true
     match_window: 15m
