@@ -48,6 +48,13 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.existingSecret.name | quote }}
                   key: {{ required "existingSecret.otlpTokenKey is required" .Values.existingSecret.otlpTokenKey | quote }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- with .Values.extraEnvFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
           readinessProbe:
@@ -65,6 +72,9 @@ spec:
               readOnly: true
             - name: state
               mountPath: /var/lib/cf2otel
+            {{- with .Values.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
       volumes:
@@ -72,6 +82,9 @@ spec:
           configMap:
             name: {{ include "cf2otel.fullname" . }}
             defaultMode: 0444
+        {{- with .Values.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

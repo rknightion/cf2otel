@@ -18,6 +18,12 @@ serviceAccount:
   name: ""
 podAnnotations: {}
 podLabels: {}
+# Kubernetes env, envFrom and volumeMounts entries for the cf2otel container,
+# and volumes for its pod. Reference existing Secrets instead of inlining credentials.
+extraEnv: []
+extraEnvFrom: []
+extraVolumes: []
+extraVolumeMounts: []
 podSecurityContext:
   runAsNonRoot: true
   runAsUser: 65532
