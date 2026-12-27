@@ -858,8 +858,12 @@ class Dashboard:
 
 
 def _transformation(step: dict) -> dict:
-    """Dashboard v2 wraps each transformation as {kind, spec}; a bare {id, options} is silently ignored."""
-    return {"kind": step["id"], "spec": {"id": step["id"], "options": step.get("options", {})}}
+    """Dashboard v2 identifies the transformation by group."""
+    return {
+        "kind": "Transformation",
+        "group": step["id"],
+        "spec": {"options": step.get("options", {})},
+    }
 
 
 def tab_link(tab: str, title: str | None = None) -> dict:
@@ -2173,7 +2177,7 @@ def security_tab(d: Dashboard) -> dict:
 def _include_only(d: Dashboard, pid: int, names: list[str]) -> None:
     """Switch a table's organize step from exclude-list to include-list (for log-derived columns)."""
     for step in d.elements[f"panel-{pid}"]["spec"]["data"]["spec"]["transformations"]:
-        if step["kind"] == "organize":
+        if step["group"] == "organize":
             step["spec"]["options"]["excludeByName"] = {}
             step["spec"]["options"]["includeByName"] = {name: True for name in names}
 
