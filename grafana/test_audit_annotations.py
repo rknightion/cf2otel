@@ -82,6 +82,29 @@ def without_daily_jev_addition(dashboard):
             rows.remove(row)
 
 
+class DashboardTransformationsTest(unittest.TestCase):
+    def test_v2_transformations_preserve_audit_field_selection(self):
+        dashboard = json.loads((ROOT / "dashboards/cf2otel.json").read_text())
+        panels = dashboard["spec"]["elements"]
+        for key, panel in panels.items():
+            for step in panel["spec"]["data"]["spec"]["transformations"]:
+                self.assertEqual(step["kind"], "Transformation", key)
+                self.assertTrue(step["group"], key)
+                self.assertNotIn("id", step["spec"], key)
+        audit = panels["panel-2122"]["spec"]["data"]["spec"]["transformations"]
+        self.assertEqual([step["group"] for step in audit], ["extractFields", "limit", "organize"])
+        self.assertEqual(audit[0]["spec"]["options"]["source"], "labels")
+        self.assertEqual(audit[1]["spec"]["options"]["limitField"], 50)
+        options = audit[2]["spec"]["options"]
+        frame = {"Time": 123, "cloudflare_audit_action_result": "success", "extra": "hidden"}
+        visible = {
+            options["renameByName"].get(name, name): value
+            for name, value in frame.items()
+            if options["includeByName"].get(name)
+        }
+        self.assertEqual(visible, {"Time": 123, "Result": "success"})
+
+
 class AuditAnnotationsTest(unittest.TestCase):
     def test_generated_layer_reaches_loki_with_audit_context(self):
         # Exercise the generator's public CLI without rewriting the tracked output.
@@ -629,7 +652,8 @@ class WARPFleetTest(unittest.TestCase):
                 )
                 transforms = panel["data"]["spec"]["transformations"]
                 self.assertEqual(len(transforms), 1, "no reduction or aggregation of source rows")
-                self.assertEqual(transforms[0]["kind"], "organize")
+                self.assertEqual(transforms[0]["kind"], "Transformation")
+                self.assertEqual(transforms[0]["group"], "organize")
                 options = transforms[0]["spec"]["options"]
                 self.assertEqual(options["renameByName"], columns)
                 self.assertEqual(options["indexByName"], {key: i for i, key in enumerate(columns)})
