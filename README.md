@@ -6,7 +6,10 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/rknightion/cf2otel/badge)](https://scorecard.dev/viewer/?uri=github.com/rknightion/cf2otel)
 [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
 
-cf2otel is a single Go binary that polls Cloudflare's REST and GraphQL read APIs and exports OpenTelemetry logs, metrics and traces over OTLP (HTTP or gRPC) - without requiring Cloudflare Enterprise Logpush. It targets Grafana Cloud and any standard OTLP collector, and can also expose an optional Prometheus `/metrics` endpoint.
+cf2otel polls Cloudflare's REST and GraphQL APIs for Zero Trust Access, HTTP traffic, DNS, WAF
+and AI Gateway telemetry. One Go binary sends OpenTelemetry logs, metrics and traces to Grafana
+Cloud or another OTLP receiver over HTTP or gRPC without requiring Cloudflare Enterprise Logpush.
+It can also expose an [optional Prometheus endpoint](docs/configuration.md#optional-prometheus-pull-endpoint).
 
 It is an outbound-only poller whose Cloudflare client issues read-only REST `GET` and GraphQL queries. Raw HTTP events come from Cloudflare's sampled `httpRequestsAdaptive` dataset (aggregate rates come from `*Groups`), and AI Gateway metrics are derived from the REST log collector while GraphQL Groups ingestion lag remains unbounded.
 
@@ -49,7 +52,10 @@ A provisioned Grafana dashboard is included at [dashboards/cf2otel.json](dashboa
 
 ## Quick start
 
-Copy [config.example.yaml](config.example.yaml), set `cloudflare.account_id` and `otlp.endpoint`, and supply secrets through environment variables only (secrets in YAML are rejected).
+Create a Cloudflare API token with [read permissions for the collectors you enable](docs/security.md#cloudflare-permission-groups).
+Copy [config.example.yaml](config.example.yaml), set `cloudflare.account_id` and `otlp.endpoint`,
+and supply secrets through environment variables only. After starting the exporter,
+[check for the first signals](docs/getting-started.md#check-output).
 
 ### Container
 
