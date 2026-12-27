@@ -30,6 +30,7 @@ jobs:
         charts/cf2otel/Chart.yaml:$.version
         charts/cf2otel/Chart.yaml:$.appVersion
         charts/cf2otel/README.md
+        deploy/docker-compose.yaml
       vended-paths: |
         .agents/skills/**
         .claude/skills/**
