@@ -34,6 +34,10 @@ Two bundled alerts cover every enabled collector using its actual runtime pollin
   missing data does not prove health. A falling backlog is catch-up and does not alert. The
   separate collector-stale alert detects missing or stale last-success telemetry.
 
+The certificate expiry, certificate status, tunnel unhealthy and checkpoint backlog Grafana rules
+treat a no-data result as OK. Missing data does not prove that certificates, tunnels or checkpoints
+are healthy. Check the collector-stale alert and telemetry delivery when these results are absent.
+
 In Prometheus these metrics are `cf2otel_scrape_elapsed_seconds`,
 `cf2otel_scrape_interval_seconds` and `cf2otel_checkpoint_backlog_seconds`, grouped by
 `io_m7kni_exporter_collector_name`. Alert ratios are calculated within each instance before taking the worst
