@@ -658,9 +658,9 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true
@@ -674,9 +674,9 @@
                   }
                 },
                 {
-                  "kind": "sortBy",
+                  "group": "sortBy",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "sortBy",
                     "options": {
                       "sort": [
                         {
@@ -2289,9 +2289,9 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true
@@ -2305,9 +2305,9 @@
                   }
                 },
                 {
-                  "kind": "sortBy",
+                  "group": "sortBy",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "sortBy",
                     "options": {
                       "sort": [
                         {
@@ -3796,16 +3796,16 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "merge",
+                  "group": "merge",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "merge",
                     "options": {}
                   }
                 },
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true
@@ -6731,9 +6731,9 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true
@@ -6747,9 +6747,9 @@
                   }
                 },
                 {
-                  "kind": "sortBy",
+                  "group": "sortBy",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "sortBy",
                     "options": {
                       "sort": [
                         {
@@ -6899,9 +6899,9 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true
@@ -6915,9 +6915,9 @@
                   }
                 },
                 {
-                  "kind": "sortBy",
+                  "group": "sortBy",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "sortBy",
                     "options": {
                       "sort": [
                         {
@@ -6929,9 +6929,9 @@
                   }
                 },
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true
@@ -7029,9 +7029,9 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true
@@ -7045,9 +7045,9 @@
                   }
                 },
                 {
-                  "kind": "sortBy",
+                  "group": "sortBy",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "sortBy",
                     "options": {
                       "sort": [
                         {
@@ -7059,9 +7059,9 @@
                   }
                 },
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true
@@ -7159,9 +7159,9 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true,
@@ -7587,9 +7587,9 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "extractFields",
+                  "group": "extractFields",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "extractFields",
                     "options": {
                       "format": "auto",
                       "keepTime": false,
@@ -7599,18 +7599,18 @@
                   }
                 },
                 {
-                  "kind": "limit",
+                  "group": "limit",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "limit",
                     "options": {
                       "limitField": 50
                     }
                   }
                 },
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {},
                       "includeByName": {
@@ -8603,9 +8603,9 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true
@@ -8619,9 +8619,9 @@
                   }
                 },
                 {
-                  "kind": "sortBy",
+                  "group": "sortBy",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "sortBy",
                     "options": {
                       "sort": [
                         {
@@ -8633,9 +8633,9 @@
                   }
                 },
                 {
-                  "kind": "rowsToFields",
+                  "group": "rowsToFields",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "rowsToFields",
                     "options": {
                       "mappings": [
                         {
@@ -9617,9 +9617,9 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true
@@ -9633,9 +9633,9 @@
                   }
                 },
                 {
-                  "kind": "sortBy",
+                  "group": "sortBy",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "sortBy",
                     "options": {
                       "sort": [
                         {
@@ -9647,9 +9647,9 @@
                   }
                 },
                 {
-                  "kind": "rowsToFields",
+                  "group": "rowsToFields",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "rowsToFields",
                     "options": {
                       "mappings": [
                         {
@@ -9843,9 +9843,9 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true,
@@ -9935,9 +9935,9 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true
@@ -9951,9 +9951,9 @@
                   }
                 },
                 {
-                  "kind": "sortBy",
+                  "group": "sortBy",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "sortBy",
                     "options": {
                       "sort": [
                         {
@@ -9965,9 +9965,9 @@
                   }
                 },
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true
@@ -10177,9 +10177,9 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true,
@@ -12948,16 +12948,16 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "merge",
+                  "group": "merge",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "merge",
                     "options": {}
                   }
                 },
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true
@@ -14743,9 +14743,9 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true
@@ -14861,9 +14861,9 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true,
@@ -15201,9 +15201,9 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true,
@@ -19159,9 +19159,9 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true,
@@ -19257,9 +19257,9 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true,
@@ -19357,9 +19357,9 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true,
@@ -19605,9 +19605,9 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true,
@@ -19705,9 +19705,9 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true,
@@ -22361,16 +22361,16 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "merge",
+                  "group": "merge",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "merge",
                     "options": {}
                   }
                 },
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true
@@ -22916,16 +22916,16 @@
               "queryOptions": {},
               "transformations": [
                 {
-                  "kind": "merge",
+                  "group": "merge",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "merge",
                     "options": {}
                   }
                 },
                 {
-                  "kind": "organize",
+                  "group": "organize",
+                  "kind": "Transformation",
                   "spec": {
-                    "id": "organize",
                     "options": {
                       "excludeByName": {
                         "Time": true
