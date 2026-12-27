@@ -45,7 +45,7 @@ cloud-bootstrap: _go-setup _cloud-install-helm
     GOBIN={{ quote(cloud_kubeconform_dir) }} go install github.com/yannh/kubeconform/cmd/kubeconform@{{ cloud_kubeconform_version }}
     GOBIN={{ quote(tools_dir) }} go install golang.org/x/vuln/cmd/govulncheck@{{ govulncheck_version }}
     npx -y groma.md@{{ groma_version }} plugin install
-    go test -race -c -o "$scratch/" ./...
+    CGO_ENABLED=1 go test -race -c -o "$scratch/" ./...
 
 [private]
 _cloud-install-helm:
@@ -134,7 +134,7 @@ test filter="": (go-test filter)
 [no-exit-message]
 [private]
 go-test filter="":
-    if [ -n {{ quote(filter) }} ]; then go test -race -run {{ quote(filter) }} ./...; else go test -race ./...; fi
+    if [ -n {{ quote(filter) }} ]; then CGO_ENABLED=1 go test -race -run {{ quote(filter) }} ./...; else CGO_ENABLED=1 go test -race ./...; fi
 
 # Fail if go.mod or go.sum are untidy
 [group('check')]
