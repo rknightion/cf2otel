@@ -150,7 +150,7 @@ func TestRegisteredHealthDirectFlags(t *testing.T) {
 
 func TestRegisteredHealthEmptyUnknownFailureAndExpiry(t *testing.T) {
 	phase := "known"
-	detailCalls := 0
+	var detailCalls atomic.Int32
 	c, e, r := setup(t, func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasSuffix(r.URL.Path, "/pools") {
 			if phase == "empty" {
@@ -168,7 +168,7 @@ func TestRegisteredHealthEmptyUnknownFailureAndExpiry(t *testing.T) {
 			respond(w, []any{row("opaque-a", "alpha"), row("opaque-b", "beta")})
 			return
 		}
-		detailCalls++
+		detailCalls.Add(1)
 		if phase == "failed" || (phase == "subset" && strings.Contains(r.URL.Path, "opaque-b")) {
 			http.Error(w, "fixture failure", 400)
 			return
@@ -226,19 +226,19 @@ func TestRegisteredHealthEmptyUnknownFailureAndExpiry(t *testing.T) {
 		t.Fatal("failed catalog cleared prior snapshot")
 	}
 	phase = "incomplete"
-	before := detailCalls
+	before := detailCalls.Load()
 	if err := run(c, e); err == nil {
 		t.Fatal("disclosed partial catalog must fail, not silently truncate")
 	}
-	if detailCalls != before || len(points(t, r)) != 2 {
+	if detailCalls.Load() != before || len(points(t, r)) != 2 {
 		t.Fatal("incomplete catalog touched details or replaced snapshot")
 	}
 	phase = "empty"
-	before = detailCalls
+	before = detailCalls.Load()
 	if err := run(c, e); err != nil {
 		t.Fatal(err)
 	}
-	if detailCalls != before || len(points(t, r)) != 0 {
+	if detailCalls.Load() != before || len(points(t, r)) != 0 {
 		t.Fatal("genuine empty catalog must clear with no health read")
 	}
 }
