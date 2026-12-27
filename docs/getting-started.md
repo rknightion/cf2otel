@@ -5,11 +5,11 @@ reader: operator
 
 # Getting started
 
-cf2otel needs a Cloudflare API token with read access to the surfaces you enable, an account ID, and an OTLP destination. The Cloudflare token and OTLP credential must be environment variables. Put non-secret settings in a YAML file based on [`config.example.yaml`](https://github.com/rknightion/cf2otel/blob/main/config.example.yaml).
+cf2otel needs a Cloudflare API token with [read permissions for the collectors you enable](security.md#cloudflare-permission-groups), an account ID, and an OTLP destination. Supply the Cloudflare token and any OTLP credentials through environment variables. Put non-secret settings in a YAML file based on [`config.example.yaml`](https://github.com/rknightion/cf2otel/blob/main/config.example.yaml).
 
 ## Run the container
 
-Create a writable state directory owned by the container user (UID 65532), and a configuration file readable by that user. Supply the two secrets at runtime:
+Create a writable state directory owned by the container user (UID 65532), and a configuration file readable by that user. Supply the Cloudflare token and, for Grafana Cloud, the OTLP token at runtime:
 
 ```sh
 docker run --rm --read-only --user 65532:65532 \
