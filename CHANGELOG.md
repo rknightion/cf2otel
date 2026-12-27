@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.26.2](https://github.com/rknightion/cf2otel/compare/v0.26.1...v0.26.2) (2026-12-27)
+
+
+### Performance
+
+* **loadbalancers:** fetch pool health with bounded workers ([#645](https://github.com/rknightion/cf2otel/issues/645)) ([cb3c1db](https://github.com/rknightion/cf2otel/commit/cb3c1db59b148ce7410dbfd2e1c705e30489d645))
+
 ## [0.26.1](https://github.com/rknightion/cf2otel/compare/v0.26.0...v0.26.1) (2026-12-26)
 
 
