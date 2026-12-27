@@ -6,6 +6,7 @@ import (
 	"maps"
 	"net/http"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -51,6 +52,7 @@ func requestPoints(t *testing.T, r *sdkmetric.ManualReader) map[string]float64 {
 }
 
 type trafficFixture struct {
+	mu                               sync.Mutex
 	t                                *testing.T
 	mode                             string
 	pools                            bool
@@ -65,6 +67,8 @@ type trafficFixture struct {
 }
 
 func (f *trafficFixture) serve(w http.ResponseWriter, r *http.Request) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	switch {
 	case r.Method == "GET" && strings.HasSuffix(r.URL.Path, "/pools"):
 		f.lists++
