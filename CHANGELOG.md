@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.26.3](https://github.com/rknightion/cf2otel/compare/v0.26.2...v0.26.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* **grafana:** emit dashboard v2 transformation groups ([#655](https://github.com/rknightion/cf2otel/issues/655)) ([bbcf890](https://github.com/rknightion/cf2otel/commit/bbcf890426487d7986ab04a60384c9475daa5cee))
+
 ## [0.26.2](https://github.com/rknightion/cf2otel/compare/v0.26.1...v0.26.2) (2026-12-27)
 
 
