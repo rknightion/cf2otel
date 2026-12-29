@@ -393,10 +393,13 @@ func Load(path string) (*Config, error) {
 		}
 		name := strings.ReplaceAll(strings.ToLower(strings.TrimPrefix(key, EnvPrefix)), "__", ".")
 		if listKeys[name] {
-			if value == "" {
-				return name, []string{}
+			list := []string{}
+			for item := range strings.SplitSeq(value, ",") {
+				if item = strings.TrimSpace(item); item != "" {
+					list = append(list, item)
+				}
 			}
-			return name, strings.Split(value, ",")
+			return name, list
 		}
 		return name, value
 	}}), nil); err != nil {
