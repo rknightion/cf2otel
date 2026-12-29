@@ -788,7 +788,10 @@ func (c Config) validate(dryRun bool) error {
 	portNumber, portErr := strconv.Atoi(port)
 	add(listenErr == nil && portErr == nil && strings.Trim(port, "0123456789") == "" && portNumber >= 1 && portNumber <= 65535 && !strings.ContainsAny(c.Prometheus.Listen, "/@"), "prometheus.listen must be a host:port with numeric port 1..65535")
 	add(c.State.Dir != "", "state.dir is required")
-	add(strings.HasPrefix(c.Health.Listen, "127.0.0.1:") || strings.HasPrefix(c.Health.Listen, "localhost:"), "health.listen must bind loopback")
+	host, healthPort, healthListenErr := net.SplitHostPort(c.Health.Listen)
+	healthPortNumber, healthPortErr := strconv.ParseUint(healthPort, 10, 16)
+	add(healthListenErr == nil && (host == "localhost" || net.ParseIP(host).IsLoopback()) && healthPortErr == nil && healthPortNumber > 0,
+		"health.listen must be a loopback host:port with numeric port 1..65535")
 	for name, v := range c.Collectors {
 		if name == semconv.CollectorNameStatuspageComponents || name == semconv.CollectorNameStatuspageIncidents {
 			// Keep startup and catch-up bounds aligned with the scheduler's
