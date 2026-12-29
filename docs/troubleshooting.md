@@ -127,6 +127,8 @@ are treated as OK. Check log delivery and Loki query health independently.
 
 The loopback health listener (`health.listen`, default `127.0.0.1:9464`) serves two separate endpoints on loopback only and never binds externally:
 
+Set `health.listen` to `localhost` or a loopback IP address and a numeric port from `1` to `65535`, for example `[::1]:9464`. If you have a symbolic, empty, zero or out-of-range port from an earlier configuration, replace it with a valid numeric port before upgrading; otherwise configuration validation fails and cf2otel will not start.
+
 | Path | Purpose | Healthy | Unhealthy or not ready |
 | --- | --- | --- | --- |
 | `GET /healthz` | Process-only liveness | HTTP `200` with `{"status":"ok"}` | HTTP `503` when configuration is unavailable |
