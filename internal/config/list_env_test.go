@@ -25,8 +25,8 @@ func TestListEnvironmentVariablesSplitOnCommas(t *testing.T) {
 		{"CF2OTEL_HTTP__HOSTS", "a.example.com,b.example.com", func(c *Config) []string { return c.HTTP.Hosts }, []string{"a.example.com", "b.example.com"}},
 		{"CF2OTEL_HTTP__ZONES", "zone-a,zone-b", func(c *Config) []string { return c.HTTP.Zones }, []string{"zone-a", "zone-b"}},
 		{"CF2OTEL_AI_GATEWAY__GATEWAYS", "gw-a,gw-b", func(c *Config) []string { return c.AIGateway.Gateways }, []string{"gw-a", "gw-b"}},
-		{"CF2OTEL_HTTP__BREAKDOWNS", "country,method", func(c *Config) []string { return c.HTTP.Breakdowns }, []string{"country", "method"}},
-		{"CF2OTEL_ZONES__EXCLUDE", "zone-a,zone-b", func(c *Config) []string { return c.Zones.Exclude }, []string{"zone-a", "zone-b"}},
+		{"CF2OTEL_HTTP__BREAKDOWNS", " country, , method,", func(c *Config) []string { return c.HTTP.Breakdowns }, []string{"country", "method"}},
+		{"CF2OTEL_ZONES__EXCLUDE", "zone-a, zone-b ", func(c *Config) []string { return c.Zones.Exclude }, []string{"zone-a", "zone-b"}},
 	} {
 		t.Run(tc.env, func(t *testing.T) {
 			t.Setenv(tc.env, tc.value)
