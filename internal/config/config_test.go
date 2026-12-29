@@ -131,6 +131,35 @@ func TestValidationCollectsErrors(t *testing.T) {
 	}
 }
 
+func TestHealthListenValidation(t *testing.T) {
+	for _, tc := range []struct {
+		name, listen string
+		valid        bool
+	}{
+		{"ipv6_loopback", "[::1]:1", true},
+		{"ipv4_loopback", "127.0.0.2:9464", true},
+		{"localhost", "localhost:65535", true},
+		{"non_numeric_port", "127.0.0.1:http", false},
+		{"empty_port", "localhost:", false},
+		{"zero_port", "localhost:0", false},
+		{"out_of_range_port", "localhost:65536", false},
+		{"non_loopback_host", "0.0.0.0:9464", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c := plainOTLPConfig()
+			c.Health.Listen = tc.listen
+			err := c.Validate()
+			if tc.valid {
+				if err != nil {
+					t.Fatalf("health.listen %q rejected: %v", tc.listen, err)
+				}
+			} else if err == nil || !strings.Contains(err.Error(), "health.listen") {
+				t.Fatalf("health.listen %q should be rejected, got %v", tc.listen, err)
+			}
+		})
+	}
+}
+
 func TestHTTPMetricControls(t *testing.T) {
 	t.Setenv("CF2OTEL_CLOUDFLARE__ACCOUNT_ID", "test-account")
 	t.Setenv("CF2OTEL_CLOUDFLARE__API_TOKEN", "test-token")
