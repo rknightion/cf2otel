@@ -68,9 +68,18 @@ func TestDenylistLoadRejectsInvalidExactNames(t *testing.T) {
 			}
 		})
 	}
-	t.Setenv("CF2OTEL_OTLP__ATTRIBUTE_DENYLIST", semconv.AttrAccessUserID+",")
-	if _, err := Load(""); err == nil {
-		t.Fatal("empty comma-delimited member accepted")
+	for _, input := range []struct{ name, key, value string }{
+		{"attribute_empty_trailing_member", "attribute_denylist", semconv.AttrAccessUserID + ","},
+		{"metric_empty_middle_member", "metric_denylist", semconv.MetricDNSQueries + ",," + semconv.MetricAPIRequests},
+		{"attribute_padded_name", "attribute_denylist", " " + semconv.AttrAccessUserID},
+	} {
+		t.Run(input.name, func(t *testing.T) {
+			t.Setenv("CF2OTEL_OTLP__"+strings.ToUpper(input.key), input.value)
+			_, err := Load("")
+			if err == nil || !strings.Contains(err.Error(), "otlp."+input.key) {
+				t.Fatalf("invalid environment deny key did not fail Load: %v", err)
+			}
+		})
 	}
 }
 
