@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.26.4](https://github.com/rknightion/cf2otel/compare/v0.26.3...v0.26.4) (2026-12-29)
+
+
+### Bug Fixes
+
+* trim environment lists and validate loopback health listeners ([#669](https://github.com/rknightion/cf2otel/issues/669)) ([7293a49](https://github.com/rknightion/cf2otel/commit/7293a49570ea02120822c735657d2ee16569f7b3))
+
 ## [0.26.3](https://github.com/rknightion/cf2otel/compare/v0.26.2...v0.26.3) (2026-12-27)
 
 
