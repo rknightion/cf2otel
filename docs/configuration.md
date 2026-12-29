@@ -7,6 +7,8 @@ reader: operator
 
 Settings load in this order: built-in defaults, YAML, then `CF2OTEL_` environment variables. Use `__` between nested keys. The [generated environment variable reference](env-vars.md) lists the struct-backed keys. For collectors, use `CF2OTEL_COLLECTORS__<NAME>__<SETTING>`, replacing dots in the collector name with underscores (for example, `CF2OTEL_COLLECTORS__AIGATEWAY_COVERAGE__ENABLED=true`). Settings are `ENABLED`, `INTERVAL`, `INITIAL_LOOKBACK` and `MAX_WINDOW`; environment values override YAML.
 
+For comma-separated list environment variables, cf2otel trims whitespace around each member and drops empty members. A blank or whitespace-only value clears the list, including any YAML value. The [source deny-lists](#source-metric-and-attribute-deny-lists) are exceptions: their members must match exactly.
+
 | Section | Important settings |
 | --- | --- |
 | `cloudflare` | `account_id`, optional `zones`, API base, timeout and response limit. `api_token` is environment-only. |
@@ -154,7 +156,8 @@ renames, wildcards or regular expressions. Unknown, empty and wrong-case members
 fail configuration loading before any exporter or Cloudflare initialization;
 duplicates are deduplicated. Environment overrides are comma-separated:
 `CF2OTEL_OTLP__METRIC_DENYLIST` and `CF2OTEL_OTLP__ATTRIBUTE_DENYLIST`. An empty
-environment value clears the list.
+environment value clears the list. Whitespace around a name or an empty member
+in a nonempty value fails configuration loading.
 
 ```yaml
 otlp:
