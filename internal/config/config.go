@@ -393,6 +393,13 @@ func Load(path string) (*Config, error) {
 		}
 		name := strings.ReplaceAll(strings.ToLower(strings.TrimPrefix(key, EnvPrefix)), "__", ".")
 		if listKeys[name] {
+			if value == "" {
+				return name, []string{}
+			}
+			if name == "otlp.metric_denylist" || name == "otlp.attribute_denylist" {
+				// Keep exact names and empty members for denylist validation.
+				return name, strings.Split(value, ",")
+			}
 			list := []string{}
 			for item := range strings.SplitSeq(value, ",") {
 				if item = strings.TrimSpace(item); item != "" {
