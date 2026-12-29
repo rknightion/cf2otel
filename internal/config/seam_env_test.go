@@ -26,6 +26,8 @@ func TestSeamEnvironmentPrecedence(t *testing.T) {
 	}{
 		{"selected", "country,method", []any{"country", "method"}},
 		{"empty", "", []any{}},
+		{"blank", " \t ", []any{}},
+		{"spaced", "country, method", []any{"country", "method"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Setenv("CF2OTEL_HTTP__BREAKDOWNS", tc.env)
