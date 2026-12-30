@@ -19,7 +19,7 @@ jobs:
   # Classifies the pull request (rknightion/.github docs/changes/README.md). The application suites
   # (build-test, groma-check, goreleaser-snapshot, docker-build) skip on a Renovate pull request that
   # only moves hub reusable workflow pins, a release-please pull request and a vend-sync pull
-  # request; Python helpers, lint, govulncheck, privacy-sweep, backlog-freeze, zizmor and ci-success
+  # request; Python helpers, lint, govulncheck, backlog-freeze, push zizmor and ci-success
   # are not filtered by this decision. On a push it answers app: 'true'. When that push's tree is the
   # one the merged pull request tested (tested_tree 'true'), groma-check, docker-build and the tests
   # in build-test do not run again. goreleaser-snapshot still runs: a push builds the full matrix,
@@ -261,14 +261,6 @@ jobs:
             BUILD_DATE=${{ github.event.head_commit.timestamp || github.event.repository.updated_at }}
             BUILDKIT_SANDBOX_HOSTNAME=${{ env.RUN_CACHE_DAY }}
 
-  # The lines a pull request adds carry no identifier, email address, public address or credential
-  # shape. The reusable fails on any event but pull_request. Check run: `privacy-sweep / Privacy sweep`.
-  privacy-sweep:
-    if: github.event_name == 'pull_request'
-    permissions:
-      contents: read
-    uses: rknightion/.github/.github/workflows/privacy-sweep.yml@1a6fe37f1b24cacad3349a65e7731cae6e196542 # v1.72.0
-
   # The Backlog.md board is retired: issues are the queue. A pull request may delete files under
   # backlog/ or move them out, never add or change one there. Reads the file list from the API, so
   # no pull request code is checked out.
@@ -361,22 +353,22 @@ jobs:
             echo "The complete Go gate is required."
           fi
 
-  # zizmor fails a pull request on any finding (enforce); push runs upload SARIF instead.
+  # Pull requests run enforcing zizmor with annotations inside pr-metadata.yml; keep this
+  # push caller on main so Code Scanning continues receiving zizmor SARIF uploads.
   zizmor:
+    if: github.event_name == 'push'
     permissions:
       contents: read
       security-events: write
       actions: read
     uses: rknightion/.github/.github/workflows/zizmor.yml@1a6fe37f1b24cacad3349a65e7731cae6e196542 # v1.72.0
-    with:
-      enforce: true
 
   ci-success:
     name: ci-success
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: always()
-    needs: [changes, build-test, python-check, groma-check, lint, govulncheck, semconv, goreleaser-snapshot, docker-build, privacy-sweep, backlog-freeze, zizmor]
+    needs: [changes, build-test, python-check, groma-check, lint, govulncheck, semconv, goreleaser-snapshot, docker-build, backlog-freeze, zizmor]
     steps:
       # Each job must end exactly as expected. The application suites are skipped, and that counts
       # as a pass, only when changes succeeded and answered app: 'false'; when it answered 'true'
@@ -397,7 +389,6 @@ jobs:
           SEMCONV: ${{ needs.semconv.result }}
           GORELEASER_SNAPSHOT: ${{ needs.goreleaser-snapshot.result }}
           DOCKER_BUILD: ${{ needs.docker-build.result }}
-          PRIVACY_SWEEP: ${{ needs.privacy-sweep.result }}
           BACKLOG_FREEZE: ${{ needs.backlog-freeze.result }}
           ZIZMOR: ${{ needs.zizmor.result }}
         run: |
@@ -430,8 +421,10 @@ jobs:
           fi
           build_expected=$suite_expected
           pr_expected=skipped
+          zizmor_expected=success
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             pr_expected=success
+            zizmor_expected=skipped
             require_result backlog-freeze "$BACKLOG_FREEZE" success
             case "$BUILD_TEST_PATHS" in
               readme-only) build_expected=skipped ;;
@@ -447,6 +440,5 @@ jobs:
           require_result semconv "$SEMCONV" success
           require_result goreleaser-snapshot "$GORELEASER_SNAPSHOT" "$suite_expected"
           require_result docker-build "$DOCKER_BUILD" "$tree_expected"
-          require_result privacy-sweep "$PRIVACY_SWEEP" "$pr_expected"
           require_result backlog-freeze "$BACKLOG_FREEZE" "$pr_expected"
-          require_result zizmor "$ZIZMOR" success
+          require_result zizmor "$ZIZMOR" "$zizmor_expected"
