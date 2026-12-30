@@ -29,15 +29,6 @@ jobs:
       commit: ${{ steps.build.outputs.commit }}
       build_date: ${{ steps.build.outputs.build_date }}
     steps:
-      - name: Temporarily stop the first image publish for the draft proof
-        if: github.event_name == 'workflow_run' && github.workflow == 'auto-rc' && github.run_attempt == '1'
-        env:
-          RELEASE_TAG: ${{ inputs.release_tag }}
-        run: |
-          if [[ "$RELEASE_TAG" == 'v0.26.4-rc.2' ]]; then
-            echo '::error::Deliberate draft proof stop before image publication for v0.26.4-rc.2'
-            exit 1
-          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.release_tag || github.ref }}
